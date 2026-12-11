@@ -66,7 +66,7 @@ jobs:
       - name: Upload Windows package
         uses: actions/upload-artifact@v7
         with:
-          name: quokka-windows-${{ matrix.arch }}
+          name: another-commander-windows-${{ matrix.arch }}
           path: |
             release/*.zip
             release/*.msi
@@ -85,7 +85,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          pattern: quokka-windows-*
+          pattern: another-commander-windows-*
           path: release
           merge-multiple: true
 
@@ -131,7 +131,7 @@ jobs:
 
       - uses: actions/download-artifact@v8
         with:
-          pattern: quokka-windows-*
+          pattern: another-commander-windows-*
           path: release
           merge-multiple: true
 
@@ -158,6 +158,6 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           Invoke-WebRequest https://aka.ms/wingetcreate/latest -OutFile wingetcreate.exe
-          $dir = "release/winget/manifests/n/Natterum/QuokkaFileManager/$($env:RELEASE_TAG.TrimStart('v'))"
-          ./wingetcreate.exe submit --token $env:WINGET_TOKEN --prtitle "New version: Natterum.QuokkaFileManager $($env:RELEASE_TAG.TrimStart('v'))" $dir
+          $dir = "release/winget/manifests/y/ya77papa/AnotherCommander/$($env:RELEASE_TAG.TrimStart('v'))"
+          ./wingetcreate.exe submit --token $env:WINGET_TOKEN --prtitle "New version: ya77papa.AnotherCommander $($env:RELEASE_TAG.TrimStart('v'))" $dir
           if ($LASTEXITCODE -ne 0) { throw 'winget submission failed.' }

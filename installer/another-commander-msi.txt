@@ -1,0 +1,2 @@
+Installed by the Another Commander MSI package.
+The built-in updater uses this file to update Another Commander with the MSI installer.

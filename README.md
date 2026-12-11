@@ -1,52 +1,54 @@
 <p align="center">
-  <img src="assets/quokka.svg" width="120" alt="Quokka logo">
+  <img src="assets/logo.png" width="120" alt="Another Commander logo">
 </p>
 
-<h1 align="center">Quokka File Manager</h1>
+<h1 align="center">Another Commander (AC)</h1>
 
 <p align="center">
   <b>A fast two-pane file manager for Windows — tabs, ZIP, SFTP/FTP, batch rename and image conversion. Written in Rust.</b>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Natterum/quokka-file-manager/releases/latest"><img src="https://img.shields.io/github/v/release/Natterum/quokka-file-manager?style=flat-square" alt="Latest release"></a>
-  <a href="https://github.com/Natterum/quokka-file-manager/releases"><img src="https://img.shields.io/github/downloads/Natterum/quokka-file-manager/total?style=flat-square" alt="Downloads"></a>
-  <a href="https://github.com/Natterum/quokka-file-manager/actions/workflows/windows.yml"><img src="https://img.shields.io/github/actions/workflow/status/Natterum/quokka-file-manager/windows.yml?branch=main&style=flat-square" alt="Build"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/Natterum/quokka-file-manager?style=flat-square" alt="MIT License"></a>
+  <a href="https://github.com/ya77papa/another-commander/releases/latest"><img src="https://img.shields.io/github/v/release/ya77papa/another-commander?style=flat-square" alt="Latest release"></a>
+  <a href="https://github.com/ya77papa/another-commander/releases"><img src="https://img.shields.io/github/downloads/ya77papa/another-commander/total?style=flat-square" alt="Downloads"></a>
+  <a href="https://github.com/ya77papa/another-commander/actions/workflows/windows.yml"><img src="https://img.shields.io/github/actions/workflow/status/ya77papa/another-commander/windows.yml?branch=main&style=flat-square" alt="Build"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/ya77papa/another-commander?style=flat-square" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/platform-Windows-0078D6?style=flat-square" alt="Windows">
   <img src="https://img.shields.io/badge/built%20with-Rust-CE422B?style=flat-square&logo=rust" alt="Rust">
-  <a href="https://github.com/Natterum/quokka-file-manager/stargazers"><img src="https://img.shields.io/github/stars/Natterum/quokka-file-manager?style=flat-square" alt="Stars"></a>
+  <a href="https://github.com/ya77papa/another-commander/stargazers"><img src="https://img.shields.io/github/stars/ya77papa/another-commander?style=flat-square" alt="Stars"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Natterum/quokka-file-manager/releases/latest"><b>⬇️ Download</b></a> ·
+  <a href="https://github.com/ya77papa/another-commander/releases/latest"><b>⬇️ Download</b></a> ·
   <a href="#features">Features</a> ·
   <a href="#installation">Installation</a> ·
   <a href="#keyboard-shortcuts">Keyboard shortcuts</a>
 </p>
 
-![Quokka File Manager with a two-pane layout](assets/screenshot.jpg)
+![Another Commander with a two-pane layout](assets/screenshot.jpg)
 
 A two-pane file manager built with Rust and [egui/eframe](https://github.com/emilk/egui), with F1–F12 keyboard controls, tabs, and background copy, move, and delete operations.
 
-The executable is named `quokka`; the window is titled “Quokka File Manager”.
+The executable is named `another-commander`; the window is titled “Another Commander”.
+
+Another Commander is a fork of [Quokka File Manager](https://github.com/Natterum/quokka-file-manager) by Natterum, released under the MIT license. Thanks to Natterum for the solid base it grew from.
 
 ## Features
 
 ### Browsing
 - 🪟 **Two panes with tabs** — or one pane, switch with F12.
 - 🧭 **Easy navigation** — clickable path bar, back and forward, quick links to Desktop, Downloads, Pictures and your drives in the sidebar.
-- 🔍 **Search** — filter the current folder by name (`Ctrl+F`) or find files anywhere, even by the text inside them (`Alt+F7`).
+- 🔍 **Search** — filter the current folder by name (`Ctrl+F`) or find files anywhere, even by the text inside them (`Alt+F7`). A name index of the local drives answers a whole-drive search at once.
 - 📊 **Columns you choose** — name, date, size, type and more; sort by clicking a column.
-- 💾 **Remembers your tabs** — everything reopens the next time you start Quokka.
+- 💾 **Remembers your tabs** — everything reopens the next time you start Another Commander.
 
 ### Looking at files
 - ⚡ **Quick view** (`Ctrl+Q`) — the other pane shows the picture or text file under the cursor. Flip through photos with the arrow keys.
-- 👁️ **Viewer** (F3) — open pictures and text files without leaving Quokka; zoom in and out.
+- 👁️ **Viewer** (F3) — open pictures and text files without leaving Another Commander; zoom in and out.
 - 📝 **Edit** — F4 opens your editor (Notepad by default), Shift+F4 a simple built-in one.
 
 ### Working with files
-- 📁 **Copy, move, delete** — with F5, F6, F8, `Ctrl+C` / `Ctrl+V` or drag and drop, also to and from other programs. Big jobs run in the background, and you can pause or cancel them.
+- 📁 **Copy, move, delete** — with F5, F6, F8, `Ctrl+C` / `Ctrl+V` or drag and drop, also to and from other programs. Big jobs run in the background, and you can pause or cancel them. Between SSDs several files are copied at once.
 - ↩️ **Undo** (`Ctrl+Z`) — bring back deleted files, undo a move or a rename.
 - 🏷️ **Rename many files at once** (`Ctrl+M`) — see the new names before anything changes. [More below](#batch-rename-ctrlm).
 - 🖼️ **Convert pictures** (`Ctrl+Shift+E`) — to JPEG, PNG, WebP and other formats, many at once.
@@ -58,17 +60,18 @@ The executable is named `quokka`; the window is titled “Quokka File Manager”
 - 🖱️ **The usual Windows menu and Properties** — every command you know from Explorer is one click away.
 - 💽 **Drives and devices** — free space at a glance; USB sticks, memory cards and phones show up as soon as you plug them in.
 - 🌐 **Servers** (`Ctrl+K`) — open folders on SFTP and FTP servers like ordinary ones. Passwords are stored safely by Windows.
-- 📌 **Tray icon** — keep Quokka running in the background.
+- 📌 **Tray icon** — keep Another Commander running in the background.
 - ⌨️ **Your own shortcuts** — change any keyboard shortcut in Settings.
+- 🌍 **Ukrainian, English and Russian** — the interface follows the Windows language and can be switched in Settings.
 - ⬆️ **Updates itself** — tells you when a new version is out and installs it in one click.
 
 ## Installation
 
-Download from [GitHub Releases](https://github.com/Natterum/quokka-file-manager/releases):
+Download from [GitHub Releases](https://github.com/ya77papa/another-commander/releases):
 
-- **Installer** `quokka-v<version>-windows-x64.msi` (or `-x86`): installs into Program Files, adds a Start menu shortcut, and upgrades an existing installation in place.
-- **Portable** `quokka-v<version>-windows-x64.zip`: extract anywhere and run `quokka.exe`; settings live in `%APPDATA%\Quokka`.
-- **winget** (once the package is accepted into the community repository): `winget install Natterum.QuokkaFileManager`.
+- **Installer** `another-commander-v<version>-windows-x64.msi` (or `-x86`): installs into Program Files, adds a Start menu shortcut, and upgrades an existing installation in place.
+- **Portable** `another-commander-v<version>-windows-x64.zip`: extract anywhere and run `another-commander.exe`; settings live in `%APPDATA%\Another Commander` (settings of Quokka are taken over on the first start).
+- **winget** (once the package is accepted into the community repository): `winget install ya77papa.AnotherCommander`.
 
 ## Build and run
 
@@ -86,10 +89,10 @@ cargo build --release
 if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
 
 New-Item -ItemType Directory -Path release -Force | Out-Null
-Copy-Item -LiteralPath target/release/quokka.exe -Destination release/quokka.exe -Force
+Copy-Item -LiteralPath target/release/another-commander.exe -Destination release/another-commander.exe -Force
 ```
 
-Run the finished executable at `release/quokka.exe` (`release/quokka` on Linux/macOS). Cargo uses `target/` for build artifacts; distribute and run the finished build from `release/`. Windows release builds do not open a console window.
+Run the finished executable at `release/another-commander.exe` (`release/another-commander` on Linux/macOS). Cargo uses `target/` for build artifacts; distribute and run the finished build from `release/`. Windows release builds do not open a console window.
 
 Benchmark with a folder containing 50,000 files (ignored by default):
 
@@ -101,7 +104,7 @@ cargo test -p quokka-infra --release --test big_folder -- --ignored --nocapture
 
 | Crate | Used in | Purpose |
 |-------|---------|---------|
-| `eframe` | `quokka` | Window and UI (egui) |
+| `eframe` | `another-commander` | Window and UI (egui) |
 | `chrono` | domain, infra, UI | Modification date formatting |
 | `regex` | domain, infra | File filtering and search |
 | `fs2` | infra | Total and free disk space |

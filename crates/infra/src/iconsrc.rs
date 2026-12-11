@@ -20,13 +20,13 @@ pub struct Rgba {
 /// System libraries offered in the "Windows" tab of the icon picker.
 pub fn windows_libs() -> [(&'static str, &'static str); 7] {
     [
-    (tr!("Основные (imageres.dll)", "Main (imageres.dll)"), "imageres.dll"),
-    (tr!("Классические (shell32.dll)", "Classic (shell32.dll)"), "shell32.dll"),
-    (tr!("Устройства (ddores.dll)", "Devices (ddores.dll)"), "ddores.dll"),
-    (tr!("Мультимедиа (mmres.dll)", "Multimedia (mmres.dll)"), "mmres.dll"),
-    (tr!("Проводник (explorer.exe)", "Explorer (explorer.exe)"), "explorer.exe"),
-    (tr!("Старые (moricons.dll)", "Legacy (moricons.dll)"), "moricons.dll"),
-    (tr!("Сеть (netshell.dll)", "Network (netshell.dll)"), "netshell.dll"),
+    (tr!("Основные (imageres.dll)", "Main (imageres.dll)", "Основні (imageres.dll)"), "imageres.dll"),
+    (tr!("Классические (shell32.dll)", "Classic (shell32.dll)", "Класичні (shell32.dll)"), "shell32.dll"),
+    (tr!("Устройства (ddores.dll)", "Devices (ddores.dll)", "Пристрої (ddores.dll)"), "ddores.dll"),
+    (tr!("Мультимедиа (mmres.dll)", "Multimedia (mmres.dll)", "Мультимедіа (mmres.dll)"), "mmres.dll"),
+    (tr!("Проводник (explorer.exe)", "Explorer (explorer.exe)", "Провідник (explorer.exe)"), "explorer.exe"),
+    (tr!("Старые (moricons.dll)", "Legacy (moricons.dll)", "Старі (moricons.dll)"), "moricons.dll"),
+    (tr!("Сеть (netshell.dll)", "Network (netshell.dll)", "Мережа (netshell.dll)"), "netshell.dll"),
 ]
 }
 
@@ -69,12 +69,12 @@ pub fn make_spec(file: &Path, index: i32) -> String {
 /// Short human description of a spec for the UI.
 pub fn describe(spec: &str) -> String {
     if spec == SHELL {
-        return tr!("Значок папки из Windows", "Folder icon from Windows").into();
+        return tr!("Значок папки из Windows", "Folder icon from Windows", "Піктограма папки з Windows").into();
     }
     let (file, idx) = split_spec(spec);
     let name = file.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| spec.to_string());
     if is_resource_file(&file) && ext_of(&file) != "ico" {
-        trf!("{name}, значок №{idx}", "{name}, icon #{idx}")
+        trf!("{name}, значок №{idx}", "{name}, icon #{idx}", "{name}, піктограма №{idx}")
     } else {
         name
     }
@@ -83,11 +83,11 @@ pub fn describe(spec: &str) -> String {
 /// Load the icon described by `spec`; `folder` is the bookmarked folder (for `shell`).
 pub fn load(spec: &str, folder: &Path, size: u32) -> Result<Rgba, String> {
     if spec == SHELL {
-        return shell_icon(folder, size).ok_or_else(|| tr!("Windows не вернула значок папки", "Windows did not return the folder icon").into());
+        return shell_icon(folder, size).ok_or_else(|| tr!("Windows не вернула значок папки", "Windows did not return the folder icon", "Windows не повернула піктограму папки").into());
     }
     let (file, idx) = split_spec(spec);
     if is_resource_file(&file) {
-        return extract(&file, idx, size).ok_or_else(|| trf!("Не удалось извлечь значок №{idx} из {}", "Failed to extract icon #{idx} from {}", file.display()));
+        return extract(&file, idx, size).ok_or_else(|| trf!("Не удалось извлечь значок №{idx} из {}", "Failed to extract icon #{idx} from {}", "Не вдалося витягти піктограму №{idx} з {}", file.display()));
     }
     load_image(&file, size)
 }
@@ -111,7 +111,7 @@ fn load_image(file: &Path, size: u32) -> Result<Rgba, String> {
         let scale = size as f32 / sz.width().max(sz.height());
         let tx = (size as f32 - sz.width() * scale) / 2.0;
         let ty = (size as f32 - sz.height() * scale) / 2.0;
-        let mut pm = tiny_skia::Pixmap::new(size, size).ok_or(tr!("пустое изображение", "empty image"))?;
+        let mut pm = tiny_skia::Pixmap::new(size, size).ok_or(tr!("пустое изображение", "empty image", "порожнє зображення"))?;
         resvg::render(&tree, tiny_skia::Transform::from_row(scale, 0.0, 0.0, scale, tx, ty), &mut pm.as_mut());
         let pixels = pm
             .pixels()
@@ -279,10 +279,10 @@ fn shell_info_icon(path: &std::ffi::OsStr, by_type: bool, size: u32) -> Option<R
 #[cfg(windows)]
 pub fn pick_file() -> Option<PathBuf> {
     use windows_sys::Win32::UI::Controls::Dialogs::*;
-    let filter: Vec<u16> = tr!("Значки и изображения\0*.ico;*.png;*.jpg;*.jpeg;*.svg;*.bmp;*.gif;*.webp;*.exe;*.dll;*.icl;*.cpl\0Все файлы\0*.*\0\0", "Icons and images\0*.ico;*.png;*.jpg;*.jpeg;*.svg;*.bmp;*.gif;*.webp;*.exe;*.dll;*.icl;*.cpl\0All files\0*.*\0\0")
+    let filter: Vec<u16> = tr!("Значки и изображения\0*.ico;*.png;*.jpg;*.jpeg;*.svg;*.bmp;*.gif;*.webp;*.exe;*.dll;*.icl;*.cpl\0Все файлы\0*.*\0\0", "Icons and images\0*.ico;*.png;*.jpg;*.jpeg;*.svg;*.bmp;*.gif;*.webp;*.exe;*.dll;*.icl;*.cpl\0All files\0*.*\0\0", "Піктограми й зображення\0*.ico;*.png;*.jpg;*.jpeg;*.svg;*.bmp;*.gif;*.webp;*.exe;*.dll;*.icl;*.cpl\0Усі файли\0*.*\0\0")
         .encode_utf16()
         .collect();
-    let title: Vec<u16> = tr!("Выберите значок\0", "Choose an icon\0").encode_utf16().collect();
+    let title: Vec<u16> = tr!("Выберите значок\0", "Choose an icon\0", "Виберіть піктограму\0").encode_utf16().collect();
     let mut buf = vec![0u16; 4096];
     let mut ofn: OPENFILENAMEW = unsafe { std::mem::zeroed() };
     ofn.lStructSize = std::mem::size_of::<OPENFILENAMEW>() as u32;

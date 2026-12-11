@@ -1,4 +1,4 @@
-//! Infrastructure layer of Quokka: adapters that implement the core ports on top of
+//! Infrastructure layer of Another Commander: adapters that implement the core ports on top of
 //! `std::fs`, `notify` and the Windows shell, plus OS services the UI uses directly
 //! (clipboard, drag and drop, icons) and engines with their own I/O (ZIP, search).
 

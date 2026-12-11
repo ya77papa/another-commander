@@ -128,30 +128,30 @@ pub(super) fn empty_menu_items(ui: &mut Ui, panel: &mut Panel, out: &mut PaneOut
                 ui.close();
             }
         };
-        item(ui, Glyph::FolderPlus, tr!("Новая папка", "New folder"), "F7", !is_pc, Action::MkDir);
-        item(ui, Glyph::Document, tr!("Новый файл", "New file"), "F9", !is_pc, Action::NewFile);
+        item(ui, Glyph::FolderPlus, tr!("Новая папка", "New folder", "Нова папка"), "F7", !is_pc, Action::MkDir);
+        item(ui, Glyph::Document, tr!("Новый файл", "New file", "Новий файл"), "F9", !is_pc, Action::NewFile);
         if cfg!(windows) {
-            item(ui, Glyph::Plus, tr!("Создать", "New"), "›", !is_pc, Action::CreateWindows);
+            item(ui, Glyph::Plus, tr!("Создать", "New", "Створити"), "›", !is_pc, Action::CreateWindows);
         }
-        item(ui, Glyph::Clipboard, tr!("Вставить", "Paste"), "Ctrl+V", !is_pc, Action::ClipboardPaste);
+        item(ui, Glyph::Clipboard, tr!("Вставить", "Paste", "Вставити"), "Ctrl+V", !is_pc, Action::ClipboardPaste);
         menu_sep(ui);
-        item(ui, Glyph::Drive, tr!("Размеры всех папок", "Sizes of all folders"), "", !is_pc, Action::CalculateAllSizes);
-        item(ui, Glyph::Close, tr!("Отменить расчёт размеров", "Cancel size calculation"), "", !panel.folder_sizes.pending.is_empty(), Action::CancelSizes);
+        item(ui, Glyph::Drive, tr!("Размеры всех папок", "Sizes of all folders", "Розміри всіх папок"), "", !is_pc, Action::CalculateAllSizes);
+        item(ui, Glyph::Close, tr!("Отменить расчёт размеров", "Cancel size calculation", "Скасувати обчислення розмірів"), "", !panel.folder_sizes.pending.is_empty(), Action::CancelSizes);
         menu_sep(ui);
-        item(ui, Glyph::Check, tr!("Выделить всё", "Select all"), "Ctrl+A", true, Action::MarkAll);
-        item(ui, Glyph::Minus, tr!("Снять выделение", "Clear selection"), "Esc", !panel.marked.is_empty(), Action::ClearMarks);
+        item(ui, Glyph::Check, tr!("Выделить всё", "Select all", "Виділити все"), "Ctrl+A", true, Action::MarkAll);
+        item(ui, Glyph::Minus, tr!("Снять выделение", "Clear selection", "Зняти виділення"), "Esc", !panel.marked.is_empty(), Action::ClearMarks);
         menu_sep(ui);
-        ui.menu_button(RichText::new(tr!("Сортировка", "Sort")).color(TEXT()), |ui| {
+        ui.menu_button(RichText::new(tr!("Сортировка", "Sort", "Сортування")).color(TEXT()), |ui| {
             menu_style(ui, 210.0);
             for (label, key) in [
-                (tr!("По имени", "By name"), SortKey::Name),
-                (tr!("По дате изменения", "By date modified"), SortKey::Modified),
-                (tr!("По размеру", "By size"), SortKey::Size),
-                (tr!("По типу", "By type"), SortKey::Type),
-                                (tr!("По дате создания", "By date created"), SortKey::Created),
-                                (tr!("По дате доступа", "By date accessed"), SortKey::Accessed),
-                                (tr!("По расширению", "By extension"), SortKey::Extension),
-                                (tr!("По атрибутам", "By attributes"), SortKey::Attributes),
+                (tr!("По имени", "By name", "За ім’ям"), SortKey::Name),
+                (tr!("По дате изменения", "By date modified", "За датою змінення"), SortKey::Modified),
+                (tr!("По размеру", "By size", "За розміром"), SortKey::Size),
+                (tr!("По типу", "By type", "За типом"), SortKey::Type),
+                                (tr!("По дате создания", "By date created", "За датою створення"), SortKey::Created),
+                                (tr!("По дате доступа", "By date accessed", "За датою доступу"), SortKey::Accessed),
+                                (tr!("По расширению", "By extension", "За розширенням"), SortKey::Extension),
+                                (tr!("По атрибутам", "By attributes", "За атрибутами"), SortKey::Attributes),
             ] {
                 let on = panel.sort == key;
                 let arrow = if on { if panel.asc { "  ↑" } else { "  ↓" } } else { "" };
@@ -162,20 +162,20 @@ pub(super) fn empty_menu_items(ui: &mut Ui, panel: &mut Panel, out: &mut PaneOut
                 }
             }
         });
-        item(ui, Glyph::Search, tr!("Найти файлы…", "Find files…"), "Alt+F7", true, Action::FindFiles);
-        item(ui, Glyph::Refresh, tr!("Обновить", "Refresh"), "Ctrl+R", true, Action::Refresh);
-        item(ui, Glyph::Eye, if panel.show_hidden { tr!("Не показывать скрытые", "Don’t show hidden") } else { tr!("Показывать скрытые", "Show hidden") }, "F11", true, Action::ToggleHidden);
+        item(ui, Glyph::Search, tr!("Найти файлы…", "Find files…", "Знайти файли…"), "Alt+F7", true, Action::FindFiles);
+        item(ui, Glyph::Refresh, tr!("Обновить", "Refresh", "Оновити"), "Ctrl+R", true, Action::Refresh);
+        item(ui, Glyph::Eye, if panel.show_hidden { tr!("Не показывать скрытые", "Don’t show hidden", "Не показувати приховані") } else { tr!("Показывать скрытые", "Show hidden", "Показувати приховані") }, "F11", true, Action::ToggleHidden);
         menu_sep(ui);
-        item(ui, Glyph::Star, tr!("Добавить эту папку в избранное…", "Add this folder to favorites…"), "", true, Action::AddCurrentFavorite);
-        item(ui, Glyph::Folder, tr!("Открыть в Проводнике", "Open in Explorer"), "", !is_pc, Action::OpenInExplorer);
-        item(ui, Glyph::Pencil, tr!("Ввести путь", "Enter path"), "Ctrl+L", true, Action::EditPath);
+        item(ui, Glyph::Star, tr!("Добавить эту папку в избранное…", "Add this folder to favorites…", "Додати цю папку до вибраного…"), "", true, Action::AddCurrentFavorite);
+        item(ui, Glyph::Folder, tr!("Открыть в Проводнике", "Open in Explorer", "Відкрити в Провіднику"), "", !is_pc, Action::OpenInExplorer);
+        item(ui, Glyph::Pencil, tr!("Ввести путь", "Enter path", "Ввести шлях"), "Ctrl+L", true, Action::EditPath);
         if remote::is_sftp(&panel.path) {
-            item(ui, Glyph::Terminal, tr!("SSH-терминал", "SSH terminal"), "Ctrl+Shift+P", true, Action::OpenTerminal);
+            item(ui, Glyph::Terminal, tr!("SSH-терминал", "SSH terminal", "SSH-термінал"), "Ctrl+Shift+P", true, Action::OpenTerminal);
         }
         if cfg!(windows) {
             menu_sep(ui);
-            item(ui, Glyph::Windows, tr!("Показать меню Windows", "Show Windows menu"), "", !is_pc, Action::FolderWindowsMenu);
-            item(ui, Glyph::Info, tr!("Свойства папки", "Folder properties"), "", !is_pc, Action::FolderProperties);
+            item(ui, Glyph::Windows, tr!("Показать меню Windows", "Show Windows menu", "Показати меню Windows"), "", !is_pc, Action::FolderWindowsMenu);
+            item(ui, Glyph::Info, tr!("Свойства папки", "Folder properties", "Властивості папки"), "", !is_pc, Action::FolderProperties);
         }
     }
 }
@@ -262,14 +262,14 @@ pub(super) fn resize_columns(ui: &mut Ui, idx: usize, head: Rect, widths: &mut [
 
 pub(super) fn column_label(id: usize) -> &'static str {
     match id {
-        0 => tr!("Имя", "Name"),
-        1 => tr!("Изменён", "Modified"),
-        2 => tr!("Размер", "Size"),
-        3 => tr!("Тип", "Type"),
-        4 => tr!("Создан", "Created"),
-        5 => tr!("Дата доступа", "Accessed"),
-        6 => tr!("Расширение", "Extension"),
-        _ => tr!("Атрибуты", "Attributes"),
+        0 => tr!("Имя", "Name", "Ім’я"),
+        1 => tr!("Изменён", "Modified", "Змінено"),
+        2 => tr!("Размер", "Size", "Розмір"),
+        3 => tr!("Тип", "Type", "Тип"),
+        4 => tr!("Создан", "Created", "Створено"),
+        5 => tr!("Дата доступа", "Accessed", "Дата доступу"),
+        6 => tr!("Расширение", "Extension", "Розширення"),
+        _ => tr!("Атрибуты", "Attributes", "Атрибути"),
     }
 }
 
@@ -281,13 +281,13 @@ pub(super) fn column_sort(id: usize) -> SortKey {
 pub(super) fn header_menu(resp: Response, idx: usize, widths: &mut [f32; config::COLUMN_COUNT - 1], out: &mut PaneOut) {
     resp.context_menu(|ui| {
         menu_style(ui, 280.0);
-        if menu_item_icon(ui, Some(Glyph::Columns), tr!("Настроить колонки…", "Configure columns…"), "", true, false).clicked() {
+        if menu_item_icon(ui, Some(Glyph::Columns), tr!("Настроить колонки…", "Configure columns…", "Налаштувати стовпці…"), "", true, false).clicked() {
             out.actions.push(Action::ConfigureColumns(idx));
             ui.close();
         }
         ui.separator();
         let changed = *widths != config::DEFAULT_COL_WIDTHS;
-        if menu_item_icon(ui, None, tr!("Сбросить ширину колонок", "Reset column widths"), "", changed, false).clicked() {
+        if menu_item_icon(ui, None, tr!("Сбросить ширину колонок", "Reset column widths", "Скинути ширину стовпців"), "", changed, false).clicked() {
             *widths = config::DEFAULT_COL_WIDTHS;
             out.cols_changed = true;
             ui.close();
@@ -364,11 +364,11 @@ pub(super) fn table_content(ui: &mut Ui, panel: &mut Panel, active: bool, idx: u
     let n = panel.visible.len();
     if n == 0 || panel.error.is_some() {
         let msg = match &panel.error {
-            Some(e) => trf!("Не удалось прочитать папку: {e}", "Failed to read the folder: {e}"),
-            None if panel.is_loading() => tr!("Загрузка…", "Loading…").into(),
+            Some(e) => trf!("Не удалось прочитать папку: {e}", "Failed to read the folder: {e}", "Не вдалося прочитати папку: {e}"),
+            None if panel.is_loading() => tr!("Загрузка…", "Loading…", "Завантаження…").into(),
             None if panel.filter_error.is_some() => panel.filter_error.clone().unwrap_or_default(),
-            None if !panel.filter.is_empty() => tr!("Ничего не найдено", "Nothing found").into(),
-            None => tr!("Папка пуста", "Folder is empty").into(),
+            None if !panel.filter.is_empty() => tr!("Ничего не найдено", "Nothing found", "Нічого не знайдено").into(),
+            None => tr!("Папка пуста", "Folder is empty", "Папка порожня").into(),
         };
         p.text(
             pos2(rows_r.center().x, rows_r.top() + 60.0),
@@ -518,7 +518,7 @@ pub(super) fn table_content(ui: &mut Ui, panel: &mut Panel, active: bool, idx: u
                         status.add(egui::Shape::line(points, Stroke::new(1.7, BLUE().gamma_multiply(open_fade))));
                         if show_open_status {
                             status.text(pos2(center.x + 11.0, cy), Align2::LEFT_CENTER,
-                                tr!("Открывается…", "Opening…"), regular(11.0), BLUE().gamma_multiply(open_fade));
+                                tr!("Открывается…", "Opening…", "Відкривається…"), regular(11.0), BLUE().gamma_multiply(open_fade));
                         }
                     }
                     let name_color = if is_marked {
@@ -528,7 +528,7 @@ pub(super) fn table_content(ui: &mut Ui, panel: &mut Panel, active: bool, idx: u
                     } else {
                         TEXT()
                     };
-                    let label = if e.is_drive { trf!("Локальный диск ({})", "Local Disk ({})", e.name) } else { e.name.clone() };
+                    let label = if e.is_drive { trf!("Локальный диск ({})", "Local Disk ({})", "Локальний диск ({})", e.name) } else { e.name.clone() };
                     let name_font = if is_marked { semibold(12.0) } else { regular(12.0) };
                     let name_x = cols.name.0 + 36.0;
                     let shown = elide_right(pr, &label, &name_font, name_clip.right() - name_x);
@@ -582,8 +582,8 @@ pub(super) fn table_content(ui: &mut Ui, panel: &mut Panel, active: bool, idx: u
                             let cell = Rect::from_min_max(pos2(size.0, rect.top()), pos2(size.1, rect.bottom()));
                             if let Some(size) = panel.folder_sizes.sizes.get(&e.path) {
                                 let hint = if size.skipped > 0 {
-                                    trf!("Неполный размер: {} байт. Пропущено недоступных объектов или ссылок: {}", "Incomplete size: {} bytes. Inaccessible items or links skipped: {}", size.bytes, size.skipped)
-                                } else { trf!("{} байт, включая вложенные и скрытые файлы", "{} bytes, including nested and hidden files", size.bytes) };
+                                    trf!("Неполный размер: {} байт. Пропущено недоступных объектов или ссылок: {}", "Incomplete size: {} bytes. Inaccessible items or links skipped: {}", "Неповний розмір: {} байтів. Пропущено недоступних об’єктів або посилань: {}", size.bytes, size.skipped)
+                                } else { trf!("{} байт, включая вложенные и скрытые файлы", "{} bytes, including nested and hidden files", "{} байтів, включно з вкладеними й прихованими файлами", size.bytes) };
                                 if ui.rect_contains_pointer(cell) { resp.clone().on_hover_text(hint); }
                             }
                         }
@@ -625,52 +625,52 @@ pub(super) fn table_content(ui: &mut Ui, panel: &mut Panel, active: bool, idx: u
                     resp.context_menu(|ui| {
                         menu_style(ui, 280.0);
                         let fav = if e.is_dir && !e.is_parent {
-                            tr!("Добавить в избранное…\tCtrl+D", "Add to favorites…\tCtrl+D")
+                            tr!("Добавить в избранное…\tCtrl+D", "Add to favorites…\tCtrl+D", "Додати до вибраного…\tCtrl+D")
                         } else {
-                            tr!("Добавить эту папку в избранное…\tCtrl+D", "Add this folder to favorites…\tCtrl+D")
+                            tr!("Добавить эту папку в избранное…\tCtrl+D", "Add this folder to favorites…\tCtrl+D", "Додати цю папку до вибраного…\tCtrl+D")
                         };
                         let mut items: Vec<(&str, Glyph, Action)> = vec![
-                            (tr!("Открыть\tEnter", "Open\tEnter"), Glyph::ArrowRight, Action::Open),
-                            (tr!("Просмотр\tF3", "View\tF3"), Glyph::Eye, Action::View),
-                            (tr!("Редактировать\tF4", "Edit\tF4"), Glyph::Pencil, Action::Edit),
-                            (tr!("Встроенный редактор\tShift+F4", "Built-in editor\tShift+F4"), Glyph::Code, Action::EditBuiltin),
-                            (tr!("Переименовать\tF2", "Rename\tF2"), Glyph::Pencil, Action::Rename),
-                            (tr!("Групповое переименование…\tCtrl+M", "Multi-rename…\tCtrl+M"), Glyph::Columns, Action::MultiRename),
-                            (tr!("Копировать\tCtrl+C", "Copy\tCtrl+C"), Glyph::Copy, Action::ClipboardCopy),
-                            (tr!("Вырезать\tCtrl+X", "Cut\tCtrl+X"), Glyph::Scissors, Action::ClipboardCut),
-                            (tr!("Вставить\tCtrl+V", "Paste\tCtrl+V"), Glyph::Clipboard, Action::ClipboardPaste),
-                            (tr!("Копировать в другую панель\tF5", "Copy to other pane\tF5"), Glyph::Copy, Action::Copy),
-                            (tr!("Переместить в другую панель\tF6", "Move to other pane\tF6"), Glyph::ArrowRight, Action::Move),
-                            (tr!("Добавить в ZIP-архив…\tAlt+F5", "Add to ZIP archive…\tAlt+F5"), Glyph::Archive, Action::Zip),
-                            (tr!("Конвертировать изображения…\tCtrl+Shift+E", "Convert images…\tCtrl+Shift+E"), Glyph::Image, Action::ConvertImages),
+                            (tr!("Открыть\tEnter", "Open\tEnter", "Відкрити\tEnter"), Glyph::ArrowRight, Action::Open),
+                            (tr!("Просмотр\tF3", "View\tF3", "Перегляд\tF3"), Glyph::Eye, Action::View),
+                            (tr!("Редактировать\tF4", "Edit\tF4", "Редагувати\tF4"), Glyph::Pencil, Action::Edit),
+                            (tr!("Встроенный редактор\tShift+F4", "Built-in editor\tShift+F4", "Вбудований редактор\tShift+F4"), Glyph::Code, Action::EditBuiltin),
+                            (tr!("Переименовать\tF2", "Rename\tF2", "Перейменувати\tF2"), Glyph::Pencil, Action::Rename),
+                            (tr!("Групповое переименование…\tCtrl+M", "Multi-rename…\tCtrl+M", "Групове перейменування…\tCtrl+M"), Glyph::Columns, Action::MultiRename),
+                            (tr!("Копировать\tCtrl+C", "Copy\tCtrl+C", "Копіювати\tCtrl+C"), Glyph::Copy, Action::ClipboardCopy),
+                            (tr!("Вырезать\tCtrl+X", "Cut\tCtrl+X", "Вирізати\tCtrl+X"), Glyph::Scissors, Action::ClipboardCut),
+                            (tr!("Вставить\tCtrl+V", "Paste\tCtrl+V", "Вставити\tCtrl+V"), Glyph::Clipboard, Action::ClipboardPaste),
+                            (tr!("Копировать в другую панель\tF5", "Copy to other pane\tF5", "Копіювати в іншу панель\tF5"), Glyph::Copy, Action::Copy),
+                            (tr!("Переместить в другую панель\tF6", "Move to other pane\tF6", "Перемістити в іншу панель\tF6"), Glyph::ArrowRight, Action::Move),
+                            (tr!("Добавить в ZIP-архив…\tAlt+F5", "Add to ZIP archive…\tAlt+F5", "Додати до ZIP-архіву…\tAlt+F5"), Glyph::Archive, Action::Zip),
+                            (tr!("Конвертировать изображения…\tCtrl+Shift+E", "Convert images…\tCtrl+Shift+E", "Конвертувати зображення…\tCtrl+Shift+E"), Glyph::Image, Action::ConvertImages),
                             (fav, Glyph::Star, Action::AddFavorite),
-                            (tr!("Удалить в корзину\tDel", "Move to Recycle Bin\tDel"), Glyph::Trash, Action::Delete),
-                            (tr!("Удалить навсегда\tShift+Del", "Delete permanently\tShift+Del"), Glyph::Close, Action::DeletePermanent),
-                            (tr!("Новая папка\tF7", "New folder\tF7"), Glyph::FolderPlus, Action::MkDir),
-                            (tr!("Новый файл\tF9", "New file\tF9"), Glyph::Document, Action::NewFile),
-                            (tr!("Отметить / снять\tSpace", "Mark / unmark\tSpace"), Glyph::Check, Action::Mark),
-                            (tr!("Отметить всё\tCtrl+A", "Mark all\tCtrl+A"), Glyph::Check, Action::MarkAll),
+                            (tr!("Удалить в корзину\tDel", "Move to Recycle Bin\tDel", "Видалити до кошика\tDel"), Glyph::Trash, Action::Delete),
+                            (tr!("Удалить навсегда\tShift+Del", "Delete permanently\tShift+Del", "Видалити назавжди\tShift+Del"), Glyph::Close, Action::DeletePermanent),
+                            (tr!("Новая папка\tF7", "New folder\tF7", "Нова папка\tF7"), Glyph::FolderPlus, Action::MkDir),
+                            (tr!("Новый файл\tF9", "New file\tF9", "Новий файл\tF9"), Glyph::Document, Action::NewFile),
+                            (tr!("Отметить / снять\tSpace", "Mark / unmark\tSpace", "Позначити / зняти\tSpace"), Glyph::Check, Action::Mark),
+                            (tr!("Отметить всё\tCtrl+A", "Mark all\tCtrl+A", "Позначити все\tCtrl+A"), Glyph::Check, Action::MarkAll),
                         ];
                         // the listing already knows the type: no disk access while the menu is open
                         if cfg!(windows) && !panel.is_pc() {
                             let index = items.iter().position(|(_, _, a)| *a == Action::NewFile).unwrap() + 1;
-                            items.insert(index, (tr!("Создать\t›", "New\t›"), Glyph::Plus, Action::CreateWindows));
+                            items.insert(index, (tr!("Создать\t›", "New\t›", "Створити\t›"), Glyph::Plus, Action::CreateWindows));
                         }
                         if !e.is_dir && e.ext == "zip" {
-                            items.insert(10, (tr!("Распаковать…\tAlt+F6", "Extract…\tAlt+F6"), Glyph::Unpack, Action::Unzip));
+                            items.insert(10, (tr!("Распаковать…\tAlt+F6", "Extract…\tAlt+F6", "Розпакувати…\tAlt+F6"), Glyph::Unpack, Action::Unzip));
                         }
                         if e.is_dir && !e.is_parent && !e.is_drive {
-                            items.insert(1, (tr!("Рассчитать размер папок\tAlt+Enter", "Calculate folder size\tAlt+Enter"), Glyph::Drive, Action::CalculateSizes));
+                            items.insert(1, (tr!("Рассчитать размер папок\tAlt+Enter", "Calculate folder size\tAlt+Enter", "Обчислити розмір папок\tAlt+Enter"), Glyph::Drive, Action::CalculateSizes));
                         }
-                        items.push((tr!("Размеры всех папок", "Sizes of all folders"), Glyph::Drive, Action::CalculateAllSizes));
+                        items.push((tr!("Размеры всех папок", "Sizes of all folders", "Розміри всіх папок"), Glyph::Drive, Action::CalculateAllSizes));
                         if !panel.folder_sizes.pending.is_empty() {
-                            items.push((tr!("Отменить расчёт размеров", "Cancel size calculation"), Glyph::Close, Action::CancelSizes));
+                            items.push((tr!("Отменить расчёт размеров", "Cancel size calculation", "Скасувати обчислення розмірів"), Glyph::Close, Action::CancelSizes));
                         }
                         if cfg!(windows) && !is_remote(&panel.path) && quokka_infra::archive::location(&panel.path).is_none() {
-                            items.push((tr!("Показать меню Windows", "Show Windows menu"), Glyph::Windows, Action::WindowsMenu));
+                            items.push((tr!("Показать меню Windows", "Show Windows menu", "Показати меню Windows"), Glyph::Windows, Action::WindowsMenu));
                         }
                         if cfg!(windows) {
-                            items.push((tr!("Свойства	Ctrl+Alt+Enter", "Properties	Ctrl+Alt+Enter"), Glyph::Info, Action::Properties));
+                            items.push((tr!("Свойства	Ctrl+Alt+Enter", "Properties	Ctrl+Alt+Enter", "Властивості\tCtrl+Alt+Enter"), Glyph::Info, Action::Properties));
                         }
                         // a long menu in a small window scrolls instead of being cut off
                         menu_scroll(ui, |ui| for (label, g, a) in items {

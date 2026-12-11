@@ -18,7 +18,7 @@ use quokka_infra::{clipboard, fsops, iconsrc, search};
 
 use eframe::egui;
 
-/// Write panics to %APPDATA%\\Quokka\\crash.log and tell the user, since the release
+/// Write panics to %APPDATA%\\Another Commander\\crash.log and tell the user, since the release
 /// build has no console where the message would otherwise go.
 fn install_crash_log() {
     let default = std::panic::take_hook();
@@ -28,7 +28,7 @@ fn install_crash_log() {
             chrono::Local::now().format("%Y-%m-%d %H:%M:%S"),
             std::backtrace::Backtrace::force_capture()
         );
-        if let Some(dir) = std::env::var_os("APPDATA").map(|d| std::path::PathBuf::from(d).join("Quokka")) {
+        if let Some(dir) = std::env::var_os("APPDATA").map(|d| std::path::PathBuf::from(d).join("Another Commander")) {
             let _ = std::fs::create_dir_all(&dir);
             use std::io::Write;
             if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(dir.join("crash.log")) {
@@ -40,10 +40,10 @@ fn install_crash_log() {
 }
 
 /// Window title; also how a second launch finds the running window.
-pub const TITLE: &str = "Quokka — файловый менеджер";
+pub const TITLE: &str = "Another Commander — файловый менеджер";
 /// Window titles in every interface language (index = `Lang as usize`); a second
 /// launch looks for the running window by any of them.
-pub const TITLES: [&str; 2] = [TITLE, "Quokka — file manager"];
+pub const TITLES: [&str; 3] = [TITLE, "Another Commander — file manager", "Another Commander — файловий менеджер"];
 
 /// Window title in the current interface language.
 pub fn title() -> &'static str {

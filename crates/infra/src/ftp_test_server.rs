@@ -38,7 +38,7 @@ pub fn served(tag: &str) -> (PathBuf, Site) {
     (root, site)
 }
 
-/// Not a real test: serves a folder over FTP for trying Quokka by hand (any user
+/// Not a real test: serves a folder over FTP for trying Another Commander by hand (any user
 /// and password). `set QUOKKA_FTP_ROOT=C:\some\folder` then
 /// `cargo test -p quokka-infra serve_ftp_by_hand -- --ignored --nocapture`.
 #[test]

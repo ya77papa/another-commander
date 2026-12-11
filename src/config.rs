@@ -92,7 +92,7 @@ pub struct Settings {
     pub tray_icon: bool,
     /// Closing the window hides it to the tray instead of quitting.
     pub close_to_tray: bool,
-    /// Allow several Quokka windows; otherwise a new launch brings up the running one.
+    /// Allow several Another Commander windows; otherwise a new launch brings up the running one.
     pub multi_instance: bool,
     /// Interface language.
     pub language: Lang,
@@ -181,35 +181,36 @@ fn known_folder(home: &PathBuf, name: &str) -> Option<PathBuf> {
     [home.join(name), home.join("OneDrive").join(name)].into_iter().find(|p| p.is_dir())
 }
 
-/// Standard favourites: (path, Russian name, English name, glyph).
-fn standard_places() -> Vec<(PathBuf, &'static str, &'static str, Glyph)> {
+/// Standard favourites: (path, Russian, English and Ukrainian name, glyph).
+fn standard_places() -> Vec<(PathBuf, [&'static str; 3], Glyph)> {
     let home = home_dir();
     let mut places = Vec::new();
     if cfg!(windows) {
-        places.push((PathBuf::new(), "Этот компьютер", "This PC", Glyph::Desktop));
+        places.push((PathBuf::new(), ["Этот компьютер", "This PC", "Цей ПК"], Glyph::Desktop));
     }
-    places.push((home.clone(), "Домашняя папка", "Home folder", Glyph::Home));
-    for (dir, ru, en, glyph) in [
-        ("Desktop", "Рабочий стол", "Desktop", Glyph::Columns),
-        ("Documents", "Документы", "Documents", Glyph::Document),
-        ("Downloads", "Загрузки", "Downloads", Glyph::Download),
-        ("Pictures", "Изображения", "Pictures", Glyph::Image),
-        ("Music", "Музыка", "Music", Glyph::Music),
-        ("Videos", "Видео", "Videos", Glyph::Video),
+    places.push((home.clone(), ["Домашняя папка", "Home folder", "Домашня папка"], Glyph::Home));
+    for (dir, names, glyph) in [
+        ("Desktop", ["Рабочий стол", "Desktop", "Робочий стіл"], Glyph::Columns),
+        ("Documents", ["Документы", "Documents", "Документи"], Glyph::Document),
+        ("Downloads", ["Загрузки", "Downloads", "Завантаження"], Glyph::Download),
+        ("Pictures", ["Изображения", "Pictures", "Зображення"], Glyph::Image),
+        ("Music", ["Музыка", "Music", "Музика"], Glyph::Music),
+        ("Videos", ["Видео", "Videos", "Відео"], Glyph::Video),
     ] {
         if let Some(path) = known_folder(&home, dir) {
-            places.push((path, ru, en, glyph));
+            places.push((path, names, glyph));
         }
     }
     places
 }
 
-fn pick(ru: &'static str, en: &'static str) -> &'static str {
-    if quokka_domain::lang::is_en() { en } else { ru }
+/// The name for the current interface language (`names` in `Lang` order).
+fn pick(names: [&'static str; 3]) -> &'static str {
+    names[quokka_domain::lang::get() as usize]
 }
 
 pub fn default_places() -> Vec<Place> {
-    standard_places().into_iter().map(|(path, ru, en, glyph)| Place::new(pick(ru, en), path, glyph)).collect()
+    standard_places().into_iter().map(|(path, names, glyph)| Place::new(pick(names), path, glyph)).collect()
 }
 
 /// After a language switch: standard favourites that still have their default
@@ -217,8 +218,8 @@ pub fn default_places() -> Vec<Place> {
 pub fn relabel_standard_places(places: &mut [Place]) {
     let std = standard_places();
     for pl in places {
-        if let Some((_, ru, en, _)) = std.iter().find(|(path, ru, en, _)| pl.path == *path && (pl.name == *ru || pl.name == *en)) {
-            pl.name = pick(ru, en).to_string();
+        if let Some((_, names, _)) = std.iter().find(|(path, names, _)| pl.path == *path && names.contains(&pl.name.as_str())) {
+            pl.name = pick(*names).to_string();
         }
     }
 }
@@ -258,21 +259,30 @@ impl Default for Settings {
     }
 }
 
-/// Language of the Windows user interface (or `LANG` elsewhere): Russian for a
-/// Russian system, English for any other.
+/// Language of the Windows user interface (or `LANG` elsewhere): Ukrainian or Russian
+/// for such a system, English for any other.
 pub fn system_language() -> Lang {
     #[cfg(windows)]
-    let ru = {
-        // LANG_RUSSIAN in the low 10 bits of the UI language id
+    let primary = {
+        // the primary language in the low 10 bits of the UI language id
         let id = unsafe { windows_sys::Win32::Globalization::GetUserDefaultUILanguage() };
-        id & 0x3ff == 0x19
+        match id & 0x3ff {
+            0x22 => "uk", // LANG_UKRAINIAN
+            0x19 => "ru", // LANG_RUSSIAN
+            _ => "",
+        }
     };
     #[cfg(not(windows))]
-    let ru = ["LC_ALL", "LC_MESSAGES", "LANG"]
+    let primary = ["LC_ALL", "LC_MESSAGES", "LANG"]
         .iter()
         .find_map(|k| std::env::var(k).ok().filter(|v| !v.is_empty()))
-        .is_some_and(|v| v.starts_with("ru"));
-    if ru { Lang::Ru } else { Lang::En }
+        .map(|v| v.get(..2).unwrap_or("").to_string())
+        .unwrap_or_default();
+    match &*primary {
+        "uk" => Lang::Uk,
+        "ru" => Lang::Ru,
+        _ => Lang::En,
+    }
 }
 
 fn config_path() -> Option<PathBuf> {
@@ -280,7 +290,16 @@ fn config_path() -> Option<PathBuf> {
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("XDG_CONFIG_HOME").map(PathBuf::from))
         .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")))?;
-    Some(base.join("Quokka").join("settings.txt"))
+    let path = base.join("Another Commander").join("settings.txt");
+    // Another Commander grew out of Quokka: its settings are taken over once
+    let quokka = base.join("Quokka").join("settings.txt");
+    if !path.exists() && quokka.exists() {
+        if let Some(dir) = path.parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        let _ = std::fs::copy(&quokka, &path);
+    }
+    Some(path)
 }
 
 fn esc(s: &str) -> String {
@@ -341,7 +360,7 @@ fn read_text(path: &Path) -> std::io::Result<String> {
     }
 }
 
-/// Whether `text` has at least one line Quokka writes (an imported file must).
+/// Whether `text` has at least one line Another Commander writes (an imported file must).
 fn looks_like_settings(text: &str) -> bool {
     text.lines().any(|l| {
         let key = l.split('\t').next().unwrap_or("");
@@ -379,7 +398,7 @@ impl Settings {
     pub fn import(path: &Path) -> Result<Settings, String> {
         let text = read_text(path).map_err(|e| e.to_string())?;
         if !looks_like_settings(&text) {
-            return Err(tr!("Это не файл настроек Quokka", "This is not a Quokka settings file").into());
+            return Err(tr!("Это не файл настроек Another Commander", "This is not an Another Commander settings file", "Це не файл налаштувань Another Commander").into());
         }
         Ok(Self::from_text(&text))
     }
@@ -389,7 +408,7 @@ impl Settings {
         fs::write(path, self.to_text()).map_err(|e| e.to_string())
     }
 
-    /// Server connections saved to the file by another Quokka window (or by the
+    /// Server connections saved to the file by another Another Commander window (or by the
     /// previous version during an update) since this process last read or wrote it
     /// are added, so this save does not drop them. Connections this process knew
     /// and removed stay removed.
@@ -411,12 +430,12 @@ impl Settings {
     /// place, so a crash or a killed process never leaves a half-written file; the
     /// previous version is kept as `settings.bak`.
     pub fn save(&mut self) -> Result<(), String> {
-        let Some(path) = config_path() else { return Err(tr!("Не найдена папка настроек", "Settings folder not found").into()) };
+        let Some(path) = config_path() else { return Err(tr!("Не найдена папка настроек", "Settings folder not found", "Не знайдено папку налаштувань").into()) };
         if UNREADABLE.load(Ordering::Relaxed) {
             if read_text(&path).is_ok_and(|t| !t.trim().is_empty()) {
                 return Err(tr!(
-                    "Файл настроек не читался при запуске — он не перезаписан. Перезапустите Quokka.",
-                    "The settings file could not be read at start-up, so it was not overwritten. Restart Quokka."
+                    "Файл настроек не читался при запуске — он не перезаписан. Перезапустите Another Commander.",
+                    "The settings file could not be read at start-up, so it was not overwritten. Restart Another Commander.", "Файл налаштувань не читався під час запуску — його не перезаписано. Перезапустіть Another Commander."
                 )
                 .into());
             }

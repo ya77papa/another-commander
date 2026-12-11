@@ -91,14 +91,14 @@ impl QuokkaApp {
 
     pub(super) fn run(&mut self, a: Action, ctx: &egui::Context) {
         if is_remote(&self.ap_ref().path) && remote::local_only(&a) {
-            self.toast(tr!("На сервере это действие недоступно", "This action is not available on a server"), true);
+            self.toast(tr!("На сервере это действие недоступно", "This action is not available on a server", "На сервері ця дія недоступна"), true);
             return;
         }
         // a server folder we are not logged in to (favorite, typed path, history): log in first
         if let Action::GoTo(p) = &a {
             if let Some((site, _)) = quokka_domain::remote::split(p).filter(|_| is_device(p)) {
                 if !quokka_infra::net::is_connected(&site) {
-                    self.toast(trf!("Устройство «{}» не подключено", "Device “{}” is not connected", site.host), true);
+                    self.toast(trf!("Устройство «{}» не подключено", "Device “{}” is not connected", "Пристрій «{}» не підключено", site.host), true);
                     return;
                 }
             }
@@ -113,7 +113,7 @@ impl QuokkaApp {
             Action::Edit | Action::EditBuiltin | Action::MkDir | Action::NewFile | Action::CreateWindows |
             Action::ClipboardCut | Action::ClipboardCopy | Action::ClipboardPaste | Action::Zip | Action::Unzip | Action::FindFiles | Action::ConvertImages |
             Action::WindowsMenu | Action::FolderWindowsMenu) {
-            self.toast(tr!("Архив открыт только для чтения. F5 — извлечь выбранное.", "Archive is read-only. F5 extracts selected items."), true);
+            self.toast(tr!("Архив открыт только для чтения. F5 — извлечь выбранное.", "Archive is read-only. F5 extracts selected items.", "Архів відкрито лише для читання. F5 — розпакувати вибране."), true);
             return;
         }
         match a {
@@ -130,14 +130,14 @@ impl QuokkaApp {
                 let select = a == Action::SelectMask;
                 self.modal = Modal::Input {
                     kind: InputKind::Selection(select),
-                    title: if select { tr!("Выделить по маске", "Select by mask") } else { tr!("Снять выделение по маске", "Deselect by mask") }.into(),
-                    label: tr!("* — любые символы, ? — один символ; несколько масок через ;", "* — any characters, ? — one character; separate masks with ;").into(),
+                    title: if select { tr!("Выделить по маске", "Select by mask", "Виділити за маскою") } else { tr!("Снять выделение по маске", "Deselect by mask", "Зняти виділення за маскою") }.into(),
+                    label: tr!("* — любые символы, ? — один символ; несколько масок через ;", "* — any characters, ? — one character; separate masks with ;", "* — будь-які символи, ? — один символ; кілька масок через ;").into(),
                     text: "*.*".into(), first: true, error: None,
                 };
             }
             Action::CalculateSizes | Action::CalculateAllSizes => {
                 let count = self.ap().calculate_sizes(a == Action::CalculateAllSizes);
-                if count == 0 { self.toast(tr!("Выберите папку для расчёта размера", "Select a folder to calculate its size"), false); }
+                if count == 0 { self.toast(tr!("Выберите папку для расчёта размера", "Select a folder to calculate its size", "Виберіть папку для обчислення розміру"), false); }
             }
             Action::CancelSizes => self.ap().folder_sizes.stop(),
             Action::Help => self.modal = Modal::Help,
@@ -163,12 +163,12 @@ impl QuokkaApp {
                     let back: Vec<(PathBuf, PathBuf)> = pairs.into_iter().map(|(old, new)| (new, old)).collect();
                     let dirs: Vec<PathBuf> = back.iter().filter_map(|(_, p)| p.parent().map(PathBuf::from)).collect();
                     match quokka_infra::rename::rename_batch(&back) {
-                        Ok(done) => self.toast(trf!("Переименование отменено: {}", "Rename undone: {}", items_text(done.len() as u64)), false),
+                        Ok(done) => self.toast(trf!("Переименование отменено: {}", "Rename undone: {}", "Перейменування скасовано: {}", items_text(done.len() as u64)), false),
                         Err(e) => self.toast(e, true),
                     }
                     self.reload_dirs(&dirs);
                 }
-                None => self.toast(tr!("Нечего отменять", "Nothing to undo"), false),
+                None => self.toast(tr!("Нечего отменять", "Nothing to undo", "Нічого скасовувати"), false),
             },
             Action::MultiRename => self.open_multi_rename(),
             Action::ConvertImages => self.open_convert(ctx),
@@ -228,7 +228,7 @@ impl QuokkaApp {
                 self.sync_settings();
                 self.save_settings();
                 let h = self.settings.show_hidden;
-                self.toast(if h { tr!("Скрытые файлы показаны", "Hidden files are shown") } else { tr!("Скрытые файлы не показываются", "Hidden files are not shown") }, false);
+                self.toast(if h { tr!("Скрытые файлы показаны", "Hidden files are shown", "Приховані файли показано") } else { tr!("Скрытые файлы не показываются", "Hidden files are not shown", "Приховані файли не показуються") }, false);
             }
             Action::ToggleDual => {
                 self.settings.dual = !self.settings.dual;
@@ -268,7 +268,7 @@ impl QuokkaApp {
                     return;
                 }
                 if let Err(e) = fsops::open_external(&path) {
-                    self.toast(trf!("Не удалось открыть Проводник: {e}", "Failed to open Explorer: {e}"), true);
+                    self.toast(trf!("Не удалось открыть Проводник: {e}", "Failed to open Explorer: {e}", "Не вдалося відкрити Провідник: {e}"), true);
                 }
             }
             Action::CheckUpdates => self.check_updates_now(),
@@ -291,11 +291,11 @@ impl QuokkaApp {
                     return;
                 }
                 if paths.iter().any(|path| quokka_infra::archive::is_member(path)) {
-                    self.toast(tr!("Свойства недоступны внутри архива", "Properties are not available inside an archive"), true);
+                    self.toast(tr!("Свойства недоступны внутри архива", "Properties are not available inside an archive", "Властивості недоступні всередині архіву"), true);
                     return;
                 }
                 if let Err(e) = quokka_infra::shell_props::show(&paths) {
-                    self.toast(trf!("Не удалось открыть свойства: {e}", "Could not open properties: {e}"), true);
+                    self.toast(trf!("Не удалось открыть свойства: {e}", "Could not open properties: {e}", "Не вдалося відкрити властивості: {e}"), true);
                 }
             }
             Action::WindowsMenuOf(path) => {
@@ -304,14 +304,14 @@ impl QuokkaApp {
                 match quokka_infra::shell_menu::show(self.hwnd, &[path.clone()], &path) {
                     Ok(quokka_infra::shell_menu::Picked::Done) => self.refresh_drive_space(),
                     Ok(_) => {}
-                    Err(e) => self.toast(trf!("Не удалось показать меню Windows: {e}", "Could not show the Windows menu: {e}"), true),
+                    Err(e) => self.toast(trf!("Не удалось показать меню Windows: {e}", "Could not show the Windows menu: {e}", "Не вдалося показати меню Windows: {e}"), true),
                 }
                 #[cfg(not(windows))]
                 let _ = path;
             }
             Action::PropertiesOf(path) => {
                 if let Err(e) = quokka_infra::shell_props::show(&[shell_name(&path)]) {
-                    self.toast(trf!("Не удалось открыть свойства: {e}", "Could not open properties: {e}"), true);
+                    self.toast(trf!("Не удалось открыть свойства: {e}", "Could not open properties: {e}", "Не вдалося відкрити властивості: {e}"), true);
                 }
             }
             Action::Eject(path) => {
@@ -325,7 +325,7 @@ impl QuokkaApp {
                 }
                 #[cfg(windows)]
                 if let Err(e) = quokka_infra::shell_menu::invoke_verb(self.hwnd, &path, "eject") {
-                    self.toast(trf!("Не удалось извлечь {}: {e}", "Could not eject {}: {e}", root_label(&path)), true);
+                    self.toast(trf!("Не удалось извлечь {}: {e}", "Could not eject {}: {e}", "Не вдалося розпакувати {}: {e}", root_label(&path)), true);
                 }
             }
             Action::OpenInNewTab(path) => self.open_in_new_tab(path),
@@ -355,7 +355,7 @@ impl QuokkaApp {
                             }
                         }
                         Ok(quokka_infra::shell_menu::Picked::None) => {}
-                        Err(e) => self.toast(trf!("Не удалось показать меню Windows: {e}", "Could not show the Windows menu: {e}"), true),
+                        Err(e) => self.toast(trf!("Не удалось показать меню Windows: {e}", "Could not show the Windows menu: {e}", "Не вдалося показати меню Windows: {e}"), true),
                     }
                 }
             }
@@ -372,8 +372,8 @@ impl QuokkaApp {
                 }
                 self.modal = Modal::Input {
                     kind: InputKind::Rename(e.path.clone()),
-                    title: tr!("Переименование", "Rename").into(),
-                    label: trf!("Новое имя для «{}»", "New name for “{}”", e.name),
+                    title: tr!("Переименование", "Rename", "Перейменування").into(),
+                    label: trf!("Новое имя для «{}»", "New name for “{}”", "Нове ім’я для «{}»", e.name),
                     text: e.name.clone(),
                     first: true,
                     error: None,
@@ -395,7 +395,7 @@ impl QuokkaApp {
             Action::Zip => {
                 let sources = self.ap_ref().targets();
                 if sources.is_empty() {
-                    self.toast(tr!("Ничего не выбрано", "Nothing selected"), true);
+                    self.toast(tr!("Ничего не выбрано", "Nothing selected", "Нічого не вибрано"), true);
                     return;
                 }
                 let base = if sources.len() == 1 {
@@ -408,7 +408,7 @@ impl QuokkaApp {
                 } else {
                     self.ap_ref().title()
                 };
-                let base = if base.is_empty() { tr!("Архив", "Archive").to_string() } else { base };
+                let base = if base.is_empty() { tr!("Архив", "Archive", "Архів").to_string() } else { base };
                 let name = format!("{base}.zip");
                 // this panel or, like F5, the other one — whichever was chosen last time
                 let dir = match self.output_dirs().1 {
@@ -416,10 +416,10 @@ impl QuokkaApp {
                     _ => self.ap_ref().path.clone(),
                 };
                 let text = if dir.as_os_str().is_empty() { name } else { dir.join(name).display().to_string() };
-                let label = trf!("Будет упаковано: {}", "Will be packed: {}", items_text(sources.len() as u64));
+                let label = trf!("Будет упаковано: {}", "Will be packed: {}", "Буде запаковано: {}", items_text(sources.len() as u64));
                 self.modal = Modal::Input {
                     kind: InputKind::Zip(sources),
-                    title: tr!("Создать ZIP-архив", "Create ZIP archive").into(),
+                    title: tr!("Создать ZIP-архив", "Create ZIP archive", "Створити ZIP-архів").into(),
                     label,
                     text,
                     first: true,
@@ -429,7 +429,7 @@ impl QuokkaApp {
             Action::Unzip => {
                 let archives: Vec<PathBuf> = self.ap_ref().targets().into_iter().filter(|p| is_zip(p)).collect();
                 if archives.is_empty() {
-                    self.toast(tr!("Выберите ZIP-архив", "Select a ZIP archive"), true);
+                    self.toast(tr!("Выберите ZIP-архив", "Select a ZIP archive", "Виберіть ZIP-архів"), true);
                     return;
                 }
                 // like F5: unpack into the other panel
@@ -446,30 +446,30 @@ impl QuokkaApp {
                             let name = created.file_name().unwrap_or_default().to_string_lossy().into_owned();
                             self.modal = Modal::Input {
                                 kind: InputKind::Rename(created),
-                                title: tr!("Имя нового файла", "New file name").into(),
-                                label: trf!("Создать в {}", "Create in {}", path.display()),
+                                title: tr!("Имя нового файла", "New file name", "Ім’я нового файлу").into(),
+                                label: trf!("Создать в {}", "Create in {}", "Створити в {}", path.display()),
                                 text: name,
                                 first: true,
                                 error: None,
                             };
                         }
                         Ok(None) => {}
-                        Err(error) => self.toast(trf!("Не удалось создать файл: {}", "Could not create file: {}", error), true),
+                        Err(error) => self.toast(trf!("Не удалось создать файл: {}", "Could not create file: {}", "Не вдалося створити файл: {}", error), true),
                     }
                     self.reload_dirs(&[path]);
                 }
             }
             Action::MkDir | Action::NewFile => {
                 if self.ap_ref().is_pc() {
-                    self.toast(tr!("Сначала откройте папку", "Open a folder first"), true);
+                    self.toast(tr!("Сначала откройте папку", "Open a folder first", "Спершу відкрийте папку"), true);
                     return;
                 }
                 let dir = a == Action::MkDir;
                 self.modal = Modal::Input {
                     kind: if dir { InputKind::MkDir } else { InputKind::NewFile },
-                    title: if dir { tr!("Новая папка", "New folder") } else { tr!("Новый файл", "New file") }.into(),
-                    label: trf!("Создать в {}", "Create in {}", remote::shown(&self.ap_ref().path)),
-                    text: if dir { tr!("Новая папка", "New folder") } else { tr!("Новый файл.txt", "New file.txt") }.into(),
+                    title: if dir { tr!("Новая папка", "New folder", "Нова папка") } else { tr!("Новый файл", "New file", "Новий файл") }.into(),
+                    label: trf!("Создать в {}", "Create in {}", "Створити в {}", remote::shown(&self.ap_ref().path)),
+                    text: if dir { tr!("Новая папка", "New folder", "Нова папка") } else { tr!("Новый файл.txt", "New file.txt", "Новий файл.txt") }.into(),
                     first: true,
                     error: None,
                 };
@@ -485,17 +485,17 @@ impl QuokkaApp {
             Action::Edit | Action::EditBuiltin => {
                 let Some(e) = self.ap_ref().current().cloned() else { return };
                 if e.is_dir || e.is_drive {
-                    self.toast(tr!("Папку нельзя редактировать", "A folder cannot be edited"), true);
+                    self.toast(tr!("Папку нельзя редактировать", "A folder cannot be edited", "Папку не можна редагувати"), true);
                 } else if a == Action::EditBuiltin {
                     self.modal = load_editor(e.path);
                 } else if let Err(err) = fsops::open_in_editor(&self.settings.editor, &e.path) {
-                    self.toast(trf!("Не удалось запустить редактор: {err}. Встроенный — Shift+F4", "Failed to start the editor: {err}. Built-in one — Shift+F4"), true);
+                    self.toast(trf!("Не удалось запустить редактор: {err}. Встроенный — Shift+F4", "Failed to start the editor: {err}. Built-in one — Shift+F4", "Не вдалося запустити редактор: {err}. Вбудований — Shift+F4"), true);
                 }
             }
             Action::Copy | Action::Move => {
                 let sources = self.ap_ref().targets();
                 if sources.is_empty() {
-                    self.toast(tr!("Ничего не выбрано", "Nothing selected"), true);
+                    self.toast(tr!("Ничего не выбрано", "Nothing selected", "Нічого не вибрано"), true);
                     return;
                 }
                 let mut other = self.other_path();
@@ -506,14 +506,14 @@ impl QuokkaApp {
             Action::ClipboardCopy | Action::ClipboardCut => {
                 let paths = self.ap_ref().targets();
                 if paths.is_empty() {
-                    self.toast(tr!("Ничего не выбрано", "Nothing selected"), true);
+                    self.toast(tr!("Ничего не выбрано", "Nothing selected", "Нічого не вибрано"), true);
                     return;
                 }
                 let cut = a == Action::ClipboardCut;
                 let count = paths.len();
                 match crate::clipboard::write(self.hwnd, &crate::clipboard::Files { paths, cut }) {
-                    Ok(()) => self.toast(trf!("{}: {}. Перейдите в папку и нажмите Ctrl+V", "{}: {}. Go to a folder and press Ctrl+V",
-                        if cut { tr!("Вырезано", "Cut") } else { tr!("В буфере обмена", "Copied to clipboard") }, items_text(count as u64)), false),
+                    Ok(()) => self.toast(trf!("{}: {}. Перейдите в папку и нажмите Ctrl+V", "{}: {}. Go to a folder and press Ctrl+V", "{}: {}. Перейдіть до папки й натисніть Ctrl+V",
+                        if cut { tr!("Вырезано", "Cut", "Вирізано") } else { tr!("В буфере обмена", "Copied to clipboard", "У буфері обміну") }, items_text(count as u64)), false),
                     Err(err) => self.toast(err, true),
                 }
             }
@@ -544,7 +544,7 @@ impl QuokkaApp {
             Action::Delete | Action::DeletePermanent => {
                 let sources = self.ap_ref().targets();
                 if sources.is_empty() {
-                    self.toast(tr!("Ничего не выбрано", "Nothing selected"), true);
+                    self.toast(tr!("Ничего не выбрано", "Nothing selected", "Нічого не вибрано"), true);
                     return;
                 }
                 // a server has no Recycle Bin
@@ -570,7 +570,7 @@ impl QuokkaApp {
             self.open_after.push(dir.join(&e.name));
             self.enqueue(OpSpec::Copy { sources: vec![e.path], dest: dir, overwrite: true });
         } else if let Err(err) = fsops::open_external(&e.path) {
-            self.toast(trf!("Не удалось открыть «{}»: {}", "Failed to open “{}”: {}", e.name, err), true);
+            self.toast(trf!("Не удалось открыть «{}»: {}", "Failed to open “{}”: {}", "Не вдалося відкрити «{}»: {}", e.name, err), true);
         } else {
             let feedback = OpenFeedback { path: e.path, started: self.ctx.input(|i| i.time) };
             self.ctx.data_mut(|d| d.insert_temp(open_feedback_id(), feedback));
@@ -581,7 +581,7 @@ impl QuokkaApp {
     pub(super) fn apply_input(&mut self, kind: &InputKind, text: &str) -> Result<(), String> {
         let name = text.trim();
         if name.is_empty() {
-            return Err(tr!("Имя не может быть пустым", "Name cannot be empty").into());
+            return Err(tr!("Имя не может быть пустым", "Name cannot be empty", "Ім’я не може бути порожнім").into());
         }
         let dir = self.ap_ref().path.clone();
         let select;
@@ -598,23 +598,23 @@ impl QuokkaApp {
                     target = PathBuf::from(s);
                 }
                 if target.exists() {
-                    return Err(trf!("«{}» уже существует", "“{}” already exists", target.display()));
+                    return Err(trf!("«{}» уже существует", "“{}” already exists", "«{}» уже існує", target.display()));
                 }
                 if target.parent().is_some_and(|p| !p.is_dir()) {
-                    return Err(tr!("Папка назначения не существует", "Destination folder does not exist").into());
+                    return Err(tr!("Папка назначения не существует", "Destination folder does not exist", "Папка призначення не існує").into());
                 }
                 self.enqueue(OpSpec::Zip { sources: sources.clone(), dest: target });
                 return Ok(());
             }
             InputKind::Rename(old) => {
                 if name.contains(['/', '\\']) {
-                    return Err(tr!("Имя не может содержать косую черту", "Name cannot contain a slash").into());
+                    return Err(tr!("Имя не может содержать косую черту", "Name cannot contain a slash", "Ім’я не може містити скісну риску").into());
                 }
                 if is_remote(old) {
                     let new = quokka_domain::remote::parent(old).and_then(|d| quokka_domain::remote::join(&d, name)).unwrap_or_default();
                     // names on a server are case-sensitive
                     if xfer::exists(&new) {
-                        return Err(trf!("«{name}» уже существует", "“{name}” already exists"));
+                        return Err(trf!("«{name}» уже существует", "“{name}” already exists", "«{name}» уже існує"));
                     }
                     xfer::rename(old, &new).map_err(|e| e.to_string())?;
                     self.reload_all();
@@ -624,7 +624,7 @@ impl QuokkaApp {
                 let new = old.with_file_name(name);
                 let old_name = old.file_name().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default();
                 if new.exists() && old_name != name.to_lowercase() {
-                    return Err(trf!("«{name}» уже существует", "“{name}” already exists"));
+                    return Err(trf!("«{name}» уже существует", "“{name}” already exists", "«{name}» уже існує"));
                 }
                 fs::rename(old, &new).map_err(|e| e.to_string())?;
                 select = name.to_string();
@@ -635,7 +635,7 @@ impl QuokkaApp {
                     p = quokka_domain::remote::join(&p, seg).unwrap_or_default();
                 }
                 if xfer::exists(&p) {
-                    return Err(trf!("«{name}» уже существует", "“{name}” already exists"));
+                    return Err(trf!("«{name}» уже существует", "“{name}” already exists", "«{name}» уже існує"));
                 }
                 xfer::mkdir_all(&p).map_err(|e| e.to_string())?;
                 select = name.split(['/', '\\']).find(|s| !s.is_empty()).unwrap_or(name).to_string();
@@ -643,14 +643,14 @@ impl QuokkaApp {
             InputKind::MkDir => {
                 let p = dir.join(name);
                 if p.exists() {
-                    return Err(trf!("«{name}» уже существует", "“{name}” already exists"));
+                    return Err(trf!("«{name}» уже существует", "“{name}” already exists", "«{name}» уже існує"));
                 }
                 fs::create_dir_all(&p).map_err(|e| e.to_string())?;
                 select = name.split(['/', '\\']).next().unwrap_or(name).to_string();
             }
             InputKind::NewFile => {
                 if name.contains(['/', '\\']) {
-                    return Err(tr!("Имя не может содержать косую черту", "Name cannot contain a slash").into());
+                    return Err(tr!("Имя не может содержать косую черту", "Name cannot contain a slash", "Ім’я не може містити скісну риску").into());
                 }
                 if is_remote(&dir) {
                     let p = quokka_domain::remote::join(&dir, name).unwrap_or_default();

@@ -57,7 +57,7 @@ impl Pending {
         match self.rx.try_recv() {
             Ok(l) => Some(l),
             Err(TryRecvError::Empty) => None,
-            Err(TryRecvError::Disconnected) => Some(Loaded { error: Some(tr!("Чтение папки прервано", "Folder reading was interrupted").into()), ..Default::default() }),
+            Err(TryRecvError::Disconnected) => Some(Loaded { error: Some(tr!("Чтение папки прервано", "Folder reading was interrupted", "Читання папки перервано").into()), ..Default::default() }),
         }
     }
 
@@ -66,7 +66,7 @@ impl Pending {
         match self.rx.recv_timeout(timeout) {
             Ok(l) => Some(l),
             Err(RecvTimeoutError::Timeout) => None,
-            Err(RecvTimeoutError::Disconnected) => Some(Loaded { error: Some(tr!("Чтение папки прервано", "Folder reading was interrupted").into()), ..Default::default() }),
+            Err(RecvTimeoutError::Disconnected) => Some(Loaded { error: Some(tr!("Чтение папки прервано", "Folder reading was interrupted", "Читання папки перервано").into()), ..Default::default() }),
         }
     }
 }
@@ -94,7 +94,7 @@ pub fn start(services: &Services, req: Request) -> Pending {
     });
     if let Err(e) = spawned {
         let (tx, rx) = mpsc::channel();
-        let _ = tx.send(Loaded { error: Some(trf!("Не удалось прочитать папку: {e}", "Failed to read the folder: {e}")), ..Default::default() });
+        let _ = tx.send(Loaded { error: Some(trf!("Не удалось прочитать папку: {e}", "Failed to read the folder: {e}", "Не вдалося прочитати папку: {e}")), ..Default::default() });
         return Pending { rx, cancel };
     }
     Pending { rx, cancel }

@@ -153,18 +153,18 @@ pub enum Action {
 
 fn fkeys() -> [(Key, &'static str, Action); 12] {
     [
-        (Key::F1, tr!("Справка", "Help"), Action::Help),
-        (Key::F2, tr!("Имя", "Name"), Action::Rename),
-        (Key::F3, tr!("Просмотр", "View"), Action::View),
-        (Key::F4, tr!("Правка", "Edit"), Action::Edit),
-        (Key::F5, tr!("Копия", "Copy"), Action::Copy),
-        (Key::F6, tr!("Перенос", "Move"), Action::Move),
-        (Key::F7, tr!("Папка", "Folder"), Action::MkDir),
-        (Key::F8, tr!("Удалить", "Delete"), Action::Delete),
-        (Key::F9, tr!("Файл", "File"), Action::NewFile),
-        (Key::F10, tr!("Выход", "Exit"), Action::Quit),
-        (Key::F11, tr!("Скрытые", "Hidden"), Action::ToggleHidden),
-        (Key::F12, tr!("Панели", "Panes"), Action::ToggleDual),
+        (Key::F1, tr!("Справка", "Help", "Довідка"), Action::Help),
+        (Key::F2, tr!("Имя", "Name", "Ім’я"), Action::Rename),
+        (Key::F3, tr!("Просмотр", "View", "Перегляд"), Action::View),
+        (Key::F4, tr!("Правка", "Edit", "Редагування"), Action::Edit),
+        (Key::F5, tr!("Копия", "Copy", "Копія"), Action::Copy),
+        (Key::F6, tr!("Перенос", "Move", "Перенесення"), Action::Move),
+        (Key::F7, tr!("Папка", "Folder", "Папка"), Action::MkDir),
+        (Key::F8, tr!("Удалить", "Delete", "Видалити"), Action::Delete),
+        (Key::F9, tr!("Файл", "File", "Файл"), Action::NewFile),
+        (Key::F10, tr!("Выход", "Exit", "Вихід"), Action::Quit),
+        (Key::F11, tr!("Скрытые", "Hidden", "Приховані"), Action::ToggleHidden),
+        (Key::F12, tr!("Панели", "Panes", "Панелі"), Action::ToggleDual),
     ]
 }
 
@@ -412,7 +412,7 @@ impl QuokkaApp {
         };
         app.refresh_drive_space();
         if updated {
-            app.toast(trf!("Quokka обновлена до версии {}", "Quokka has been updated to version {}", env!("CARGO_PKG_VERSION")), false);
+            app.toast(trf!("Another Commander обновлён до версии {}", "Another Commander has been updated to version {}", "Another Commander оновлено до версії {}", env!("CARGO_PKG_VERSION")), false);
         }
         app.auto_check_updates();
         app
@@ -685,7 +685,7 @@ impl eframe::App for QuokkaApp {
             if matches!(self.modal, Modal::None) {
                 self.modal = Modal::ConfirmQuit;
             } else {
-                self.toast(tr!("Идут операции — закройте диалог, чтобы выйти", "Operations are running — close the dialog to exit"), true);
+                self.toast(tr!("Идут операции — закройте диалог, чтобы выйти", "Operations are running — close the dialog to exit", "Тривають операції — закрийте діалог, щоб вийти"), true);
             }
         }
         if close {

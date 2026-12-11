@@ -128,13 +128,13 @@ async fn open(site: &Site, login: &Login, trust: Option<String>, known_hosts: Op
     });
     let connecting = russh::client::connect(config, (site.host.as_str(), site.port), client);
     let mut handle = match tokio::time::timeout(CONNECT_TIMEOUT, connecting).await {
-        Err(_) => return Err(ConnectError::Failed(trf!("{}: сервер не отвечает", "{}: the server does not respond", site.host))),
+        Err(_) => return Err(ConnectError::Failed(trf!("{}: сервер не отвечает", "{}: the server does not respond", "{}: сервер не відповідає", site.host))),
         Ok(Ok(h)) => h,
         Ok(Err(e)) => {
             return Err(match verdict.lock().unwrap().take() {
                 Some(HostCheck::Unknown(fingerprint)) => ConnectError::UnknownHost { fingerprint },
                 Some(HostCheck::Changed(fingerprint, line)) => ConnectError::HostKeyChanged { fingerprint, line },
-                Some(HostCheck::Unsupported) => ConnectError::Failed(tr!("Сертификаты хоста не поддерживаются", "Host certificates are not supported").into()),
+                Some(HostCheck::Unsupported) => ConnectError::Failed(tr!("Сертификаты хоста не поддерживаются", "Host certificates are not supported", "Сертифікати хоста не підтримуються").into()),
                 None => ConnectError::Failed(format!("{}: {e}", site.host)),
             })
         }
@@ -150,7 +150,7 @@ async fn open(site: &Site, login: &Login, trust: Option<String>, known_hosts: Op
         let key = match keys::load_secret_key(&path, login.passphrase.as_deref()) {
             Ok(k) => k,
             // an explicitly chosen key must load; the default ones are just a try
-            Err(e) if login.key_file.is_some() => return Err(ConnectError::Failed(trf!("Ключ {}: {e}", "Key {}: {e}", path.display()))),
+            Err(e) if login.key_file.is_some() => return Err(ConnectError::Failed(trf!("Ключ {}: {e}", "Key {}: {e}", "Ключ {}: {e}", path.display()))),
             Err(_) => continue,
         };
         let hash = handle.best_supported_rsa_hash().await.map_err(failed)?.flatten();
@@ -535,7 +535,7 @@ pub(crate) mod tests {
     }
 }
 
-/// Not a real test: serves a folder over SFTP for trying Quokka by hand.
+/// Not a real test: serves a folder over SFTP for trying Another Commander by hand.
 /// `set QUOKKA_SFTP_ROOT=C:\some\folder` then
 /// `cargo test -p quokka-infra serve_sftp_by_hand -- --ignored --nocapture`;
 /// log in as `tester` / `pw` at the printed address. Stops after an hour.

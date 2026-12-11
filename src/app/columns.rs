@@ -31,10 +31,10 @@ impl ColumnsDialog {
             ui.painter().rect_filled(icon, rad(12.0), BLUE_SOFT());
             icons::glyph(ui.painter(), icon.shrink(10.0), Glyph::Columns, BLUE());
             ui.painter().text(header.min + vec2(78.0, 29.0), Align2::LEFT_CENTER,
-                tr!("Настройка колонок", "Configure columns"), semibold(19.0), TEXT());
+                tr!("Настройка колонок", "Configure columns", "Налаштування стовпців"), semibold(19.0), TEXT());
             ui.painter().text(header.min + vec2(78.0, 53.0), Align2::LEFT_CENTER,
-                if self.pane == 0 { tr!("Левая панель · состав и порядок", "Left pane · visibility and order") }
-                else { tr!("Правая панель · состав и порядок", "Right pane · visibility and order") }, regular(12.0), MUTED());
+                if self.pane == 0 { tr!("Левая панель · состав и порядок", "Left pane · visibility and order", "Ліва панель · склад і порядок") }
+                else { tr!("Правая панель · состав и порядок", "Right pane · visibility and order", "Права панель · склад і порядок") }, regular(12.0), MUTED());
             ui.painter().hline(header.x_range(), header.bottom(), Stroke::new(1.0, BORDER()));
 
             let (body, _) = ui.allocate_exact_size(vec2(width, body_h), Sense::hover());
@@ -45,13 +45,13 @@ impl ColumnsDialog {
             place(ui, egui::UiBuilder::new().max_rect(left.shrink2(vec2(24.0, 18.0))), |ui| {
                 ui.spacing_mut().item_spacing = vec2(8.0, 6.0);
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new(tr!("Колонки", "Columns")).font(semibold(13.5)).color(TEXT()));
+                    ui.label(RichText::new(tr!("Колонки", "Columns", "Стовпці")).font(semibold(13.5)).color(TEXT()));
                     let count = self.layout.visible.iter().filter(|v| **v).count();
                     egui::Frame::NONE.fill(BLUE_SOFT()).corner_radius(rad(5.0)).inner_margin(Margin::symmetric(7, 2)).show(ui, |ui| {
                         ui.label(RichText::new(format!("{count} / {COLUMN_COUNT}")).size(10.5).color(BLUE()));
                     });
                 });
-                ui.label(RichText::new(tr!("Перетащите строки, чтобы изменить порядок", "Drag rows to change the order")).size(11.0).color(MUTED()));
+                ui.label(RichText::new(tr!("Перетащите строки, чтобы изменить порядок", "Drag rows to change the order", "Перетягніть рядки, щоб змінити порядок")).size(11.0).color(MUTED()));
                 ui.add_space(6.0);
                 egui::ScrollArea::vertical().id_salt("columns-list")
                     .max_height((body_h - 90.0).max(100.0)).auto_shrink([false, false])
@@ -59,33 +59,33 @@ impl ColumnsDialog {
             });
             place(ui, egui::UiBuilder::new().max_rect(right.shrink2(vec2(22.0, 20.0))), |ui| {
                 ui.spacing_mut().item_spacing = vec2(8.0, 8.0);
-                ui.label(RichText::new(tr!("Предпросмотр", "Preview")).font(semibold(13.5)).color(TEXT()));
-                ui.label(RichText::new(tr!("Так колонки расположатся в панели", "How columns will appear in the pane")).size(11.0).color(MUTED()));
+                ui.label(RichText::new(tr!("Предпросмотр", "Preview", "Попередній перегляд")).font(semibold(13.5)).color(TEXT()));
+                ui.label(RichText::new(tr!("Так колонки расположатся в панели", "How columns will appear in the pane", "Так стовпці розташуються в панелі")).size(11.0).color(MUTED()));
                 ui.add_space(6.0);
                 self.preview(ui);
                 ui.add_space(10.0);
                 egui::Frame::NONE.fill(BLUE_SOFT()).corner_radius(rad(9.0)).inner_margin(Margin::same(12)).show(ui, |ui| {
                     ui.set_width(ui.available_width());
-                    ui.label(RichText::new(tr!("Настройте под себя", "Make it yours")).font(semibold(11.5)).color(BLUE()));
+                    ui.label(RichText::new(tr!("Настройте под себя", "Make it yours", "Налаштуйте під себе")).font(semibold(11.5)).color(BLUE()));
                     ui.add_space(5.0);
-                    ui.label(RichText::new(tr!("Флажок включает колонку. Порядок строк сверху вниз задаёт порядок слева направо.", "Check a column to show it. The top-to-bottom order becomes left to right.")).size(11.0).color(TEXT_SOFT()));
+                    ui.label(RichText::new(tr!("Флажок включает колонку. Порядок строк сверху вниз задаёт порядок слева направо.", "Check a column to show it. The top-to-bottom order becomes left to right.", "Прапорець вмикає стовпець. Порядок рядків згори донизу задає порядок зліва направо.")).size(11.0).color(TEXT_SOFT()));
                 });
                 ui.add_space(4.0);
-                ui.label(RichText::new(tr!("«Имя» всегда включено. При сужении панели меняется только его ширина.", "Name is always enabled. Only its width changes when the pane gets narrower.")).size(11.0).color(MUTED()));
+                ui.label(RichText::new(tr!("«Имя» всегда включено. При сужении панели меняется только его ширина.", "Name is always enabled. Only its width changes when the pane gets narrower.", "«Ім’я» завжди ввімкнено. Коли панель звужується, змінюється лише його ширина.")).size(11.0).color(MUTED()));
             });
 
             let (footer, _) = ui.allocate_exact_size(vec2(width, 66.0), Sense::hover());
             ui.painter().hline(footer.x_range(), footer.top(), Stroke::new(1.0, BORDER()));
             place(ui, egui::UiBuilder::new().max_rect(footer.shrink2(vec2(24.0, 0.0)))
                 .layout(Layout::left_to_right(Align::Center)), |ui| {
-                if jb_btn(ui, tr!("Сбросить", "Reset"), false).on_hover_text(tr!("Вернуть стандартные колонки и их порядок", "Restore the default columns and order")).clicked() {
+                if jb_btn(ui, tr!("Сбросить", "Reset", "Скинути"), false).on_hover_text(tr!("Вернуть стандартные колонки и их порядок", "Restore the default columns and order", "Повернути стандартні стовпці та їх порядок")).clicked() {
                     self.layout = ColumnLayout::default();
                     self.dragging = None;
                 }
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    if jb_btn(ui, tr!("Применить", "Apply"), true).clicked() { outcome = Outcome::Apply; }
+                    if jb_btn(ui, tr!("Применить", "Apply", "Застосувати"), true).clicked() { outcome = Outcome::Apply; }
                     ui.add_space(8.0);
-                    if jb_btn(ui, tr!("Отмена", "Cancel"), false).clicked() { outcome = Outcome::Cancel; }
+                    if jb_btn(ui, tr!("Отмена", "Cancel", "Скасувати"), false).clicked() { outcome = Outcome::Cancel; }
                 });
             });
         });
@@ -127,15 +127,15 @@ impl ColumnsDialog {
                 }
             });
         });
-        ui.label(RichText::new(tr!("Пример списка файлов · прокрутка по горизонтали", "Sample file list · scroll horizontally")).size(10.0).color(MUTED()));
+        ui.label(RichText::new(tr!("Пример списка файлов · прокрутка по горизонтали", "Sample file list · scroll horizontally", "Приклад списку файлів · горизонтальне прокручування")).size(10.0).color(MUTED()));
     }
 
     fn sample(id: usize, row: usize) -> &'static str {
         match id {
             0 => ["Documents", "Report.pdf", "Photo.jpg"][row],
             1 | 4 | 5 => ["18.11.2026  09:41", "19.11.2026  14:20", "20.11.2026  12:08"][row],
-            2 => ["—", tr!("2,4 МБ", "2.4 MB"), tr!("840 КБ", "840 KB")][row],
-            3 => [tr!("Папка", "Folder"), "PDF", "JPEG"][row],
+            2 => ["—", tr!("2,4 МБ", "2.4 MB", "2,4 МБ"), tr!("840 КБ", "840 KB", "840 КБ")][row],
+            3 => [tr!("Папка", "Folder", "Папка"), "PDF", "JPEG"][row],
             6 => ["—", "pdf", "jpg"][row],
             _ => ["D", "A", "A"][row],
         }
@@ -174,7 +174,7 @@ impl ColumnsDialog {
             p.text(pos2(row.left() + 72.0, row.center().y - 7.0), Align2::LEFT_CENTER,
                 column_label(id), semibold(12.0), if enabled { TEXT() } else { TEXT_SOFT() });
             p.text(pos2(row.left() + 72.0, row.center().y + 10.0), Align2::LEFT_CENTER,
-                if id == 0 { tr!("Обязательная колонка", "Always visible") } else { Self::sample(id, 1) }, regular(10.0), MUTED());
+                if id == 0 { tr!("Обязательная колонка", "Always visible", "Обов’язковий стовпець") } else { Self::sample(id, 1) }, regular(10.0), MUTED());
             if response.hovered() { ui.ctx().set_cursor_icon(egui::CursorIcon::Grab); }
             if response.drag_started_by(egui::PointerButton::Primary) { self.dragging = Some(position); }
             let check = Rect::from_center_size(pos2(row.right() - 24.0, row.center().y), vec2(20.0, 20.0));
@@ -191,9 +191,9 @@ impl ColumnsDialog {
                 p.add(egui::Shape::line(vec![check.center() + vec2(-4.5, 0.0), check.center() + vec2(-1.0, 3.5), check.center() + vec2(5.0, -3.5)], Stroke::new(1.8, CARD())));
             }
             if id != 0 { toggle = toggle.on_hover_cursor(egui::CursorIcon::PointingHand); }
-            toggle.on_hover_text(if id == 0 { tr!("Колонка «Имя» всегда включена", "Name is always enabled") } else { column_label(id) });
+            toggle.on_hover_text(if id == 0 { tr!("Колонка «Имя» всегда включена", "Name is always enabled", "Стовпець «Ім’я» завжди ввімкнено") } else { column_label(id) });
             if id == 7 {
-                response.on_hover_text(tr!("R — только чтение · H — скрытый · S — системный · A — архивный · D — папка · L — ссылка · C — сжатый · E — зашифрованный", "R — read-only · H — hidden · S — system · A — archive · D — directory · L — link · C — compressed · E — encrypted"));
+                response.on_hover_text(tr!("R — только чтение · H — скрытый · S — системный · A — архивный · D — папка · L — ссылка · C — сжатый · E — зашифрованный", "R — read-only · H — hidden · S — system · A — archive · D — directory · L — link · C — compressed · E — encrypted", "R — лише читання · H — прихований · S — системний · A — архівний · D — папка · L — посилання · C — стиснений · E — зашифрований"));
             }
             rects.push(row);
         }

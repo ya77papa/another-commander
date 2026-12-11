@@ -55,22 +55,22 @@ fn folder(p: &Path) -> String {
 impl OpSpec {
     pub fn title(&self) -> String {
         match self {
-            OpSpec::Copy { sources, dest, .. } => trf!("Копирование {} в «{}»", "Copying {} to “{}”", what(sources), folder(dest)),
-            OpSpec::Move { sources, dest, .. } => trf!("Перемещение {} в «{}»", "Moving {} to “{}”", what(sources), folder(dest)),
-            OpSpec::Delete { sources } => trf!("Удаление {}", "Deleting {}", what(sources)),
-            OpSpec::Recycle { sources } => trf!("В корзину: {}", "To Recycle Bin: {}", what(sources)),
-            OpSpec::Restore { originals } => trf!("Восстановление {} из корзины", "Restoring {} from Recycle Bin", what(originals)),
+            OpSpec::Copy { sources, dest, .. } => trf!("Копирование {} в «{}»", "Copying {} to “{}”", "Копіювання {} до «{}»", what(sources), folder(dest)),
+            OpSpec::Move { sources, dest, .. } => trf!("Перемещение {} в «{}»", "Moving {} to “{}”", "Переміщення {} до «{}»", what(sources), folder(dest)),
+            OpSpec::Delete { sources } => trf!("Удаление {}", "Deleting {}", "Видалення {}", what(sources)),
+            OpSpec::Recycle { sources } => trf!("В корзину: {}", "To Recycle Bin: {}", "До кошика: {}", what(sources)),
+            OpSpec::Restore { originals } => trf!("Восстановление {} из корзины", "Restoring {} from Recycle Bin", "Відновлення {} з кошика", what(originals)),
             OpSpec::MoveBack { pairs } => {
                 let originals: Vec<PathBuf> = pairs.iter().map(|(_, o)| o.clone()).collect();
-                trf!("Отмена перемещения {}", "Undoing move of {}", what(&originals))
+                trf!("Отмена перемещения {}", "Undoing move of {}", "Скасування переміщення {}", what(&originals))
             }
-            OpSpec::Zip { sources, dest } => trf!("Архивация {} в «{}»", "Zipping {} to “{}”", what(sources), file_name(dest)),
-            OpSpec::Unzip { archive, dest, .. } => trf!("Распаковка «{}» в «{}»", "Extracting “{}” to “{}”", file_name(archive), folder(dest)),
+            OpSpec::Zip { sources, dest } => trf!("Архивация {} в «{}»", "Zipping {} to “{}”", "Архівування {} до «{}»", what(sources), file_name(dest)),
+            OpSpec::Unzip { archive, dest, .. } => trf!("Распаковка «{}» в «{}»", "Extracting “{}” to “{}”", "Розпакування «{}» до «{}»", file_name(archive), folder(dest)),
             OpSpec::ConvertImages { sources, dest: Some(dest), options } => {
-                trf!("Конвертация {} в {} → «{}»", "Converting {} to {} → “{}”", what(sources), options.describe(), folder(dest))
+                trf!("Конвертация {} в {} → «{}»", "Converting {} to {} → “{}”", "Конвертування {} у {} → «{}»", what(sources), options.describe(), folder(dest))
             }
             OpSpec::ConvertImages { sources, dest: None, options } => {
-                trf!("Конвертация {} в {}", "Converting {} to {}", what(sources), options.describe())
+                trf!("Конвертация {} в {}", "Converting {} to {}", "Конвертування {} у {}", what(sources), options.describe())
             }
         }
     }

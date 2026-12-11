@@ -18,9 +18,9 @@ pub(super) fn panel_choice(ui: &mut Ui, text: &str, here: &Path, other: Option<&
     let sel = if parent == here { 0 } else if parent == other { 1 } else { usize::MAX };
     let mut picked = None;
     ui.horizontal(|ui| {
-        ui.label(RichText::new(tr!("Куда", "Where")).size(13.0).color(TEXT_SOFT()));
+        ui.label(RichText::new(tr!("Куда", "Where", "Куди")).size(13.0).color(TEXT_SOFT()));
         ui.add_space(6.0);
-        let items = [tr!("В эту панель", "To this panel"), tr!("В другую панель", "To the other panel")];
+        let items = [tr!("В эту панель", "To this panel", "У цю панель"), tr!("В другую панель", "To the other panel", "В іншу панель")];
         picked = segmented(ui, &items, sel).map(|i| if i == 0 { here.to_path_buf() } else { other.to_path_buf() });
     });
     picked
@@ -291,13 +291,13 @@ pub(super) fn jb_field(
                     let cr = Rect::from_center_size(pos2(r.right() - 6.0, r.center().y + 1.0), vec2(9.0, 9.0));
                     icons::glyph(ui.painter(), cr, Glyph::ChevronDown, SLATE());
                     let popup = id.with("history");
-                    let resp = resp.on_hover_text(tr!("Недавние", "Recent"));
+                    let resp = resp.on_hover_text(tr!("Недавние", "Recent", "Нещодавні"));
                     if resp.clicked() {
                         egui::Popup::toggle_id(ui.ctx(), popup);
                     }
                     egui::Popup::from_response(&resp).id(popup).open_memory(None).close_behavior(egui::PopupCloseBehavior::CloseOnClick).show(|ui| {
                         menu_style(ui, 320.0);
-                        menu_title(ui, tr!("Недавние", "Recent"));
+                        menu_title(ui, tr!("Недавние", "Recent", "Нещодавні"));
                         egui::ScrollArea::vertical().max_height(popup_max_height(ui, resp.rect, 320.0)).show(ui, |ui| {
                             for h in history {
                                 if menu_item(ui, h, "", true, false).clicked() {

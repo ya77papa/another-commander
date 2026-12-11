@@ -10,11 +10,11 @@ pub fn key_file(owner: isize, start: Option<&Path>) -> Option<PathBuf> {
     use windows_sys::Win32::UI::Controls::Dialogs::*;
     let filter: Vec<u16> = tr!(
         "Все файлы\0*.*\0Ключи OpenSSH (id_*)\0id_*\0Ключи PEM\0*.pem;*.key\0\0",
-        "All files\0*.*\0OpenSSH keys (id_*)\0id_*\0PEM keys\0*.pem;*.key\0\0"
+        "All files\0*.*\0OpenSSH keys (id_*)\0id_*\0PEM keys\0*.pem;*.key\0\0", "Усі файли\0*.*\0Ключі OpenSSH (id_*)\0id_*\0Ключі PEM\0*.pem;*.key\0\0"
     )
     .encode_utf16()
     .collect();
-    let title: Vec<u16> = tr!("Выберите файл закрытого ключа\0", "Choose the private key file\0").encode_utf16().collect();
+    let title: Vec<u16> = tr!("Выберите файл закрытого ключа\0", "Choose the private key file\0", "Виберіть файл закритого ключа\0").encode_utf16().collect();
     let ssh = std::env::var_os("USERPROFILE").map(|h| PathBuf::from(h).join(".ssh"));
     let dir = start
         .and_then(|p| if p.is_dir() { Some(p.to_path_buf()) } else { p.parent().map(Path::to_path_buf) })
@@ -45,7 +45,7 @@ pub fn key_file(_owner: isize, _start: Option<&Path>) -> Option<PathBuf> {
     None
 }
 
-/// Choose a Quokka settings file to import.
+/// Choose an Another Commander settings file to import.
 pub fn settings_open(owner: isize) -> Option<PathBuf> {
     settings_dialog(owner, false)
 }
@@ -59,15 +59,15 @@ pub fn settings_save(owner: isize) -> Option<PathBuf> {
 fn settings_dialog(owner: isize, save: bool) -> Option<PathBuf> {
     use windows_sys::Win32::UI::Controls::Dialogs::*;
     let filter: Vec<u16> = tr!(
-        "Настройки Quokka (*.txt)\0*.txt\0Все файлы\0*.*\0\0",
-        "Quokka settings (*.txt)\0*.txt\0All files\0*.*\0\0"
+        "Настройки Another Commander (*.txt)\0*.txt\0Все файлы\0*.*\0\0",
+        "Another Commander settings (*.txt)\0*.txt\0All files\0*.*\0\0", "Налаштування Another Commander (*.txt)\0*.txt\0Усі файли\0*.*\0\0"
     )
     .encode_utf16()
     .collect();
     let title = if save {
-        tr!("Экспорт настроек Quokka\0", "Export Quokka settings\0")
+        tr!("Экспорт настроек Another Commander\0", "Export Another Commander settings\0", "Експорт налаштувань Another Commander\0")
     } else {
-        tr!("Импорт настроек Quokka\0", "Import Quokka settings\0")
+        tr!("Импорт настроек Another Commander\0", "Import Another Commander settings\0", "Імпорт налаштувань Another Commander\0")
     };
     let title: Vec<u16> = title.encode_utf16().collect();
     let def_ext: Vec<u16> = "txt\0".encode_utf16().collect();

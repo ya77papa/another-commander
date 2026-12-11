@@ -1,39 +1,24 @@
-//! The Quokka logo (assets/quokka.svg, recoloured to the app palette) rasterised with resvg.
+//! The Another Commander logo (assets/logo.png) at the sizes the window, the tray and
+//! the About box need.
 
 use eframe::egui;
-use resvg::{tiny_skia, usvg};
 
-const SVG: &str = include_str!("../assets/quokka.svg");
+const PNG: &[u8] = include_bytes!("../assets/logo.png");
 
-/// Premultiplied RGBA of the logo centred in a `size`×`size` square.
-fn rasterize(size: u32) -> Option<tiny_skia::Pixmap> {
-    let tree = usvg::Tree::from_str(SVG, &usvg::Options::default()).ok()?;
-    let sz = tree.size();
-    let scale = size as f32 / sz.width().max(sz.height());
-    let tx = (size as f32 - sz.width() * scale) / 2.0;
-    let ty = (size as f32 - sz.height() * scale) / 2.0;
-    let mut pixmap = tiny_skia::Pixmap::new(size, size)?;
-    resvg::render(&tree, tiny_skia::Transform::from_row(scale, 0.0, 0.0, scale, tx, ty), &mut pixmap.as_mut());
-    Some(pixmap)
+/// Straight (not premultiplied) RGBA of the logo scaled to `size`×`size`.
+fn rgba(size: u32) -> Option<Vec<u8>> {
+    let img = image::load_from_memory_with_format(PNG, image::ImageFormat::Png).ok()?.to_rgba8();
+    let img = image::imageops::resize(&img, size, size, image::imageops::FilterType::Lanczos3);
+    Some(img.into_raw())
 }
 
 pub fn icon_data(size: u32) -> egui::IconData {
-    let rgba = match rasterize(size) {
-        Some(p) => p
-            .pixels()
-            .iter()
-            .flat_map(|c| {
-                let c = c.demultiply();
-                [c.red(), c.green(), c.blue(), c.alpha()]
-            })
-            .collect(),
-        None => vec![0; (size * size * 4) as usize],
-    };
+    let rgba = rgba(size).unwrap_or_else(|| vec![0; (size * size * 4) as usize]);
     egui::IconData { rgba, width: size, height: size }
 }
 
 pub fn texture(ctx: &egui::Context, size: u32) -> Option<egui::TextureHandle> {
-    let p = rasterize(size)?;
-    let img = egui::ColorImage::from_rgba_premultiplied([size as usize, size as usize], p.data());
-    Some(ctx.load_texture("quokka-logo", img, egui::TextureOptions::LINEAR))
+    let px = rgba(size)?;
+    let img = egui::ColorImage::from_rgba_unmultiplied([size as usize, size as usize], &px);
+    Some(ctx.load_texture("ac-logo", img, egui::TextureOptions::LINEAR))
 }

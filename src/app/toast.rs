@@ -18,7 +18,7 @@ impl Toast {
     }
 
     pub(super) fn undo(text: impl Into<String>) -> Toast {
-        Toast { button: Some((tr!("Отменить", "Undo").into(), Action::UndoDelete)), ..Toast::new(text, false) }
+        Toast { button: Some((tr!("Отменить", "Undo", "Скасувати").into(), Action::UndoDelete)), ..Toast::new(text, false) }
     }
 }
 
@@ -57,7 +57,7 @@ impl QuokkaApp {
                             if let Some((label, action)) = &t.button {
                                 ui.add_space(10.0);
                                 let b = sized_btn(ui, label, Color32::from_white_alpha(if t.error { 40 } else { 26 }), if t.error { Color32::WHITE } else { TOAST_FG() }, Stroke::new(1.0, Color32::from_white_alpha(60)));
-                                let b = if *action == Action::UndoDelete { b.on_hover_text(tr!("Отменить (Ctrl+Z)", "Undo (Ctrl+Z)")) } else { b };
+                                let b = if *action == Action::UndoDelete { b.on_hover_text(tr!("Отменить (Ctrl+Z)", "Undo (Ctrl+Z)", "Скасувати (Ctrl+Z)")) } else { b };
                                 if b.clicked() {
                                     pressed = Some(action.clone());
                                 }

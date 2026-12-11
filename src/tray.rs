@@ -176,9 +176,9 @@ mod imp {
         let h = hwnd();
         unsafe {
             let m = CreatePopupMenu();
-            AppendMenuW(m, MF_STRING, CMD_SHOW, wide(tr!("Открыть Quokka", "Open Quokka")).as_ptr());
+            AppendMenuW(m, MF_STRING, CMD_SHOW, wide(tr!("Открыть Another Commander", "Open Another Commander", "Відкрити Another Commander")).as_ptr());
             AppendMenuW(m, MF_SEPARATOR, 0, std::ptr::null());
-            AppendMenuW(m, MF_STRING, CMD_QUIT, wide(tr!("Выход", "Exit")).as_ptr());
+            AppendMenuW(m, MF_STRING, CMD_QUIT, wide(tr!("Выход", "Exit", "Вихід")).as_ptr());
             SetMenuDefaultItem(m, CMD_SHOW as u32, 0);
             let mut pt = POINT { x: 0, y: 0 };
             GetCursorPos(&mut pt);
@@ -239,13 +239,13 @@ mod imp {
         DefSubclassProc(h, msg, wp, lp)
     }}
 
-    /// Single-instance mode (`multi == false`): if Quokka already runs, give it `folder`,
+    /// Single-instance mode (`multi == false`): if Another Commander already runs, give it `folder`,
     /// bring it to the front and return `true` (this launch should quit).
     pub fn forward_to_running(titles: &[&str], folder: Option<&std::path::Path>, multi: bool) -> bool {
         unsafe {
             // every instance holds the mutex (it lives as long as the process), so the
             // setting works at once, whatever the running instances were started with
-            let mutex = CreateMutexW(std::ptr::null(), 0, wide("Local\\Quokka.FileManager.Instance").as_ptr());
+            let mutex = CreateMutexW(std::ptr::null(), 0, wide("Local\\AnotherCommander.Instance").as_ptr());
             if multi || mutex.is_null() || GetLastError() != ERROR_ALREADY_EXISTS {
                 return false;
             }

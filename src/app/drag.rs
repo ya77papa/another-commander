@@ -91,11 +91,11 @@ impl QuokkaApp {
             if outside && self.hwnd != 0 && cfg!(windows) {
                 let d = self.file_drag.take().expect("checked above");
                 if d.sources.iter().any(|s| quokka_infra::archive::is_member(s)) {
-                    self.toast(tr!("Сначала извлеките файлы из архива через F5", "Extract files with F5 before dragging to another app"), false);
+                    self.toast(tr!("Сначала извлеките файлы из архива через F5", "Extract files with F5 before dragging to another app", "Спершу розпакуйте файли з архіву через F5"), false);
                     return;
                 }
                 if d.sources.iter().any(|s| quokka_domain::remote::is_remote(s)) {
-                    self.toast(tr!("Файлы с сервера сначала скопируйте на диск (F5)", "Copy server files to a local disk first (F5)"), false);
+                    self.toast(tr!("Файлы с сервера сначала скопируйте на диск (F5)", "Copy server files to a local disk first (F5)", "Файли із сервера спершу скопіюйте на диск (F5)"), false);
                     return;
                 }
                 dnd::drag_out(self.hwnd, &d.sources, dnd::is_move(mods.command, mods.shift));
@@ -146,7 +146,7 @@ impl QuokkaApp {
         let (ctrl, shift) = dnd::keys();
         if !dropped.is_empty() {
             if !self.idle() {
-                self.toast(tr!("Закройте диалог, чтобы перенести файлы", "Close the dialog to transfer files"), true);
+                self.toast(tr!("Закройте диалог, чтобы перенести файлы", "Close the dialog to transfer files", "Закрийте діалог, щоб перенести файли"), true);
                 return;
             }
             match self.drop_target(pos, &dropped) {
@@ -154,7 +154,7 @@ impl QuokkaApp {
                     self.active = t.side;
                     self.drop_files(dropped, t.dest, ctrl, shift);
                 }
-                Some(t) if t.dest.as_os_str().is_empty() => self.toast(tr!("Откройте папку, чтобы положить в неё файлы", "Open a folder to drop files into it"), true),
+                Some(t) if t.dest.as_os_str().is_empty() => self.toast(tr!("Откройте папку, чтобы положить в неё файлы", "Open a folder to drop files into it", "Відкрийте папку, щоб покласти в неї файли"), true),
                 _ => {}
             }
         } else if self.idle() {
@@ -184,12 +184,12 @@ fn paint(ctx: &egui::Context, pos: Pos2, sources: &[PathBuf], target: Option<&Ta
     }
     let title = match (target, mv) {
         (Some(t), Some(mv)) if ok => {
-            let verb = if mv { tr!("Переместить", "Move") } else { tr!("Копировать", "Copy") };
-            trf!("{verb} {} в «{}»", "{verb} {} to “{}”", what(sources), name_of(&t.dest))
+            let verb = if mv { tr!("Переместить", "Move", "Перемістити") } else { tr!("Копировать", "Copy", "Копіювати") };
+            trf!("{verb} {} в «{}»", "{verb} {} to “{}”", "{verb} {} до «{}»", what(sources), name_of(&t.dest))
         }
-        _ => trf!("{} — сюда нельзя", "{} — cannot drop here", what(sources)),
+        _ => trf!("{} — сюда нельзя", "{} — cannot drop here", "{} — сюди не можна", what(sources)),
     };
-    let hint = tr!("Shift — переместить", "Shift — move");
+    let hint = tr!("Shift — переместить", "Shift — move", "Shift — перемістити");
     let g1 = p.layout_no_wrap(title, semibold(14.0), if ok { TEXT() } else { MUTED() });
     let g2 = p.layout_no_wrap(hint.into(), regular(12.5), MUTED());
     let w = g1.size().x.max(g2.size().x) + 24.0;

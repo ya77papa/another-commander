@@ -33,7 +33,7 @@ pub fn rename_batch(pairs: &[(PathBuf, PathBuf)]) -> Result<Vec<(PathBuf, PathBu
     let fail = |done: &[(PathBuf, PathBuf)], from: &Path, e: std::io::Error| {
         roll_back(done);
         let name = from.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-        trf!("Не удалось переименовать «{name}»: {e}. Изменения отменены", "Failed to rename “{name}”: {e}. Changes reverted")
+        trf!("Не удалось переименовать «{name}»: {e}. Изменения отменены", "Failed to rename “{name}”: {e}. Changes reverted", "Не вдалося перейменувати «{name}»: {e}. Зміни скасовано")
     };
 
     let mut done: Vec<(PathBuf, PathBuf)> = Vec::new();
@@ -41,7 +41,7 @@ pub fn rename_batch(pairs: &[(PathBuf, PathBuf)]) -> Result<Vec<(PathBuf, PathBu
         for (from, to) in &pairs {
             if key(from) != key(to) && to.symlink_metadata().is_ok() {
                 roll_back(&done);
-                return Err(trf!("«{}» уже существует. Изменения отменены", "“{}” already exists. Changes reverted", to.display()));
+                return Err(trf!("«{}» уже существует. Изменения отменены", "“{}” already exists. Changes reverted", "«{}» уже існує. Зміни скасовано", to.display()));
             }
             fs::rename(from, to).map_err(|e| fail(&done, from, e))?;
             done.push((from.clone(), to.clone()));
@@ -60,7 +60,7 @@ pub fn rename_batch(pairs: &[(PathBuf, PathBuf)]) -> Result<Vec<(PathBuf, PathBu
     for ((from, to), tmp) in pairs.iter().zip(&temps) {
         if to.symlink_metadata().is_ok() {
             roll_back(&done);
-            return Err(trf!("«{}» уже существует. Изменения отменены", "“{}” already exists. Changes reverted", to.display()));
+            return Err(trf!("«{}» уже существует. Изменения отменены", "“{}” already exists. Changes reverted", "«{}» уже існує. Зміни скасовано", to.display()));
         }
         fs::rename(tmp, to).map_err(|e| fail(&done, from, e))?;
         done.push((tmp.clone(), to.clone()));

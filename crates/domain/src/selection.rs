@@ -18,7 +18,7 @@ pub fn masks(raw: &str) -> Result<regex::Regex, String> {
     if patterns.is_empty() {
         return Err(tr!(
             "Введите маску, например *.jpg;*.png",
-            "Enter a mask, e.g. *.jpg;*.png"
+            "Enter a mask, e.g. *.jpg;*.png", "Введіть маску, наприклад *.jpg;*.png"
         )
         .into());
     }

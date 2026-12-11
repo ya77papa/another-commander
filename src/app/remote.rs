@@ -110,7 +110,7 @@ impl ConnectDialog {
         let text_left = rect.left() + 8.0;
         let text_col = if busy { MUTED() } else { TEXT() };
         if confirming {
-            let g = p.layout_no_wrap(tr!("Удалить?", "Delete?").to_string(), semibold(13.5), RED);
+            let g = p.layout_no_wrap(tr!("Удалить?", "Delete?", "Видалити?").to_string(), semibold(13.5), RED);
             p.galley(pos2(text_left, rect.center().y - g.size().y / 2.0), g, RED);
         } else {
             let proto = Site::parse_url(&c.url).map(|s| s.protocol.label()).unwrap_or("?");
@@ -139,25 +139,25 @@ impl ConnectDialog {
         };
         if confirming {
             // two buttons in the slots of «edit» and «delete»
-            if button(ui, 2, 3, Glyph::Check, RED, tr!("Да, удалить", "Yes, delete")).clicked() {
+            if button(ui, 2, 3, Glyph::Check, RED, tr!("Да, удалить", "Yes, delete", "Так, видалити")).clicked() {
                 self.confirm_delete = None;
                 act = RowAction::Delete;
             }
-            if button(ui, 3, 4, Glyph::Close, TEXT_SOFT(), tr!("Не удалять", "Keep it")).clicked() {
+            if button(ui, 3, 4, Glyph::Close, TEXT_SOFT(), tr!("Не удалять", "Keep it", "Не видаляти")).clicked() {
                 self.confirm_delete = None;
             }
         } else {
             let sftp = Site::parse_url(&c.url).is_some_and(|s| s.protocol == Protocol::Sftp);
-            if sftp && button(ui, 0, 5, Glyph::Terminal, TEXT_SOFT(), tr!("SSH-терминал (PuTTY / ssh)", "SSH terminal (PuTTY / ssh)")).clicked() {
+            if sftp && button(ui, 0, 5, Glyph::Terminal, TEXT_SOFT(), tr!("SSH-терминал (PuTTY / ssh)", "SSH terminal (PuTTY / ssh)", "SSH-термінал (PuTTY / ssh)")).clicked() {
                 act = RowAction::Terminal;
             }
-            if button(ui, 1, 0, Glyph::ArrowRight, BLUE(), tr!("Подключиться", "Connect")).clicked() {
+            if button(ui, 1, 0, Glyph::ArrowRight, BLUE(), tr!("Подключиться", "Connect", "Підключитися")).clicked() {
                 act = RowAction::Connect;
             }
-            if button(ui, 2, 1, Glyph::Pencil, TEXT_SOFT(), tr!("Изменить", "Edit")).clicked() {
+            if button(ui, 2, 1, Glyph::Pencil, TEXT_SOFT(), tr!("Изменить", "Edit", "Змінити")).clicked() {
                 act = RowAction::Edit;
             }
-            if button(ui, 3, 2, Glyph::Trash, RED, tr!("Удалить", "Delete")).clicked() {
+            if button(ui, 3, 2, Glyph::Trash, RED, tr!("Удалить", "Delete", "Видалити")).clicked() {
                 self.confirm_delete = Some(i);
             }
         }
@@ -215,7 +215,7 @@ impl ConnectDialog {
         let mut port = self.port.trim().to_string();
         // a whole address typed into the host field fills the other fields
         if let Some((scheme, rest)) = host.clone().split_once("://") {
-            protocol = Protocol::from_scheme(scheme).ok_or_else(|| trf!("Неизвестный протокол «{scheme}»", "Unknown protocol “{scheme}”"))?;
+            protocol = Protocol::from_scheme(scheme).ok_or_else(|| trf!("Неизвестный протокол «{scheme}»", "Unknown protocol “{scheme}”", "Невідомий протокол «{scheme}»"))?;
             host = rest.split('/').next().unwrap_or("").to_string();
         }
         if let Some(site) = host.contains('@').then(|| Site::parse(protocol, &host)).flatten() {
@@ -226,15 +226,15 @@ impl ConnectDialog {
             (port, host) = (p.to_string(), h.to_string());
         }
         if host.is_empty() {
-            return Err(tr!("Укажите сервер", "Enter the server").into());
+            return Err(tr!("Укажите сервер", "Enter the server", "Укажіть сервер").into());
         }
         if user.is_empty() {
             if protocol == Protocol::Sftp {
-                return Err(tr!("Укажите имя пользователя", "Enter the user name").into());
+                return Err(tr!("Укажите имя пользователя", "Enter the user name", "Укажіть ім’я користувача").into());
             }
             user = "anonymous".into();
         }
-        let port = port.parse::<u16>().ok().filter(|p| *p > 0).ok_or_else(|| tr!("Неверный порт", "Invalid port").to_string())?;
+        let port = port.parse::<u16>().ok().filter(|p| *p > 0).ok_or_else(|| tr!("Неверный порт", "Invalid port", "Неправильний порт").to_string())?;
         Ok(Site { protocol, user, host, port })
     }
 
@@ -243,7 +243,7 @@ impl ConnectDialog {
         let site = self.site()?;
         let use_key = self.use_key && site.protocol == Protocol::Sftp;
         if use_key && self.key_file.trim().is_empty() {
-            return Err(tr!("Укажите файл ключа", "Choose the key file").into());
+            return Err(tr!("Укажите файл ключа", "Choose the key file", "Укажіть файл ключа").into());
         }
         Ok(Connection {
             name: self.name.trim().to_string(),
@@ -312,7 +312,7 @@ impl ConnectDialog {
 
     pub fn saved(&mut self, index: usize) {
         self.selected = Some(index);
-        self.note = Some(tr!("Подключение сохранено", "Connection saved").into());
+        self.note = Some(tr!("Подключение сохранено", "Connection saved", "Підключення збережено").into());
         self.error = None;
     }
 
@@ -335,7 +335,7 @@ impl ConnectDialog {
                 Err(mpsc::TryRecvError::Empty) => ctx.request_repaint_after(std::time::Duration::from_millis(100)),
                 Err(mpsc::TryRecvError::Disconnected) => {
                     self.busy = None;
-                    self.error = Some(tr!("Подключение прервано", "Connection aborted").into());
+                    self.error = Some(tr!("Подключение прервано", "Connection aborted", "Підключення перервано").into());
                 }
             }
         }
@@ -351,25 +351,25 @@ impl ConnectDialog {
 
         let width = 840.0_f32.min(ctx.content_rect().width() - 48.0);
         dialog(ctx, "server-connect", width, |ui| {
-            dialog_header(ui, Glyph::Cloud, BLUE(), tr!("Подключение к серверу", "Connect to a server"),
-                Some(tr!("SFTP, FTP и FTPS · сохранённые подключения слева", "SFTP, FTP and FTPS · saved connections on the left")));
+            dialog_header(ui, Glyph::Cloud, BLUE(), tr!("Подключение к серверу", "Connect to a server", "Підключення до сервера"),
+                Some(tr!("SFTP, FTP и FTPS · сохранённые подключения слева", "SFTP, FTP and FTPS · saved connections on the left", "SFTP, FTP і FTPS · збережені підключення ліворуч")));
 
             if let Some(fp) = self.unknown_key.clone() {
                 let site = self.site().map(|s| s.authority()).unwrap_or_default();
-                ui.label(RichText::new(trf!("Сервер {site} подключается впервые.", "First connection to {site}.")).color(TEXT()));
+                ui.label(RichText::new(trf!("Сервер {site} подключается впервые.", "First connection to {site}.", "Сервер {site} підключається вперше.")).color(TEXT()));
                 ui.add_space(6.0);
-                ui.label(RichText::new(tr!("Отпечаток ключа сервера:", "Server key fingerprint:")).color(MUTED()).size(13.0));
+                ui.label(RichText::new(tr!("Отпечаток ключа сервера:", "Server key fingerprint:", "Відбиток ключа сервера:")).color(MUTED()).size(13.0));
                 ui.label(RichText::new(&fp).monospace().color(TEXT()));
                 ui.add_space(6.0);
                 ui.label(RichText::new(tr!(
                     "Сверьте его с отпечатком, который даёт администратор сервера. Ключ будет записан в ~/.ssh/known_hosts.",
-                    "Compare it with the fingerprint from the server administrator. The key will be saved to ~/.ssh/known_hosts.")).color(MUTED()).size(13.0));
+                    "Compare it with the fingerprint from the server administrator. The key will be saved to ~/.ssh/known_hosts.", "Звірте його з відбитком, який дає адміністратор сервера. Ключ буде записано в ~/.ssh/known_hosts.")).color(MUTED()).size(13.0));
                 ui.add_space(14.0);
                 buttons_row(ui, |ui| {
-                    if btn(ui, tr!("Доверять и подключить", "Trust and connect"), BLUE(), Color32::WHITE).clicked() {
+                    if btn(ui, tr!("Доверять и подключить", "Trust and connect", "Довіряти й підключити"), BLUE(), Color32::WHITE).clicked() {
                         trust = true;
                     }
-                    if btn(ui, tr!("Отмена", "Cancel"), INPUT_BG(), TEXT()).clicked() {
+                    if btn(ui, tr!("Отмена", "Cancel", "Скасувати"), INPUT_BG(), TEXT()).clicked() {
                         self.unknown_key = None;
                     }
                 });
@@ -388,14 +388,14 @@ impl ConnectDialog {
                 // ── saved connections ──
                 ui.vertical(|ui| {
                     ui.set_width(290.0);
-                    if menu_item_icon(ui, Some(Glyph::Plus), tr!("Новое подключение", "New connection"), "", !busy, false).clicked() {
+                    if menu_item_icon(ui, Some(Glyph::Plus), tr!("Новое подключение", "New connection", "Нове підключення"), "", !busy, false).clicked() {
                         let target = self.target.take();
                         *self = ConnectDialog { target, ..ConnectDialog::new() };
                     }
                     ui.add_space(4.0);
                     egui::ScrollArea::vertical().id_salt("saved-connections").max_height(300.0).show(ui, |ui| {
                         if saved.is_empty() {
-                            ui.label(RichText::new(tr!("Сохранённых пока нет", "Nothing saved yet")).color(MUTED()).size(13.0));
+                            ui.label(RichText::new(tr!("Сохранённых пока нет", "Nothing saved yet", "Збережених поки немає")).color(MUTED()).size(13.0));
                         }
                         for (i, c) in saved.iter().enumerate() {
                             match self.saved_row(ui, i, c, busy) {
@@ -426,14 +426,14 @@ impl ConnectDialog {
                                 ui.add(egui::TextEdit::singleline(text).password(password).hint_text(hint)
                                     .desired_width(width).margin(vec2(8.0, 6.0)).font(regular(14.5)))
                             };
-                            ui.label(RichText::new(tr!("Название", "Name")).color(TEXT()));
-                            let r = field(ui, &mut self.name, tr!("необязательно", "optional"), false, 380.0);
+                            ui.label(RichText::new(tr!("Название", "Name", "Назва")).color(TEXT()));
+                            let r = field(ui, &mut self.name, tr!("необязательно", "optional", "необов’язково"), false, 380.0);
                             if std::mem::take(&mut self.focus_name) {
                                 r.request_focus();
                             }
                             ui.end_row();
 
-                            ui.label(RichText::new(tr!("Протокол", "Protocol")).color(TEXT()));
+                            ui.label(RichText::new(tr!("Протокол", "Protocol", "Протокол")).color(TEXT()));
                             let labels: Vec<&str> = Protocol::ALL.iter().map(|p| p.label()).collect();
                             let cur = Protocol::ALL.iter().position(|p| *p == self.protocol).unwrap_or(0);
                             if let Some(i) = segmented(ui, &labels, cur) {
@@ -441,35 +441,35 @@ impl ConnectDialog {
                             }
                             ui.end_row();
 
-                            ui.label(RichText::new(tr!("Сервер", "Server")).color(TEXT()));
+                            ui.label(RichText::new(tr!("Сервер", "Server", "Сервер")).color(TEXT()));
                             ui.horizontal(|ui| {
                                 let r = field(ui, &mut self.host, "example.com", false, 250.0);
                                 if self.first {
                                     self.first = false;
                                     if self.host.is_empty() { r.request_focus(); } else { self.focus_secret = true; }
                                 }
-                                ui.label(RichText::new(tr!("Порт", "Port")).color(TEXT()));
+                                ui.label(RichText::new(tr!("Порт", "Port", "Порт")).color(TEXT()));
                                 field(ui, &mut self.port, "22", false, 64.0);
                             });
                             ui.end_row();
 
-                            ui.label(RichText::new(tr!("Пользователь", "User")).color(TEXT()));
+                            ui.label(RichText::new(tr!("Пользователь", "User", "Користувач")).color(TEXT()));
                             let hint = if self.protocol == Protocol::Sftp { "root" } else { "anonymous" };
                             field(ui, &mut self.user, hint, false, 380.0);
                             ui.end_row();
 
                             if self.protocol == Protocol::Sftp {
                                 ui.label("");
-                                if let Some(i) = segmented(ui, &[tr!("Пароль", "Password"), tr!("Файл ключа", "Key file")], usize::from(self.use_key)) {
+                                if let Some(i) = segmented(ui, &[tr!("Пароль", "Password", "Пароль"), tr!("Файл ключа", "Key file", "Файл ключа")], usize::from(self.use_key)) {
                                     self.use_key = i == 1;
                                 }
                                 ui.end_row();
                             }
                             if self.use_key {
-                                ui.label(RichText::new(tr!("Ключ", "Key")).color(TEXT()));
+                                ui.label(RichText::new(tr!("Ключ", "Key", "Ключ")).color(TEXT()));
                                 ui.horizontal(|ui| {
                                     field(ui, &mut self.key_file, r"C:\Users\…\.ssh\id_ed25519", false, 280.0);
-                                    if btn(ui, tr!("Обзор…", "Browse…"), INPUT_BG(), TEXT()).clicked() {
+                                    if btn(ui, tr!("Обзор…", "Browse…", "Огляд…"), INPUT_BG(), TEXT()).clicked() {
                                         let start = (!self.key_file.trim().is_empty()).then(|| PathBuf::from(self.key_file.trim()));
                                         if let Some(p) = quokka_infra::pick::key_file(hwnd, start.as_deref()) {
                                             self.key_file = p.display().to_string();
@@ -480,11 +480,11 @@ impl ConnectDialog {
                                 ui.end_row();
                             }
                             let (label, hint) = if self.use_key {
-                                (tr!("Пароль ключа", "Passphrase"), tr!("если ключ зашифрован", "if the key is encrypted"))
+                                (tr!("Пароль ключа", "Passphrase", "Пароль ключа"), tr!("если ключ зашифрован", "if the key is encrypted", "якщо ключ зашифровано"))
                             } else if self.protocol == Protocol::Sftp {
-                                (tr!("Пароль", "Password"), tr!("пусто — ключи из ~/.ssh", "empty — keys from ~/.ssh"))
+                                (tr!("Пароль", "Password", "Пароль"), tr!("пусто — ключи из ~/.ssh", "empty — keys from ~/.ssh", "порожньо — ключі з ~/.ssh"))
                             } else {
-                                (tr!("Пароль", "Password"), "")
+                                (tr!("Пароль", "Password", "Пароль"), "")
                             };
                             ui.label(RichText::new(label).color(TEXT()));
                             let r = field(ui, &mut self.secret, hint, true, 380.0);
@@ -496,12 +496,12 @@ impl ConnectDialog {
 
                             ui.label("");
                             ui.checkbox(&mut self.remember, if self.use_key {
-                                tr!("Запомнить пароль ключа", "Remember the passphrase")
+                                tr!("Запомнить пароль ключа", "Remember the passphrase", "Запам’ятати пароль ключа")
                             } else {
-                                tr!("Запомнить пароль", "Remember the password")
+                                tr!("Запомнить пароль", "Remember the password", "Запам’ятати пароль")
                             }).on_hover_text(tr!(
-                                "Пароль хранится в диспетчере учётных данных Windows, зашифрованным для вашей учётной записи. Без этой отметки он забывается при закрытии Quokka.",
-                                "The password is kept in the Windows Credential Manager, encrypted for your account. Without this it is forgotten when Quokka closes."));
+                                "Пароль хранится в диспетчере учётных данных Windows, зашифрованным для вашей учётной записи. Без этой отметки он забывается при закрытии Another Commander.",
+                                "The password is kept in the Windows Credential Manager, encrypted for your account. Without this it is forgotten when Another Commander closes.", "Пароль зберігається в диспетчері облікових даних Windows, зашифрований для вашого облікового запису. Без цієї позначки він забувається, коли Another Commander закривається."));
                             ui.end_row();
                         });
                     });
@@ -517,21 +517,21 @@ impl ConnectDialog {
                     buttons_row(ui, |ui| {
                         if busy {
                             ui.add(egui::Spinner::new());
-                            ui.label(RichText::new(tr!("Подключение…", "Connecting…")).color(MUTED()));
+                            ui.label(RichText::new(tr!("Подключение…", "Connecting…", "Підключення…")).color(MUTED()));
                         } else {
-                            if btn(ui, tr!("Подключить", "Connect"), BLUE(), Color32::WHITE).clicked() {
+                            if btn(ui, tr!("Подключить", "Connect", "Підключити"), BLUE(), Color32::WHITE).clicked() {
                                 submit = true;
                             }
-                            if btn(ui, tr!("Сохранить", "Save"), INPUT_BG(), TEXT()).clicked() {
+                            if btn(ui, tr!("Сохранить", "Save", "Зберегти"), INPUT_BG(), TEXT()).clicked() {
                                 outcome = Outcome::Save;
                             }
                             if let Some(i) = self.selected {
-                                if btn(ui, tr!("Удалить", "Delete"), INPUT_BG(), RED).clicked() {
+                                if btn(ui, tr!("Удалить", "Delete", "Видалити"), INPUT_BG(), RED).clicked() {
                                     outcome = Outcome::Delete(i);
                                 }
                             }
                         }
-                        if btn(ui, tr!("Отмена", "Cancel"), INPUT_BG(), TEXT()).clicked() {
+                        if btn(ui, tr!("Отмена", "Cancel", "Скасувати"), INPUT_BG(), TEXT()).clicked() {
                             cancel = true;
                         }
                     });
@@ -590,7 +590,7 @@ impl QuokkaApp {
             }
         }
         if profile.save_password && !d.secret().is_empty() {
-            creds::save(&profile.url, &user, d.secret()).map_err(|e| trf!("Не удалось сохранить пароль: {e}", "Could not save the password: {e}"))?;
+            creds::save(&profile.url, &user, d.secret()).map_err(|e| trf!("Не удалось сохранить пароль: {e}", "Could not save the password: {e}", "Не вдалося зберегти пароль: {e}"))?;
         } else if !profile.save_password {
             let _ = creds::delete(&profile.url);
         }
@@ -632,7 +632,7 @@ impl QuokkaApp {
                     let _ = creds::delete(&c.url);
                     self.settings.connections.remove(i);
                     self.save_settings();
-                    self.toast(trf!("Подключение «{}» удалено", "Connection “{}” deleted", c.title()), false);
+                    self.toast(trf!("Подключение «{}» удалено", "Connection “{}” deleted", "Підключення «{}» видалено", c.title()), false);
                 }
                 d.removed(i);
                 true
@@ -646,7 +646,7 @@ impl QuokkaApp {
                 }
                 let r = self.ap().navigate(target.unwrap_or(home));
                 self.report(r);
-                self.toast(trf!("Подключено: {}", "Connected: {}", site.url()), false);
+                self.toast(trf!("Подключено: {}", "Connected: {}", "Підключено: {}", site.url()), false);
                 false
             }
         }
@@ -659,7 +659,7 @@ impl QuokkaApp {
             .find(|c| Site::parse_url(&c.url).as_ref() == Some(site))
             .map(|c| PathBuf::from(c.key_file.trim()));
         match ssh_term::open(site, dir, key.as_deref()) {
-            Ok(client) => self.toast(trf!("SSH-терминал ({}): {}", "SSH terminal ({}): {}", client.label(), site.url()), false),
+            Ok(client) => self.toast(trf!("SSH-терминал ({}): {}", "SSH terminal ({}): {}", "SSH-термінал ({}): {}", client.label(), site.url()), false),
             Err(e) => self.toast(e.to_string(), true),
         }
     }
@@ -668,7 +668,7 @@ impl QuokkaApp {
     pub(super) fn disconnect_current(&mut self) {
         let path = self.ap_ref().path.clone();
         if remote::split(&path).is_none() {
-            self.toast(tr!("Откройте папку на сервере, чтобы отключиться", "Open a server folder to disconnect"), true);
+            self.toast(tr!("Откройте папку на сервере, чтобы отключиться", "Open a server folder to disconnect", "Відкрийте папку на сервері, щоб відключитися"), true);
             return;
         }
         self.disconnect_from(&path);
@@ -709,7 +709,7 @@ impl QuokkaApp {
             }
         }
         self.forget_site(&site);
-        self.toast(trf!("Отключено: {}", "Disconnected: {}", site.url()), false);
+        self.toast(trf!("Отключено: {}", "Disconnected: {}", "Відключено: {}", site.url()), false);
     }
 
     /// Drop `site` from every tab's back/forward history and from the waiting list:

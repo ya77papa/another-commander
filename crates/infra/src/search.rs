@@ -135,17 +135,17 @@ impl Search {
     /// Validate the query, compile its patterns and start the worker thread.
     pub fn start(q: Query, waker: Waker) -> Result<Search, String> {
         if q.roots.is_empty() {
-            return Err(tr!("Укажите, где искать", "Specify where to search").into());
+            return Err(tr!("Укажите, где искать", "Specify where to search", "Укажіть, де шукати").into());
         }
         for r in &q.roots {
             if !r.is_dir() {
-                return Err(trf!("Папка не найдена: {}", "Folder not found: {}", r.display()));
+                return Err(trf!("Папка не найдена: {}", "Folder not found: {}", "Папку не знайдено: {}", r.display()));
             }
         }
         let names = NameMatcher::new(&q.mask, q.mask_regex, q.mask_case)?;
         let text = match &q.text {
             Some(t) if !t.text.is_empty() => Some((text_regex(t)?, t.not_containing)),
-            Some(_) => return Err(tr!("Введите текст для поиска", "Enter text to search for").into()),
+            Some(_) => return Err(tr!("Введите текст для поиска", "Enter text to search for", "Введіть текст для пошуку").into()),
             None => None,
         };
         let (tx, rx) = mpsc::channel();
@@ -299,7 +299,7 @@ fn alternation(masks: &[String], case: bool) -> Result<Option<Regex>, String> {
         .case_insensitive(!case)
         .build()
         .map(Some)
-        .map_err(|e| trf!("Неверная маска: {e}", "Invalid mask: {e}"))
+        .map_err(|e| trf!("Неверная маска: {e}", "Invalid mask: {e}", "Неправильна маска: {e}"))
 }
 
 impl NameMatcher {
@@ -314,7 +314,7 @@ impl NameMatcher {
                         .case_insensitive(!case)
                         .size_limit(1 << 22)
                         .build()
-                        .map_err(|e| regex_error(tr!("имени", "name"), &e))?,
+                        .map_err(|e| regex_error(tr!("имени", "name", "імені"), &e))?,
                 )
             };
             return Ok(NameMatcher { include, exclude_files: None, exclude_dirs: None });
@@ -354,13 +354,13 @@ fn regex_error(what: &str, e: &regex::Error) -> String {
         regex::Error::Syntax(msg) => {
             let last = msg.lines().rev().find(|l| l.starts_with("error:")).unwrap_or("").trim_start_matches("error:").trim();
             if last.is_empty() {
-                trf!("Ошибка в регулярном выражении для {what}", "Error in regular expression for {what}")
+                trf!("Ошибка в регулярном выражении для {what}", "Error in regular expression for {what}", "Помилка в регулярному виразі для {what}")
             } else {
-                trf!("Ошибка в регулярном выражении для {what}: {last}", "Error in regular expression for {what}: {last}")
+                trf!("Ошибка в регулярном выражении для {what}: {last}", "Error in regular expression for {what}: {last}", "Помилка в регулярному виразі для {what}: {last}")
             }
         }
-        regex::Error::CompiledTooBig(_) => tr!("Слишком сложное регулярное выражение", "Regular expression is too complex").into(),
-        _ => trf!("Ошибка в регулярном выражении для {what}", "Error in regular expression for {what}"),
+        regex::Error::CompiledTooBig(_) => tr!("Слишком сложное регулярное выражение", "Regular expression is too complex", "Надто складний регулярний вираз").into(),
+        _ => trf!("Ошибка в регулярном выражении для {what}", "Error in regular expression for {what}", "Помилка в регулярному виразі для {what}"),
     }
 }
 
@@ -420,7 +420,7 @@ fn text_regex(t: &TextQuery) -> Result<BytesRegex, String> {
         .multi_line(true)
         .size_limit(1 << 24)
         .build()
-        .map_err(|e| regex_error(tr!("текста", "text"), &e))
+        .map_err(|e| regex_error(tr!("текста", "text", "тексту"), &e))
 }
 
 const CHUNK: u64 = 1 << 20;

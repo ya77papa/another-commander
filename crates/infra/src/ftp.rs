@@ -45,17 +45,17 @@ fn open_stream(site: &Site, login: &Login) -> Result<Stream, ConnectError> {
         .to_socket_addrs()
         .map_err(|e| ConnectError::Failed(format!("{}: {e}", site.host)))?
         .next()
-        .ok_or_else(|| ConnectError::Failed(trf!("{}: адрес не найден", "{}: address not found", site.host)))?;
+        .ok_or_else(|| ConnectError::Failed(trf!("{}: адрес не найден", "{}: address not found", "{}: адресу не знайдено", site.host)))?;
     let mut ftp = Stream::connect_timeout(addr, CONNECT_TIMEOUT).map_err(|e| match e {
         FtpError::ConnectionError(io) if io.kind() == io::ErrorKind::TimedOut => {
-            ConnectError::Failed(trf!("{}: сервер не отвечает", "{}: the server does not respond", site.host))
+            ConnectError::Failed(trf!("{}: сервер не отвечает", "{}: the server does not respond", "{}: сервер не відповідає", site.host))
         }
         e => ConnectError::Failed(format!("{}: {e}", site.host)),
     })?;
     if site.protocol == Protocol::Ftps {
         let tls = native_tls::TlsConnector::new().map_err(failed)?;
         ftp = ftp.into_secure(NativeTlsConnector::from(tls), &site.host).map_err(|e| {
-            ConnectError::Failed(trf!("Не удалось включить TLS: {e}", "Could not start TLS: {e}"))
+            ConnectError::Failed(trf!("Не удалось включить TLS: {e}", "Could not start TLS: {e}", "Не вдалося ввімкнути TLS: {e}"))
         })?;
     }
     let password = login.password.clone().unwrap_or_default();
@@ -262,7 +262,7 @@ impl Remote {
 
     pub fn create_new(&self) -> io::Result<()> {
         if self.lstat()?.is_some() {
-            return Err(io::Error::new(io::ErrorKind::AlreadyExists, tr!("Файл уже существует", "The file already exists")));
+            return Err(io::Error::new(io::ErrorKind::AlreadyExists, tr!("Файл уже существует", "The file already exists", "Файл уже існує")));
         }
         self.writer()?.finish()
     }

@@ -46,7 +46,7 @@ fn join(dir: &Path, name: &str) -> PathBuf {
 
 fn err_msg(e: io::Error, p: &Path) -> String {
     if e.kind() == io::ErrorKind::Interrupted {
-        tr!("Отменено", "Cancelled").into()
+        tr!("Отменено", "Cancelled", "Скасовано").into()
     } else {
         format!("{}: {}", remote::display(p).map(|_| name_of(p)).unwrap_or_else(|| name_of(p)), e)
     }
@@ -274,7 +274,7 @@ fn same(a: &Path, b: &Path) -> bool {
 fn summary(verb: &str, n: usize, skipped: usize) -> String {
     let mut s = format!("{verb}: {}", quokka_domain::format::items_text(n as u64));
     if skipped > 0 {
-        s.push_str(&trf!(", пропущено существующих: {skipped}", ", existing skipped: {skipped}"));
+        s.push_str(&trf!(", пропущено существующих: {skipped}", ", existing skipped: {skipped}", ", пропущено наявних: {skipped}"));
     }
     s
 }
@@ -290,15 +290,15 @@ pub fn copy(sources: &[PathBuf], dest: &Path, overwrite: bool, rep: &mut Reporte
     rep.tick(true);
     for (s, t) in &pairs {
         if same(s, t) {
-            return Err(trf!("«{}» уже находится в этой папке", "“{}” is already in this folder", name_of(s)));
+            return Err(trf!("«{}» уже находится в этой папке", "“{}” is already in this folder", "«{}» уже є в цій папці", name_of(s)));
         }
         if inside(t, s) {
-            return Err(trf!("Нельзя скопировать «{}» в саму себя", "Cannot copy “{}” into itself", name_of(s)));
+            return Err(trf!("Нельзя скопировать «{}» в саму себя", "Cannot copy “{}” into itself", "Не можна скопіювати «{}» саму в себе", name_of(s)));
         }
         let (src, dst) = (loc(s).map_err(|e| err_msg(e, s))?, loc(t).map_err(|e| err_msg(e, t))?);
         copy_rec(&src, &dst, overwrite, rep).map_err(|e| err_msg(e, s))?;
     }
-    Ok(summary(tr!("Скопировано", "Copied"), pairs.len(), rep.skipped))
+    Ok(summary(tr!("Скопировано", "Copied", "Скопійовано"), pairs.len(), rep.skipped))
 }
 
 /// Within one server a move is a rename; otherwise copy, then delete the source.
@@ -316,7 +316,7 @@ pub fn move_items(sources: &[PathBuf], dest: &Path, overwrite: bool, rep: &mut R
             continue;
         }
         if inside(t, s) {
-            return Err(trf!("Нельзя переместить «{}» в саму себя", "Cannot move “{}” into itself", name_of(s)));
+            return Err(trf!("Нельзя переместить «{}» в саму себя", "Cannot move “{}” into itself", "Не можна перемістити «{}» саму в себе", name_of(s)));
         }
         let (src, dst) = (loc(s).map_err(|e| err_msg(e, s))?, loc(t).map_err(|e| err_msg(e, t))?);
         if !src.exists() {
@@ -354,7 +354,7 @@ pub fn move_items(sources: &[PathBuf], dest: &Path, overwrite: bool, rep: &mut R
     }
     rep.done = rep.total;
     rep.tick(true);
-    Ok(summary(tr!("Перемещено", "Moved"), moved, rep.skipped))
+    Ok(summary(tr!("Перемещено", "Moved", "Переміщено"), moved, rep.skipped))
 }
 
 pub fn delete(sources: &[PathBuf], rep: &mut Reporter) -> Result<String, String> {
@@ -369,7 +369,7 @@ pub fn delete(sources: &[PathBuf], rep: &mut Reporter) -> Result<String, String>
         let l = loc(s).map_err(|e| err_msg(e, s))?;
         remove_rec(&l, rep).map_err(|e| err_msg(e, s))?;
     }
-    Ok(summary(tr!("Удалено", "Deleted"), sources.len(), 0))
+    Ok(summary(tr!("Удалено", "Deleted", "Видалено"), sources.len(), 0))
 }
 
 // ───────────────────────────── single-item helpers for the UI ─────────────────────────────
@@ -382,7 +382,7 @@ pub fn rename(from: &Path, to: &Path) -> io::Result<()> {
     match (loc(from)?, loc(to)?) {
         (Loc::Remote(a), Loc::Remote(b)) if a.same_server(&b) => a.rename(&b),
         (Loc::Local(a), Loc::Local(b)) => fs::rename(a, b),
-        _ => Err(io::Error::new(io::ErrorKind::Unsupported, tr!("Переименование между разными местами не поддерживается", "Cannot rename across locations"))),
+        _ => Err(io::Error::new(io::ErrorKind::Unsupported, tr!("Переименование между разными местами не поддерживается", "Cannot rename across locations", "Перейменування між різними місцями не підтримується"))),
     }
 }
 

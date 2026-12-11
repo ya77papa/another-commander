@@ -235,6 +235,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "another-commander"
+version = "0.5.0"
+dependencies = [
+ "chrono",
+ "eframe",
+ "image",
+ "quokka-core",
+ "quokka-domain",
+ "quokka-infra",
+ "raw-window-handle",
+ "resvg",
+ "windows-sys 0.61.2",
+ "winresource",
+]
+
+[[package]]
 name = "anyhow"
 version = "1.0.105"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4131,22 +4147,6 @@ version = "0.5.0"
 dependencies = [
  "chrono",
  "regex",
-]
-
-[[package]]
-name = "quokka-file-manager"
-version = "0.5.0"
-dependencies = [
- "chrono",
- "eframe",
- "image",
- "quokka-core",
- "quokka-domain",
- "quokka-infra",
- "raw-window-handle",
- "resvg",
- "windows-sys 0.61.2",
- "winresource",
 ]
 
 [[package]]

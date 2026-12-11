@@ -87,7 +87,7 @@ impl Preview {
                     self.loading = false;
                 }
                 Err(TryRecvError::Disconnected) => {
-                    self.error = Some(tr!("Просмотр прерван", "Preview was interrupted").into());
+                    self.error = Some(tr!("Просмотр прерван", "Preview was interrupted", "Перегляд перервано").into());
                     self.loading = false;
                 }
                 Err(TryRecvError::Empty) => ctx.request_repaint_after(Duration::from_millis(40)),
@@ -102,14 +102,14 @@ impl Preview {
             if self.loading {
                 ui.horizontal(|ui| {
                     ui.spinner();
-                    ui.label(tr!("Загрузка…", "Loading…"));
+                    ui.label(tr!("Загрузка…", "Loading…", "Завантаження…"));
                 });
                 ui.add_space(80.0);
             } else if let Some(error) = &self.error {
                 ui.colored_label(RED, error);
             } else if let Some(texture) = &self.texture {
                 ui.horizontal(|ui| {
-                    ui.selectable_value(&mut self.fit, true, tr!("Вписать", "Fit"));
+                    ui.selectable_value(&mut self.fit, true, tr!("Вписать", "Fit", "Умістити"));
                     if ui
                         .selectable_label(!self.fit && self.zoom == 1.0, "100%")
                         .clicked()
@@ -168,11 +168,11 @@ impl Preview {
             }
             ui.add_space(12.0);
             buttons_row(ui, |ui| {
-                if btn(ui, tr!("Закрыть", "Close"), BLUE(), Color32::WHITE).clicked() {
+                if btn(ui, tr!("Закрыть", "Close", "Закрити"), BLUE(), Color32::WHITE).clicked() {
                     close = true;
                 }
                 ui.label(
-                    RichText::new(tr!("F3 / Esc — закрыть", "F3 / Esc — close"))
+                    RichText::new(tr!("F3 / Esc — закрыть", "F3 / Esc — close", "F3 / Esc — закрити"))
                         .color(MUTED())
                         .size(12.5),
                 );
@@ -247,7 +247,7 @@ pub(super) fn load(
             "{}{}",
             format_size(total),
             if reduced && max_side >= 4096 {
-                tr!(" · уменьшено до 4096 px", " · reduced to 4096 px")
+                tr!(" · уменьшено до 4096 px", " · reduced to 4096 px", " · зменшено до 4096 px")
             } else {
                 ""
             }
@@ -258,9 +258,9 @@ pub(super) fn load(
         let info = format!(
             "{} · {}{}",
             format_size(total),
-            tr!("текст", "text"),
+            tr!("текст", "text", "текст"),
             if total > limit as u64 {
-                tr!(" · показано начало", " · showing the beginning")
+                tr!(" · показано начало", " · showing the beginning", " · показано початок")
             } else {
                 ""
             }
@@ -274,7 +274,7 @@ fn unsupported_text_preview() -> std::io::Error {
         std::io::ErrorKind::InvalidData,
         tr!(
             "Невозможно показать файл как текст: нетекстовый или неподдерживаемый формат",
-            "Cannot preview this file as text: non-text or unsupported format"
+            "Cannot preview this file as text: non-text or unsupported format", "Неможливо показати файл як текст: нетекстовий або непідтримуваний формат"
         ),
     )
 }

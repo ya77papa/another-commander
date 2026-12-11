@@ -227,7 +227,7 @@ impl QuickView {
         // header: file name and what it is
         let head = Rect::from_min_size(inner.min, vec2(inner.width(), 40.0));
         p.rect_filled(head, rad(8.0), HEADER_BG());
-        let title = entry.as_ref().map_or_else(|| tr!("Быстрый просмотр", "Quick view").to_string(), |e| e.name.clone());
+        let title = entry.as_ref().map_or_else(|| tr!("Быстрый просмотр", "Quick view", "Швидкий перегляд").to_string(), |e| e.name.clone());
         let ready = entry.as_ref().and_then(|e| self.cached(&e.path));
         let info = match (&entry, ready) {
             (_, Some(l)) if !l.info.is_empty() => l.info.clone(),
@@ -244,7 +244,7 @@ impl QuickView {
         let foot = Rect::from_min_max(pos2(inner.left(), inner.bottom() - foot_h), inner.max);
         let key = super::hotkeys::menu_key(&Action::QuickView, "Ctrl+Q");
         let view = super::hotkeys::menu_key(&Action::View, "F3");
-        let hint = trf!("{key} — закрыть быстрый просмотр · {view} — открыть в просмотрщике", "{key} — close quick view · {view} — open in the viewer");
+        let hint = trf!("{key} — закрыть быстрый просмотр · {view} — открыть в просмотрщике", "{key} — close quick view · {view} — open in the viewer", "{key} — закрити швидкий перегляд · {view} — відкрити в переглядачі");
         let hint = elide_right(&p, &hint, &regular(11.5), foot.width());
         p.text(foot.center(), Align2::CENTER_CENTER, hint, regular(11.5), MUTED());
         let body = Rect::from_min_max(pos2(inner.left(), head.bottom() + 10.0), pos2(inner.right(), foot.top() - 8.0));
@@ -253,7 +253,7 @@ impl QuickView {
         }
 
         let Some(e) = entry else {
-            p.text(body.center(), Align2::CENTER_CENTER, tr!("Нет файла под курсором", "No file under the cursor"), regular(12.5), MUTED());
+            p.text(body.center(), Align2::CENTER_CENTER, tr!("Нет файла под курсором", "No file under the cursor", "Немає файлу під курсором"), regular(12.5), MUTED());
             return;
         };
         if !previewable(&e) {

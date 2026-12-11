@@ -25,29 +25,29 @@ enum DateMode {
 
 fn depths() -> [(Option<usize>, &'static str); 7] {
     [
-    (None, tr!("Во всех вложенных папках", "In all subfolders")),
-    (Some(0), tr!("Только в этой папке", "Only in this folder")),
-    (Some(1), tr!("На 1 уровень вглубь", "1 level deep")),
-    (Some(2), tr!("На 2 уровня вглубь", "2 levels deep")),
-    (Some(3), tr!("На 3 уровня вглубь", "3 levels deep")),
-    (Some(5), tr!("На 5 уровней вглубь", "5 levels deep")),
-    (Some(10), tr!("На 10 уровней вглубь", "10 levels deep")),
+    (None, tr!("Во всех вложенных папках", "In all subfolders", "В усіх вкладених папках")),
+    (Some(0), tr!("Только в этой папке", "Only in this folder", "Лише в цій папці")),
+    (Some(1), tr!("На 1 уровень вглубь", "1 level deep", "На 1 рівень углиб")),
+    (Some(2), tr!("На 2 уровня вглубь", "2 levels deep", "На 2 рівні вглиб")),
+    (Some(3), tr!("На 3 уровня вглубь", "3 levels deep", "На 3 рівні вглиб")),
+    (Some(5), tr!("На 5 уровней вглубь", "5 levels deep", "На 5 рівнів углиб")),
+    (Some(10), tr!("На 10 уровней вглубь", "10 levels deep", "На 10 рівнів углиб")),
 ]
 }
 fn size_cmps() -> [(SizeCmp, &'static str); 3] {
-    [(SizeCmp::Less, tr!("меньше", "less than")), (SizeCmp::Equal, tr!("равен", "equal to")), (SizeCmp::Greater, tr!("больше", "greater than"))]
+    [(SizeCmp::Less, tr!("меньше", "less than", "менше")), (SizeCmp::Equal, tr!("равен", "equal to", "дорівнює")), (SizeCmp::Greater, tr!("больше", "greater than", "більше"))]
 }
 fn size_units() -> [(u64, &'static str); 4] {
-    [(1, tr!("Б", "B")), (1024, tr!("КБ", "KB")), (1 << 20, tr!("МБ", "MB")), (1 << 30, tr!("ГБ", "GB"))]
+    [(1, tr!("Б", "B", "Б")), (1024, tr!("КБ", "KB", "КБ")), (1 << 20, tr!("МБ", "MB", "МБ")), (1 << 30, tr!("ГБ", "GB", "ГБ"))]
 }
 fn age_units() -> [(u64, &'static str); 6] {
     [
-    (60, tr!("минут", "minutes")),
-    (3600, tr!("часов", "hours")),
-    (86_400, tr!("дней", "days")),
-    (604_800, tr!("недель", "weeks")),
-    (2_592_000, tr!("месяцев", "months")),
-    (31_536_000, tr!("лет", "years")),
+    (60, tr!("минут", "minutes", "хвилин")),
+    (3600, tr!("часов", "hours", "годин")),
+    (86_400, tr!("дней", "days", "днів")),
+    (604_800, tr!("недель", "weeks", "тижнів")),
+    (2_592_000, tr!("месяцев", "months", "місяців")),
+    (31_536_000, tr!("лет", "years", "років")),
 ]
 }
 
@@ -100,11 +100,11 @@ pub(super) struct FindDialog {
 /// Result columns: header label, sort key, and whether text is right-aligned.
 fn result_columns() -> [(&'static str, HitSort, bool); 5] {
     [
-        (tr!("Имя", "Name"), HitSort::Name, false),
-        (tr!("Папка", "Folder"), HitSort::Folder, false),
-        (tr!("Тип", "Type"), HitSort::Type, false),
-        (tr!("Размер", "Size"), HitSort::Size, true),
-        (tr!("Изменён", "Modified"), HitSort::Modified, false),
+        (tr!("Имя", "Name", "Ім’я"), HitSort::Name, false),
+        (tr!("Папка", "Folder", "Папка"), HitSort::Folder, false),
+        (tr!("Тип", "Type", "Тип"), HitSort::Type, false),
+        (tr!("Размер", "Size", "Розмір"), HitSort::Size, true),
+        (tr!("Изменён", "Modified", "Змінено"), HitSort::Modified, false),
     ]
 }
 
@@ -141,7 +141,7 @@ fn parse_date(s: &str, end_of_day: bool) -> Result<Option<SystemTime>, String> {
     if s.is_empty() {
         return Ok(None);
     }
-    let d = chrono::NaiveDate::parse_from_str(s, "%d.%m.%Y").map_err(|_| trf!("Дата «{s}» должна быть в виде ДД.ММ.ГГГГ", "Date “{s}” must be in DD.MM.YYYY format"))?;
+    let d = chrono::NaiveDate::parse_from_str(s, "%d.%m.%Y").map_err(|_| trf!("Дата «{s}» должна быть в виде ДД.ММ.ГГГГ", "Date “{s}” must be in DD.MM.YYYY format", "Дата «{s}» має бути у вигляді ДД.ММ.РРРР"))?;
     let t = if end_of_day { d.and_hms_opt(23, 59, 59) } else { d.and_hms_opt(0, 0, 0) };
     Ok(t.and_then(|t| chrono::Local.from_local_datetime(&t).earliest()).map(SystemTime::from))
 }
@@ -221,7 +221,7 @@ impl FindDialog {
             other_encodings: self.text_enc,
         });
         let size = if self.size_on {
-            let v: u64 = self.size_val.trim().parse().map_err(|_| tr!("Размер — целое неотрицательное число", "Size must be a non-negative integer").to_string())?;
+            let v: u64 = self.size_val.trim().parse().map_err(|_| tr!("Размер — целое неотрицательное число", "Size must be a non-negative integer", "Розмір — ціле невід’ємне число").to_string())?;
             Some((self.size_cmp, v, size_units()[self.size_unit].0))
         } else {
             None
@@ -230,14 +230,14 @@ impl FindDialog {
         match self.date_mode {
             DateMode::Any => {}
             DateMode::Within => {
-                let n: u64 = self.age_val.trim().parse().map_err(|_| tr!("Возраст файла — целое число", "File age must be an integer").to_string())?;
+                let n: u64 = self.age_val.trim().parse().map_err(|_| tr!("Возраст файла — целое число", "File age must be an integer", "Вік файлу — ціле число").to_string())?;
                 newer_than = SystemTime::now().checked_sub(Duration::from_secs(n.saturating_mul(age_units()[self.age_unit].0)));
             }
             DateMode::Between => {
                 newer_than = parse_date(&self.date_from, false)?;
                 older_than = parse_date(&self.date_to, true)?;
                 if newer_than.is_none() && older_than.is_none() {
-                    return Err(tr!("Укажите хотя бы одну дату", "Specify at least one date").into());
+                    return Err(tr!("Укажите хотя бы одну дату", "Specify at least one date", "Укажіть хоча б одну дату").into());
                 }
             }
         }
@@ -318,11 +318,11 @@ struct Preview {
 fn load_preview(h: &Hit, needle: &str, case: bool) -> Preview {
     let mut pv = Preview { scroll: true, ..Default::default() };
     if h.is_dir {
-        pv.note = Some(tr!("Папка", "Folder"));
+        pv.note = Some(tr!("Папка", "Folder", "Папка"));
         return pv;
     }
     if h.inner.is_some() {
-        pv.note = Some(tr!("Файл внутри ZIP-архива — предпросмотр недоступен", "File inside a ZIP archive — preview unavailable"));
+        pv.note = Some(tr!("Файл внутри ZIP-архива — предпросмотр недоступен", "File inside a ZIP archive — preview unavailable", "Файл усередині ZIP-архіву — попередній перегляд недоступний"));
         return pv;
     }
     let mut buf = Vec::new();
@@ -331,7 +331,7 @@ fn load_preview(h: &Hit, needle: &str, case: bool) -> Preview {
             let _ = f.take(PREVIEW_LIMIT).read_to_end(&mut buf);
         }
         Err(_) => {
-            pv.note = Some(tr!("Не удалось открыть файл", "Failed to open the file"));
+            pv.note = Some(tr!("Не удалось открыть файл", "Failed to open the file", "Не вдалося відкрити файл"));
             return pv;
         }
     }
@@ -345,7 +345,7 @@ fn load_preview(h: &Hit, needle: &str, case: bool) -> Preview {
         .map(|l| l.chars().take(600).collect::<String>().replace('\t', "    "))
         .collect();
     if pv.lines.is_empty() {
-        pv.note = Some(tr!("Пустой файл", "Empty file"));
+        pv.note = Some(tr!("Пустой файл", "Empty file", "Порожній файл"));
     }
     let fold = |s: &str| if case { s.to_string() } else { s.to_lowercase() };
     if !needle.is_empty() {
@@ -493,43 +493,43 @@ impl QuokkaApp {
                 ui.set_width(ui.available_width());
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 10.0;
-                    ui.label(RichText::new(tr!("Поиск файлов", "Find files")).font(semibold(14.5)).color(TEXT()));
+                    ui.label(RichText::new(tr!("Поиск файлов", "Find files", "Пошук файлів")).font(semibold(14.5)).color(TEXT()));
                     match &fd.search {
                         Some(s) => {
                             if s.running {
                                 ui.add(egui::Spinner::new().size(13.0).color(BLUE()));
                             }
                             let mut status = if s.running {
-                                trf!("найдено {n} · просмотрено файлов: {}, папок: {}", "found {n} · files scanned: {}, folders: {}", s.files, s.dirs)
+                                trf!("найдено {n} · просмотрено файлов: {}, папок: {}", "found {n} · files scanned: {}, folders: {}", "знайдено {n} · переглянуто файлів: {}, папок: {}", s.files, s.dirs)
                             } else {
                                 trf!(
-                                    "{} {n} за {:.1} с · просмотрено файлов: {}, папок: {}", "{} {n} in {:.1} s · files scanned: {}, folders: {}",
-                                    if s.cancelled { tr!("остановлено, найдено", "stopped, found") } else { tr!("найдено", "found") },
+                                    "{} {n} за {:.1} с · просмотрено файлов: {}, папок: {}", "{} {n} in {:.1} s · files scanned: {}, folders: {}", "{} {n} за {:.1} с · переглянуто файлів: {}, папок: {}",
+                                    if s.cancelled { tr!("остановлено, найдено", "stopped, found", "зупинено, знайдено") } else { tr!("найдено", "found", "знайдено") },
                                     s.elapsed.as_secs_f32(),
                                     s.files,
                                     s.dirs
                                 )
                             };
                             if s.errors > 0 {
-                                status.push_str(&trf!(" · недоступно: {}", " · inaccessible: {}", s.errors));
+                                status.push_str(&trf!(" · недоступно: {}", " · inaccessible: {}", " · недоступно: {}", s.errors));
                             }
                             if s.indexed {
-                                status.push_str(tr!(" · по индексу", " · from the index"));
+                                status.push_str(tr!(" · по индексу", " · from the index", " · за індексом"));
                             }
                             ui.label(RichText::new(status).size(12.5).color(MUTED()));
                         }
                         None => {
-                            ui.label(RichText::new(tr!("по имени, содержимому и свойствам · Alt+F7", "by name, content and properties · Alt+F7")).size(12.5).color(MUTED()));
+                            ui.label(RichText::new(tr!("по имени, содержимому и свойствам · Alt+F7", "by name, content and properties · Alt+F7", "за ім’ям, вмістом і властивостями · Alt+F7")).size(12.5).color(MUTED()));
                         }
                     }
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         ui.spacing_mut().item_spacing.x = 6.0;
-                        if jb_tool(ui, Glyph::Close, true, tr!("Закрыть (Esc)", "Close (Esc)")).clicked() {
+                        if jb_tool(ui, Glyph::Close, true, tr!("Закрыть (Esc)", "Close (Esc)", "Закрити (Esc)")).clicked() {
                             act = Some(Act::Close);
                         }
                         let k = fd.advanced_count();
-                        let label = if k > 0 { trf!("Фильтры · {k}", "Filters · {k}") } else { tr!("Фильтры", "Filters").to_string() };
-                        if field_toggle(ui, &label, fd.filters_open, tr!("Размер и дата изменения", "Size and date modified")).clicked() {
+                        let label = if k > 0 { trf!("Фильтры · {k}", "Filters · {k}", "Фільтри · {k}") } else { tr!("Фильтры", "Filters", "Фільтри").to_string() };
+                        if field_toggle(ui, &label, fd.filters_open, tr!("Размер и дата изменения", "Size and date modified", "Розмір і дата змінення")).clicked() {
                             fd.filters_open = !fd.filters_open;
                         }
                     });
@@ -541,13 +541,13 @@ impl QuokkaApp {
                 ui.set_width(ui.available_width());
                 ui.spacing_mut().item_spacing = vec2(10.0, 10.0);
                 ui.add_enabled_ui(!running, |ui| {
-                    let hint = if fd.mask_regex { tr!(r"Имя (regex): ^IMG_\d{4}\.jpe?g$", r"Name (regex): ^IMG_\d{4}\.jpe?g$") } else { tr!("Имя: *.txt;*.doc | temp*   — пусто: все файлы", "Name: *.txt;*.doc | temp*   — empty: all files") };
+                    let hint = if fd.mask_regex { tr!(r"Имя (regex): ^IMG_\d{4}\.jpe?g$", r"Name (regex): ^IMG_\d{4}\.jpe?g$", "Ім’я (regex): ^IMG_\\d{4}\\.jpe?g$") } else { tr!("Имя: *.txt;*.doc | temp*   — пусто: все файлы", "Name: *.txt;*.doc | temp*   — empty: all files", "Ім’я: *.txt;*.doc | temp*   — порожньо: усі файли") };
                     let font = if fd.mask_regex { mono(14.0) } else { regular(14.0) };
                     let (mut out, _) = jb_field(ui, Id::unique("find-mask"), &mut fd.mask, hint, Glyph::Search, font, &masks, |ui| {
-                        if field_toggle(ui, ".*", fd.mask_regex, tr!("Регулярное выражение вместо масок", "Regular expression instead of masks")).clicked() {
+                        if field_toggle(ui, ".*", fd.mask_regex, tr!("Регулярное выражение вместо масок", "Regular expression instead of masks", "Регулярний вираз замість масок")).clicked() {
                             fd.mask_regex = !fd.mask_regex;
                         }
-                        if field_toggle(ui, "Aa", fd.mask_case, tr!("Учитывать регистр в имени", "Match case in name")).clicked() {
+                        if field_toggle(ui, "Aa", fd.mask_case, tr!("Учитывать регистр в имени", "Match case in name", "Враховувати регістр в імені")).clicked() {
                             fd.mask_case = !fd.mask_case;
                         }
                     });
@@ -562,20 +562,20 @@ impl QuokkaApp {
                         act = Some(Act::Start);
                     }
                     let tip = if fd.mask_regex {
-                        tr!("Регулярное выражение ищется в имени файла (без пути).", "The regular expression is matched against the file name (without path).")
+                        tr!("Регулярное выражение ищется в имени файла (без пути).", "The regular expression is matched against the file name (without path).", "Регулярний вираз шукається в імені файлу (без шляху).")
                     } else {
-                        tr!("Маски через «;» или пробел; без * и ? ищется часть имени. После «|» — исключения: файлы (*.bak) и папки (node_modules\\).", "Masks separated by “;” or space; without * and ? part of the name is searched. After “|” — exclusions: files (*.bak) and folders (node_modules\\).")
+                        tr!("Маски через «;» или пробел; без * и ? ищется часть имени. После «|» — исключения: файлы (*.bak) и папки (node_modules\\).", "Masks separated by “;” or space; without * and ? part of the name is searched. After “|” — exclusions: files (*.bak) and folders (node_modules\\).", "Маски через «;» або пробіл; без * і ? шукається частина імені. Після «|» — винятки: файли (*.bak) і папки (node_modules\\).")
                     };
                     out.response.response.clone().on_hover_text(tip);
 
                     let font = if fd.text_regex { mono(14.0) } else { regular(14.0) };
-                    let (out, _) = jb_field(ui, Id::unique("find-text"), &mut fd.text, tr!("Текст внутри файла — необязательно", "Text inside the file — optional"), Glyph::Document, font, &texts, |ui| {
+                    let (out, _) = jb_field(ui, Id::unique("find-text"), &mut fd.text, tr!("Текст внутри файла — необязательно", "Text inside the file — optional", "Текст усередині файлу — необов’язково"), Glyph::Document, font, &texts, |ui| {
                         for (on, label, tip) in [
-                            (&mut fd.text_enc, "1251", tr!("Искать ещё и в кодировках UTF-16 LE и Windows-1251 (не для регулярных выражений)", "Also search in UTF-16 LE and Windows-1251 encodings (not for regular expressions)")),
-                            (&mut fd.text_not, "≠", tr!("Найти файлы, в которых этого текста НЕТ", "Find files that do NOT contain this text")),
-                            (&mut fd.text_regex, ".*", tr!("Регулярное выражение; ^ и $ — начало и конец строки", "Regular expression; ^ and $ — start and end of line")),
-                            (&mut fd.text_words, "W", tr!("Слова целиком: «кот» не найдётся в «который»", "Whole words: “cat” won’t match “category”")),
-                            (&mut fd.text_case, "Aa", tr!("Учитывать регистр", "Match case")),
+                            (&mut fd.text_enc, "1251", tr!("Искать ещё и в кодировках UTF-16 LE и Windows-1251 (не для регулярных выражений)", "Also search in UTF-16 LE and Windows-1251 encodings (not for regular expressions)", "Шукати також у кодуваннях UTF-16 LE і Windows-1251 (не для регулярних виразів)")),
+                            (&mut fd.text_not, "≠", tr!("Найти файлы, в которых этого текста НЕТ", "Find files that do NOT contain this text", "Знайти файли, в яких цього тексту НЕМАЄ")),
+                            (&mut fd.text_regex, ".*", tr!("Регулярное выражение; ^ и $ — начало и конец строки", "Regular expression; ^ and $ — start and end of line", "Регулярний вираз; ^ і $ — початок і кінець рядка")),
+                            (&mut fd.text_words, "W", tr!("Слова целиком: «кот» не найдётся в «который»", "Whole words: “cat” won’t match “category”", "Слова цілком: «кіт» не знайдеться в «кітель»")),
+                            (&mut fd.text_case, "Aa", tr!("Учитывать регистр", "Match case", "Враховувати регістр")),
                         ] {
                             if field_toggle(ui, label, *on, tip).clicked() {
                                 *on = !*on;
@@ -591,7 +591,7 @@ impl QuokkaApp {
                     ui.horizontal_wrapped(|ui| {
                         let w = (ui.available_width() * 0.4).max(220.0);
                         ui.allocate_ui(vec2(w, 32.0), |ui| {
-                            let (o, _) = jb_field(ui, Id::unique("find-roots"), &mut fd.roots, tr!("Папка; несколько — через «;»", "Folder; several — separated by “;”"), Glyph::Folder, regular(13.5), &[], |_| {});
+                            let (o, _) = jb_field(ui, Id::unique("find-roots"), &mut fd.roots, tr!("Папка; несколько — через «;»", "Folder; several — separated by “;”", "Папка; кілька — через «;»"), Glyph::Folder, regular(13.5), &[], |_| {});
                             if o.response.lost_focus() && enter {
                                 act = Some(Act::Start);
                             }
@@ -604,12 +604,12 @@ impl QuokkaApp {
                         });
                         const KINDS: [Kinds; 3] = [Kinds::All, Kinds::Files, Kinds::Dirs];
                         let k = KINDS.iter().position(|k| *k == fd.kinds).unwrap_or(0);
-                        if let Some(i) = segmented(ui, &[tr!("Всё", "All"), tr!("Файлы", "Files"), tr!("Папки", "Folders")], k) {
+                        if let Some(i) = segmented(ui, &[tr!("Всё", "All", "Усе"), tr!("Файлы", "Files", "Файли"), tr!("Папки", "Folders", "Папки")], k) {
                             fd.kinds = KINDS[i];
                         }
-                        ui.checkbox(&mut fd.hidden, RichText::new(tr!("Скрытые", "Hidden")).color(TEXT())).on_hover_text(tr!("Искать среди скрытых и системных файлов", "Search among hidden and system files"));
-                        ui.checkbox(&mut fd.archives, RichText::new(tr!("В ZIP", "In ZIP")).color(TEXT()))
-                            .on_hover_text(tr!("Искать среди имён файлов в ZIP-архивах (текст внутри архивов не ищется)", "Search among file names in ZIP archives (text inside archives is not searched)"));
+                        ui.checkbox(&mut fd.hidden, RichText::new(tr!("Скрытые", "Hidden", "Приховані")).color(TEXT())).on_hover_text(tr!("Искать среди скрытых и системных файлов", "Search among hidden and system files", "Шукати серед прихованих і системних файлів"));
+                        ui.checkbox(&mut fd.archives, RichText::new(tr!("В ZIP", "In ZIP", "У ZIP")).color(TEXT()))
+                            .on_hover_text(tr!("Искать среди имён файлов в ZIP-архивах (текст внутри архивов не ищется)", "Search among file names in ZIP archives (text inside archives is not searched)", "Шукати серед імен файлів у ZIP-архівах (текст усередині архівів не шукається)"));
                     });
 
                     if fd.filters_open {
@@ -617,7 +617,7 @@ impl QuokkaApp {
                             ui.set_width(ui.available_width());
                             ui.spacing_mut().item_spacing = vec2(8.0, 8.0);
                             ui.horizontal(|ui| {
-                                ui.add_sized(vec2(120.0, 26.0), egui::Checkbox::new(&mut fd.size_on, RichText::new(tr!("Размер", "Size")).color(TEXT())));
+                                ui.add_sized(vec2(120.0, 26.0), egui::Checkbox::new(&mut fd.size_on, RichText::new(tr!("Размер", "Size", "Розмір")).color(TEXT())));
                                 ui.add_enabled_ui(fd.size_on, |ui| {
                                     let cur = size_cmps().iter().find(|(c, _)| *c == fd.size_cmp).map_or("", |(_, l)| l);
                                     egui::ComboBox::from_id_salt("find-size-cmp").selected_text(cur).width(96.0).show_ui(ui, |ui| {
@@ -636,14 +636,14 @@ impl QuokkaApp {
                                     fd.size_val = "100".into();
                                 }
                                 if fd.size_on {
-                                    ui.label(RichText::new(tr!("папки не показываются", "folders are not shown")).size(12.0).color(MUTED()));
+                                    ui.label(RichText::new(tr!("папки не показываются", "folders are not shown", "папки не показуються")).size(12.0).color(MUTED()));
                                 }
                             });
                             ui.horizontal(|ui| {
-                                ui.add_sized(vec2(120.0, 26.0), egui::Label::new(RichText::new(tr!("Дата изменения", "Date modified")).color(TEXT())));
+                                ui.add_sized(vec2(120.0, 26.0), egui::Label::new(RichText::new(tr!("Дата изменения", "Date modified", "Дата змінення")).color(TEXT())));
                                 const MODES: [DateMode; 3] = [DateMode::Any, DateMode::Within, DateMode::Between];
                                 let k = MODES.iter().position(|m| *m == fd.date_mode).unwrap_or(0);
-                                if let Some(i) = segmented(ui, &[tr!("Любая", "Any"), tr!("Не старше", "Not older than"), tr!("Промежуток", "Range")], k) {
+                                if let Some(i) = segmented(ui, &[tr!("Любая", "Any", "Будь-яка"), tr!("Не старше", "Not older than", "Не старше"), tr!("Промежуток", "Range", "Проміжок")], k) {
                                     fd.date_mode = MODES[i];
                                 }
                                 ui.add_space(6.0);
@@ -658,11 +658,11 @@ impl QuokkaApp {
                                         });
                                     }
                                     DateMode::Between => {
-                                        ui.label(RichText::new(tr!("с", "from")).color(TEXT()));
-                                        ui.add(egui::TextEdit::singleline(&mut fd.date_from).desired_width(100.0).margin(vec2(6.0, 4.0)).hint_text(tr!("ДД.ММ.ГГГГ", "DD.MM.YYYY")));
-                                        ui.label(RichText::new(tr!("по", "to")).color(TEXT()));
-                                        ui.add(egui::TextEdit::singleline(&mut fd.date_to).desired_width(100.0).margin(vec2(6.0, 4.0)).hint_text(tr!("ДД.ММ.ГГГГ", "DD.MM.YYYY")));
-                                        ui.label(RichText::new(tr!("любую дату можно опустить", "either date can be omitted")).size(12.0).color(MUTED()));
+                                        ui.label(RichText::new(tr!("с", "from", "з")).color(TEXT()));
+                                        ui.add(egui::TextEdit::singleline(&mut fd.date_from).desired_width(100.0).margin(vec2(6.0, 4.0)).hint_text(tr!("ДД.ММ.ГГГГ", "DD.MM.YYYY", "ДД.ММ.РРРР")));
+                                        ui.label(RichText::new(tr!("по", "to", "по")).color(TEXT()));
+                                        ui.add(egui::TextEdit::singleline(&mut fd.date_to).desired_width(100.0).margin(vec2(6.0, 4.0)).hint_text(tr!("ДД.ММ.ГГГГ", "DD.MM.YYYY", "ДД.ММ.РРРР")));
+                                        ui.label(RichText::new(tr!("любую дату можно опустить", "either date can be omitted", "будь-яку дату можна пропустити")).size(12.0).color(MUTED()));
                                     }
                                 }
                             });
@@ -704,8 +704,8 @@ impl QuokkaApp {
                     sort_arrow(&p, pos2(arrow_x, head.center().y), asc);
                 }
                 let tip = match sorted {
-                    Some((_, false)) => tr!("Сбросить сортировку", "Reset sorting"),
-                    _ => tr!("Сортировать", "Sort"),
+                    Some((_, false)) => tr!("Сбросить сортировку", "Reset sorting", "Скинути сортування"),
+                    _ => tr!("Сортировать", "Sort", "Сортувати"),
                 };
                 if resp.on_hover_text(tip).clicked() {
                     sort_click = Some(key);
@@ -721,9 +721,9 @@ impl QuokkaApp {
                 let hits: &[Hit] = fd.search.as_ref().map_or(&[], |s| s.hits.as_slice());
                 if hits.is_empty() {
                     let msg = match &fd.search {
-                        None => tr!("Задайте условия и нажмите Enter", "Set the conditions and press Enter"),
-                        Some(s) if s.running => tr!("Ищем…", "Searching…"),
-                        Some(_) => tr!("Ничего не найдено", "Nothing found"),
+                        None => tr!("Задайте условия и нажмите Enter", "Set the conditions and press Enter", "Задайте умови й натисніть Enter"),
+                        Some(s) if s.running => tr!("Ищем…", "Searching…", "Шукаємо…"),
+                        Some(_) => tr!("Ничего не найдено", "Nothing found", "Нічого не знайдено"),
                     };
                     ui.painter().text(lr.center(), Align2::CENTER_CENTER, msg, regular(13.5), MUTED());
                     return;
@@ -781,7 +781,7 @@ impl QuokkaApp {
                         let pc = p.with_clip_rect(clip);
                         let mut end = pc.text(pos2(name_left, cy), Align2::LEFT_CENTER, &name, regular(13.5), TEXT()).right();
                         if h.inner.is_some() {
-                            end = pc.text(pos2(end + 8.0, cy), Align2::LEFT_CENTER, tr!("в архиве", "in archive"), regular(12.0), ORANGE).right();
+                            end = pc.text(pos2(end + 8.0, cy), Align2::LEFT_CENTER, tr!("в архиве", "in archive", "в архіві"), regular(12.0), ORANGE).right();
                         }
                         if let Some(s) = &h.snippet {
                             pc.text(pos2(end + 14.0, cy), Align2::LEFT_CENTER, s, mono(12.5), TEXT_SOFT());
@@ -804,11 +804,11 @@ impl QuokkaApp {
                         resp.context_menu(|ui| {
                             menu_style(ui, 260.0);
                             let items = [
-                                (Glyph::ArrowRight, tr!("Перейти к файлу", "Go to file"), "Enter", true, Act::GoTo),
-                                (Glyph::Eye, tr!("Просмотр", "View"), "F3", !is_dir && !in_zip, Act::View),
-                                (Glyph::Pencil, tr!("Редактировать", "Edit"), "F4", !is_dir && !in_zip, Act::Edit),
-                                (Glyph::Document, tr!("Открыть", "Open"), "", true, Act::Open),
-                                (Glyph::Copy, tr!("Копировать путь", "Copy path"), "", true, Act::CopyPath),
+                                (Glyph::ArrowRight, tr!("Перейти к файлу", "Go to file", "Перейти до файлу"), "Enter", true, Act::GoTo),
+                                (Glyph::Eye, tr!("Просмотр", "View", "Перегляд"), "F3", !is_dir && !in_zip, Act::View),
+                                (Glyph::Pencil, tr!("Редактировать", "Edit", "Редагувати"), "F4", !is_dir && !in_zip, Act::Edit),
+                                (Glyph::Document, tr!("Открыть", "Open", "Відкрити"), "", true, Act::Open),
+                                (Glyph::Copy, tr!("Копировать путь", "Copy path", "Копіювати шлях"), "", true, Act::CopyPath),
                             ];
                             for (g, label, key, en, a) in items {
                                 if menu_item_icon(ui, Some(g), label, key, en, false).clicked() {
@@ -854,7 +854,7 @@ impl QuokkaApp {
             place(ui, egui::UiBuilder::new().max_rect(body), |ui| {
                 let pv = &mut fd.preview;
                 if pv.lines.is_empty() {
-                    let msg = pv.note.unwrap_or(if fd.preview_key.is_some() { "" } else { tr!("Выберите результат, чтобы увидеть содержимое", "Select a result to see its contents") });
+                    let msg = pv.note.unwrap_or(if fd.preview_key.is_some() { "" } else { tr!("Выберите результат, чтобы увидеть содержимое", "Select a result to see its contents", "Виберіть результат, щоб побачити вміст") });
                     ui.painter().text(body.center(), Align2::CENTER_CENTER, msg, regular(13.0), MUTED());
                     return;
                 }
@@ -890,20 +890,20 @@ impl QuokkaApp {
             ui.painter().rect_filled(bar, CornerRadius { sw: rad_u8(FLAT_R as u8), se: rad_u8(FLAT_R as u8), ..Default::default() }, NAV_BG());
             ui.painter().hline(bar.x_range(), bar.top(), Stroke::new(1.0, BORDER()));
             place(ui, egui::UiBuilder::new().max_rect(bar.shrink2(vec2(PAD, 0.0))).layout(Layout::left_to_right(Align::Center)), |ui| {
-                ui.label(RichText::new(tr!("Enter — перейти · F3 — просмотр · F4 — редактор · Esc — закрыть", "Enter — go to · F3 — view · F4 — editor · Esc — close")).size(12.0).color(MUTED()));
+                ui.label(RichText::new(tr!("Enter — перейти · F3 — просмотр · F4 — редактор · Esc — закрыть", "Enter — go to · F3 — view · F4 — editor · Esc — close", "Enter — перейти · F3 — перегляд · F4 — редактор · Esc — закрити")).size(12.0).color(MUTED()));
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     ui.spacing_mut().item_spacing.x = 10.0;
                     if running {
-                        if jb_btn(ui, tr!("Остановить", "Stop"), false).clicked() {
+                        if jb_btn(ui, tr!("Остановить", "Stop", "Зупинити"), false).clicked() {
                             act = Some(Act::Stop);
                         }
-                    } else if jb_btn(ui, tr!("Найти", "Find"), true).clicked() {
+                    } else if jb_btn(ui, tr!("Найти", "Find", "Знайти"), true).clicked() {
                         act = Some(Act::Start);
                     }
-                    if ui.add_enabled_ui(n > 0, |ui| jb_btn(ui, tr!("Файлы в панель", "Files to pane"), false)).inner.on_hover_text(tr!("Показать все результаты в текущей панели", "Show all results in the current pane")).clicked() {
+                    if ui.add_enabled_ui(n > 0, |ui| jb_btn(ui, tr!("Файлы в панель", "Files to pane", "Файли в панель"), false)).inner.on_hover_text(tr!("Показать все результаты в текущей панели", "Show all results in the current pane", "Показати всі результати в поточній панелі")).clicked() {
                         act = Some(Act::Feed);
                     }
-                    if fd.search.is_some() && !running && jb_btn(ui, tr!("Новый поиск", "New search"), false).clicked() {
+                    if fd.search.is_some() && !running && jb_btn(ui, tr!("Новый поиск", "New search", "Новий пошук"), false).clicked() {
                         act = Some(Act::Clear);
                     }
                 });
@@ -923,9 +923,9 @@ impl QuokkaApp {
                 };
                 let root = q.roots.first().cloned().unwrap_or_default();
                 let label = if q.mask.trim().is_empty() {
-                    tr!("Поиск: *", "Search: *").to_string()
+                    tr!("Поиск: *", "Search: *", "Пошук: *").to_string()
                 } else {
-                    trf!("Поиск: {}", "Search: {}", q.mask.trim())
+                    trf!("Поиск: {}", "Search: {}", "Пошук: {}", q.mask.trim())
                 };
                 let (mask, text) = (q.mask.clone(), q.text.as_ref().map(|t| t.text.clone()));
                 match Search::start(q, super::waker(ctx)) {
@@ -986,7 +986,7 @@ impl QuokkaApp {
                     self.ap().select_name(&n);
                     let found = self.ap_ref().current().is_some_and(|e| e.name.eq_ignore_ascii_case(&n));
                     if !found {
-                        self.toast(trf!("«{n}» скрыт — включите показ скрытых файлов (F11)", "“{n}” is hidden — turn on showing hidden files (F11)"), false);
+                        self.toast(trf!("«{n}» скрыт — включите показ скрытых файлов (F11)", "“{n}” is hidden — turn on showing hidden files (F11)", "«{n}» прихований — увімкніть показ прихованих файлів (F11)"), false);
                     }
                 }
                 false
@@ -994,7 +994,7 @@ impl QuokkaApp {
             Act::View => {
                 let Some(h) = fd.hit() else { return true };
                 if h.is_dir || h.inner.is_some() {
-                    self.toast(tr!("Просмотр доступен только для обычных файлов", "Viewing is available only for regular files"), true);
+                    self.toast(tr!("Просмотр доступен только для обычных файлов", "Viewing is available only for regular files", "Перегляд доступний лише для звичайних файлів"), true);
                     return true;
                 }
                 self.modal = load_viewer(h.path);
@@ -1004,16 +1004,16 @@ impl QuokkaApp {
             Act::Edit => {
                 let Some(h) = fd.hit() else { return true };
                 if h.is_dir || h.inner.is_some() {
-                    self.toast(tr!("Редактировать можно только обычный файл", "Only a regular file can be edited"), true);
+                    self.toast(tr!("Редактировать можно только обычный файл", "Only a regular file can be edited", "Редагувати можна лише звичайний файл"), true);
                 } else if let Err(e) = fsops::open_in_editor(&self.settings.editor, &h.path) {
-                    self.toast(trf!("Не удалось открыть редактор: {e}", "Failed to open the editor: {e}"), true);
+                    self.toast(trf!("Не удалось открыть редактор: {e}", "Failed to open the editor: {e}", "Не вдалося відкрити редактор: {e}"), true);
                 }
                 true
             }
             Act::Open => {
                 let Some(h) = fd.hit() else { return true };
                 if let Err(e) = fsops::open_external(&h.path) {
-                    self.toast(trf!("Не удалось открыть: {e}", "Failed to open: {e}"), true);
+                    self.toast(trf!("Не удалось открыть: {e}", "Failed to open: {e}", "Не вдалося відкрити: {e}"), true);
                 }
                 true
             }
@@ -1024,7 +1024,7 @@ impl QuokkaApp {
                     s.push_str(&format!(" › {}", inner.replace('/', "\\")));
                 }
                 ctx.copy_text(s);
-                self.toast(tr!("Путь скопирован", "Path copied"), false);
+                self.toast(tr!("Путь скопирован", "Path copied", "Шлях скопійовано"), false);
                 true
             }
             Act::Feed => {
@@ -1035,7 +1035,7 @@ impl QuokkaApp {
                 fd.stop();
                 let (root, label) = (fd.search_root.clone(), fd.search_label.clone());
                 self.ap().show_results(root, paths, label);
-                self.toast(trf!("В панели: {}. «..» — вернуться в папку", "In pane: {}. “..” — back to the folder", items_text(count as u64)), false);
+                self.toast(trf!("В панели: {}. «..» — вернуться в папку", "In pane: {}. “..” — back to the folder", "У панелі: {}. «..» — повернутися до папки", items_text(count as u64)), false);
                 false
             }
         }

@@ -2,6 +2,18 @@
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Quokka File Manager is now Another Commander (AC), with a new logo. The program is `another-commander.exe`; settings move to `%APPDATA%\Another Commander` and are taken over from Quokka on the first start.
+
+### Added
+
+- Ukrainian interface language.
+- Name index of the local drives: Find files (Alt+F7) over a whole drive answers at once instead of walking the folders. Settings › Search.
+- Fast copy: between local SSDs several files are copied at once. Settings › View and files.
+
 ## [0.5.0] — 2026-12-03
 
 ### Added

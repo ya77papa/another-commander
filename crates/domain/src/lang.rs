@@ -9,16 +9,18 @@ pub enum Lang {
     #[default]
     Ru,
     En,
+    Uk,
 }
 
 impl Lang {
-    pub const ALL: [Lang; 2] = [Lang::En, Lang::Ru];
+    pub const ALL: [Lang; 3] = [Lang::Uk, Lang::En, Lang::Ru];
 
     /// Key stored in the settings file.
     pub fn key(self) -> &'static str {
         match self {
             Lang::Ru => "ru",
             Lang::En => "en",
+            Lang::Uk => "uk",
         }
     }
 
@@ -26,6 +28,7 @@ impl Lang {
         match s {
             "ru" => Some(Lang::Ru),
             "en" => Some(Lang::En),
+            "uk" => Some(Lang::Uk),
             _ => None,
         }
     }
@@ -35,6 +38,7 @@ impl Lang {
         match self {
             Lang::Ru => "Русский",
             Lang::En => "English",
+            Lang::Uk => "Українська",
         }
     }
 }
@@ -46,31 +50,52 @@ pub fn set(lang: Lang) {
 }
 
 pub fn get() -> Lang {
-    if is_en() { Lang::En } else { Lang::Ru }
+    match current() {
+        1 => Lang::En,
+        2 => Lang::Uk,
+        _ => Lang::Ru,
+    }
+}
+
+/// `Lang as u8` of the current interface language.
+#[inline]
+pub fn current() -> u8 {
+    CURRENT.load(Ordering::Relaxed)
 }
 
 #[inline]
 pub fn is_en() -> bool {
-    CURRENT.load(Ordering::Relaxed) == Lang::En as u8
+    current() == Lang::En as u8
 }
 
-/// `tr!("Русский", "English")` — the literal for the current interface language.
+#[inline]
+pub fn is_uk() -> bool {
+    current() == Lang::Uk as u8
+}
+
+/// `tr!("Русский", "English", "Українська")` — the literal for the current interface
+/// language.
 #[macro_export]
 macro_rules! tr {
-    ($ru:literal, $en:literal $(,)?) => {
-        if $crate::lang::is_en() { $en } else { $ru }
+    ($ru:literal, $en:literal, $uk:literal $(,)?) => {
+        match $crate::lang::current() {
+            1 => $en,
+            2 => $uk,
+            _ => $ru,
+        }
     };
 }
 
-/// `trf!("Скопировано {n}", "Copied {n}", ...)` — `format!` with the format string
-/// for the current interface language. Both strings must use the same arguments.
+/// `trf!("Скопировано {n}", "Copied {n}", "Скопійовано {n}", ...)` — `format!` with the
+/// format string for the current interface language. All strings must use the same
+/// arguments.
 #[macro_export]
 macro_rules! trf {
-    ($ru:literal, $en:literal $(, $($arg:tt)*)?) => {
-        if $crate::lang::is_en() {
-            ::std::format!($en $(, $($arg)*)?)
-        } else {
-            ::std::format!($ru $(, $($arg)*)?)
+    ($ru:literal, $en:literal, $uk:literal $(, $($arg:tt)*)?) => {
+        match $crate::lang::current() {
+            1 => ::std::format!($en $(, $($arg)*)?),
+            2 => ::std::format!($uk $(, $($arg)*)?),
+            _ => ::std::format!($ru $(, $($arg)*)?),
         }
     };
 }
@@ -91,7 +116,7 @@ mod tests {
         assert_eq!(Lang::from_key("EN"), None, "keys are exact");
         assert_eq!(Lang::default(), Lang::Ru);
         assert_eq!(get(), Lang::Ru);
-        assert_eq!(tr!("да", "yes"), "да");
-        assert_eq!(trf!("{} из {}", "{} of {}", 1, 2), "1 из 2");
+        assert_eq!(tr!("да", "yes", "так"), "да");
+        assert_eq!(trf!("{} из {}", "{} of {}", "{} з {}", 1, 2), "1 из 2");
     }
 }

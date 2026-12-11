@@ -20,7 +20,7 @@ pub(super) fn is_zip(p: &std::path::Path) -> bool {
 }
 
 pub(super) fn file_stem_of(p: &std::path::Path) -> String {
-    p.file_stem().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| tr!("Архив", "Archive").into())
+    p.file_stem().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| tr!("Архив", "Archive", "Архів").into())
 }
 
 pub(super) fn kind_look(k: OpKind) -> (Glyph, Color32) {
@@ -36,11 +36,11 @@ pub(super) fn kind_look(k: OpKind) -> (Glyph, Color32) {
 pub(super) fn progress_text(t: &Task) -> String {
     let State::Running(job) = &t.state else { return String::new() };
     if job.total == 0 {
-        tr!("Подготовка…", "Preparing…").into()
+        tr!("Подготовка…", "Preparing…", "Підготовка…").into()
     } else if job.bytes {
-        trf!("{} из {}", "{} of {}", format_size(job.done), format_size(job.total))
+        trf!("{} из {}", "{} of {}", "{} з {}", format_size(job.done), format_size(job.total))
     } else {
-        trf!("{} из {}", "{} of {}", job.done, job.total)
+        trf!("{} из {}", "{} of {}", "{} з {}", job.done, job.total)
     }
 }
 
@@ -57,7 +57,7 @@ pub(super) fn queue_row(ui: &mut Ui, t: &Task, first_pending: bool, last_pending
             ui.spacing_mut().item_spacing.y = 3.0;
             ui.add(egui::Label::new(RichText::new(t.title.as_str()).color(TEXT()).size(13.5)).truncate());
             let (status, col) = match &t.state {
-                State::Pending => (tr!("Ожидает", "Pending").to_string(), MUTED()),
+                State::Pending => (tr!("Ожидает", "Pending", "Очікує").to_string(), MUTED()),
                 State::Running(job) => {
                     let (br, _) = ui.allocate_exact_size(vec2(ui.available_width(), 6.0), Sense::hover());
                     icons::bar(ui.painter(), br, job.fraction(), color);
@@ -66,7 +66,7 @@ pub(super) fn queue_row(ui: &mut Ui, t: &Task, first_pending: bool, last_pending
                 }
                 State::Done(m) => (m.clone(), GREEN),
                 State::Failed(e) => (e.clone(), RED),
-                State::Cancelled => (tr!("Отменено", "Cancelled").to_string(), MUTED()),
+                State::Cancelled => (tr!("Отменено", "Cancelled", "Скасовано").to_string(), MUTED()),
             };
             ui.add(egui::Label::new(RichText::new(status).color(col).size(12.0)).truncate());
         });
@@ -74,31 +74,31 @@ pub(super) fn queue_row(ui: &mut Ui, t: &Task, first_pending: bool, last_pending
             ui.spacing_mut().item_spacing.x = 2.0;
             match &t.state {
                 State::Running(_) => {
-                    if icon_btn(ui, Glyph::Close, RED, tr!("Отменить", "Undo")).clicked() {
+                    if icon_btn(ui, Glyph::Close, RED, tr!("Отменить", "Undo", "Скасувати")).clicked() {
                         ops.push(QueueOp::Cancel(t.id));
                     }
                 }
                 State::Pending => {
-                    if icon_btn(ui, Glyph::Close, TEXT_SOFT(), tr!("Убрать из очереди", "Remove from queue")).clicked() {
+                    if icon_btn(ui, Glyph::Close, TEXT_SOFT(), tr!("Убрать из очереди", "Remove from queue", "Прибрати з черги")).clicked() {
                         ops.push(QueueOp::Cancel(t.id));
                     }
-                    if !last_pending && icon_btn(ui, Glyph::ChevronDown, TEXT_SOFT(), tr!("Позже", "Later")).clicked() {
+                    if !last_pending && icon_btn(ui, Glyph::ChevronDown, TEXT_SOFT(), tr!("Позже", "Later", "Пізніше")).clicked() {
                         ops.push(QueueOp::Down(t.id));
                     }
-                    if !first_pending && icon_btn(ui, Glyph::ArrowUp, TEXT_SOFT(), tr!("Раньше", "Earlier")).clicked() {
+                    if !first_pending && icon_btn(ui, Glyph::ArrowUp, TEXT_SOFT(), tr!("Раньше", "Earlier", "Раніше")).clicked() {
                         ops.push(QueueOp::Up(t.id));
                     }
                 }
                 State::Done(_) => {
-                    if icon_btn(ui, Glyph::Close, MUTED(), tr!("Убрать из списка", "Remove from list")).clicked() {
+                    if icon_btn(ui, Glyph::Close, MUTED(), tr!("Убрать из списка", "Remove from list", "Прибрати зі списку")).clicked() {
                         ops.push(QueueOp::Remove(t.id));
                     }
                 }
                 State::Failed(_) | State::Cancelled => {
-                    if icon_btn(ui, Glyph::Close, MUTED(), tr!("Убрать из списка", "Remove from list")).clicked() {
+                    if icon_btn(ui, Glyph::Close, MUTED(), tr!("Убрать из списка", "Remove from list", "Прибрати зі списку")).clicked() {
                         ops.push(QueueOp::Remove(t.id));
                     }
-                    if icon_btn(ui, Glyph::Refresh, BLUE(), tr!("Повторить", "Retry")).clicked() {
+                    if icon_btn(ui, Glyph::Refresh, BLUE(), tr!("Повторить", "Retry", "Повторити")).clicked() {
                         ops.push(QueueOp::Retry(t.id));
                     }
                 }
@@ -112,22 +112,22 @@ pub(super) fn queue_full(ui: &mut Ui, q: &Queue, ops: &mut Vec<QueueOp>) {
     ui.horizontal(|ui| {
         ui.vertical(|ui| {
             ui.spacing_mut().item_spacing.y = 1.0;
-            ui.label(RichText::new(tr!("Очередь операций", "Operation queue")).font(semibold(16.0)).color(TEXT()));
+            ui.label(RichText::new(tr!("Очередь операций", "Operation queue", "Черга операцій")).font(semibold(16.0)).color(TEXT()));
             let sub = match (q.running().is_some(), pending, q.paused) {
-                (false, 0, _) => tr!("Нет активных операций", "No active operations").to_string(),
-                (_, n, true) => trf!("Пауза · ожидает: {n}", "Paused · pending: {n}"),
-                (true, 0, _) => tr!("Выполняется 1 операция", "1 operation running").to_string(),
-                (_, n, _) => trf!("Ожидает: {n}", "Pending: {n}"),
+                (false, 0, _) => tr!("Нет активных операций", "No active operations", "Немає активних операцій").to_string(),
+                (_, n, true) => trf!("Пауза · ожидает: {n}", "Paused · pending: {n}", "Пауза · очікує: {n}"),
+                (true, 0, _) => tr!("Выполняется 1 операция", "1 operation running", "Виконується 1 операція").to_string(),
+                (_, n, _) => trf!("Ожидает: {n}", "Pending: {n}", "Очікує: {n}"),
             };
             ui.label(RichText::new(sub).size(12.5).color(MUTED()));
         });
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            if icon_btn(ui, Glyph::ChevronDown, TEXT_SOFT(), tr!("Свернуть (Ctrl+J)", "Collapse (Ctrl+J)")).clicked() {
+            if icon_btn(ui, Glyph::ChevronDown, TEXT_SOFT(), tr!("Свернуть (Ctrl+J)", "Collapse (Ctrl+J)", "Згорнути (Ctrl+J)")).clicked() {
                 ops.push(QueueOp::Close);
             }
             if q.paused || pending > 0 {
-                let (label, fg) = if q.paused { (tr!("Продолжить", "Resume"), BLUE()) } else { (tr!("Пауза", "Pause"), TEXT_SOFT()) };
-                if small_btn(ui, label, fg).on_hover_text(tr!("Текущая операция доработает, следующие не начнутся", "The current operation will finish, the next ones won’t start")).clicked() {
+                let (label, fg) = if q.paused { (tr!("Продолжить", "Resume", "Продовжити"), BLUE()) } else { (tr!("Пауза", "Pause", "Пауза"), TEXT_SOFT()) };
+                if small_btn(ui, label, fg).on_hover_text(tr!("Текущая операция доработает, следующие не начнутся", "The current operation will finish, the next ones won’t start", "Поточна операція завершиться, наступні не почнуться")).clicked() {
                     ops.push(QueueOp::Pause);
                 }
             }
@@ -136,7 +136,7 @@ pub(super) fn queue_full(ui: &mut Ui, q: &Queue, ops: &mut Vec<QueueOp>) {
     ui.add_space(8.0);
     if q.tasks.is_empty() {
         ui.add_space(6.0);
-        ui.label(RichText::new(tr!("Копирование, перемещение, удаление и архивы попадают сюда и выполняются по очереди.", "Copying, moving, deleting and archives go here and run one after another.")).size(12.5).color(MUTED()));
+        ui.label(RichText::new(tr!("Копирование, перемещение, удаление и архивы попадают сюда и выполняются по очереди.", "Copying, moving, deleting and archives go here and run one after another.", "Копіювання, переміщення, видалення й архіви потрапляють сюди та виконуються по черзі.")).size(12.5).color(MUTED()));
         return;
     }
     let pend_ids: Vec<u64> = q.tasks.iter().filter(|t| matches!(t.state, State::Pending)).map(|t| t.id).collect();
@@ -152,7 +152,7 @@ pub(super) fn queue_full(ui: &mut Ui, q: &Queue, ops: &mut Vec<QueueOp>) {
     if q.has_finished() {
         ui.add_space(8.0);
         ui.horizontal(|ui| {
-            if small_btn(ui, tr!("Очистить завершённые", "Clear finished"), TEXT_SOFT()).clicked() {
+            if small_btn(ui, tr!("Очистить завершённые", "Clear finished", "Очистити завершені"), TEXT_SOFT()).clicked() {
                 ops.push(QueueOp::ClearFinished);
             }
         });
@@ -166,13 +166,13 @@ pub(super) fn queue_compact(ui: &mut Ui, q: &Queue, ops: &mut Vec<QueueOp>) {
     ui.add_space(4.0);
     ui.horizontal(|ui| {
         let note = match (more, q.paused) {
-            (_, true) => tr!("Очередь на паузе", "Queue is paused").to_string(),
+            (_, true) => tr!("Очередь на паузе", "Queue is paused", "Черга на паузі").to_string(),
             (0, _) => String::new(),
-            (n, _) => trf!("Ещё в очереди: {n}", "Still in queue: {n}"),
+            (n, _) => trf!("Ещё в очереди: {n}", "Still in queue: {n}", "Ще в черзі: {n}"),
         };
         ui.label(RichText::new(note).size(12.0).color(MUTED()));
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            if small_btn(ui, tr!("Вся очередь", "Whole queue"), BLUE()).on_hover_text("Ctrl+J").clicked() {
+            if small_btn(ui, tr!("Вся очередь", "Whole queue", "Уся черга"), BLUE()).on_hover_text("Ctrl+J").clicked() {
                 ops.push(QueueOp::Open);
             }
         });
@@ -188,7 +188,7 @@ impl QuokkaApp {
         self.queue.push(spec);
         self.ap().marked.clear();
         if busy {
-            self.toast(trf!("Добавлено в очередь: {title}", "Added to queue: {title}"), false);
+            self.toast(trf!("Добавлено в очередь: {title}", "Added to queue: {title}", "Додано до черги: {title}"), false);
         }
         self.ctx.request_repaint();
     }
@@ -218,7 +218,7 @@ impl QuokkaApp {
         }
         for f in finished {
             let error = f.result.is_err() && !f.cancelled;
-            let text = if f.cancelled { tr!("Операция отменена", "Operation cancelled").to_string() } else { f.result.unwrap_or_else(|e| e) };
+            let text = if f.cancelled { tr!("Операция отменена", "Operation cancelled", "Операцію скасовано").to_string() } else { f.result.unwrap_or_else(|e| e) };
             // even a failed or cancelled recycle may have moved some items already
             let undo = match f.spec {
                 OpSpec::Recycle { sources } => {

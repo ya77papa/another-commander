@@ -120,22 +120,22 @@ impl ColorPreset {
     pub fn name(self) -> &'static str {
         use quokka_domain::tr;
         match self {
-            ColorPreset::Classic => tr!("Классика", "Classic"),
-            ColorPreset::Graphite => tr!("Графит", "Graphite"),
-            ColorPreset::Ocean => tr!("Океан", "Ocean"),
-            ColorPreset::Forest => tr!("Лес", "Forest"),
-            ColorPreset::Sunset => tr!("Закат", "Sunset"),
-            ColorPreset::Lavender => tr!("Лаванда", "Lavender"),
-            ColorPreset::Rose => tr!("Роза", "Rose"),
-            ColorPreset::Studio => tr!("Студия", "Studio"),
-            ColorPreset::Charcoal => tr!("Уголь", "Charcoal"),
-            ColorPreset::Midnight => tr!("Полночь", "Midnight"),
-            ColorPreset::Dusk => tr!("Сумерки", "Dusk"),
-            ColorPreset::Glow => tr!("Сияние", "Glow"),
-            ColorPreset::Nordic => tr!("Север", "Nordic"),
-            ColorPreset::Solar => tr!("Солнечная", "Solar"),
-            ColorPreset::Ember => tr!("Угли", "Ember"),
-            ColorPreset::Contrast => tr!("Контраст", "Contrast"),
+            ColorPreset::Classic => tr!("Классика", "Classic", "Класика"),
+            ColorPreset::Graphite => tr!("Графит", "Graphite", "Графіт"),
+            ColorPreset::Ocean => tr!("Океан", "Ocean", "Океан"),
+            ColorPreset::Forest => tr!("Лес", "Forest", "Ліс"),
+            ColorPreset::Sunset => tr!("Закат", "Sunset", "Захід сонця"),
+            ColorPreset::Lavender => tr!("Лаванда", "Lavender", "Лаванда"),
+            ColorPreset::Rose => tr!("Роза", "Rose", "Троянда"),
+            ColorPreset::Studio => tr!("Студия", "Studio", "Студія"),
+            ColorPreset::Charcoal => tr!("Уголь", "Charcoal", "Вугілля"),
+            ColorPreset::Midnight => tr!("Полночь", "Midnight", "Опівніч"),
+            ColorPreset::Dusk => tr!("Сумерки", "Dusk", "Сутінки"),
+            ColorPreset::Glow => tr!("Сияние", "Glow", "Сяйво"),
+            ColorPreset::Nordic => tr!("Север", "Nordic", "Північ"),
+            ColorPreset::Solar => tr!("Солнечная", "Solar", "Сонячна"),
+            ColorPreset::Ember => tr!("Угли", "Ember", "Жарини"),
+            ColorPreset::Contrast => tr!("Контраст", "Contrast", "Контраст"),
         }
     }
 
@@ -591,7 +591,7 @@ pub fn apply_style(ctx: &egui::Context, look: &Appearance) {
     ]
     .into();
     // The system theme may be selected on the first frame, after setup.
-    // Keep Quokka's appearance and spacing in both theme slots.
+    // Keep Another Commander's appearance and spacing in both theme slots.
     ctx.set_style_of(egui::Theme::Light, style.clone());
     ctx.set_style_of(egui::Theme::Dark, style);
     ctx.options_mut(apply_click_tolerance);

@@ -126,7 +126,7 @@ pub(super) fn dialog_with<R>(
                     // close button in the top-right corner, added last so it wins hit-testing over content
                     let frame = ui.min_rect().expand(margin);
                     let r = Rect::from_min_size(pos2(frame.right() - 38.0, frame.top() + 10.0), vec2(28.0, 28.0));
-                    let resp = ui.interact(r, Id::unique((id, "dialog-close")), Sense::click()).on_hover_text(tr!("Закрыть (Esc)", "Close (Esc)"));
+                    let resp = ui.interact(r, Id::unique((id, "dialog-close")), Sense::click()).on_hover_text(tr!("Закрыть (Esc)", "Close (Esc)", "Закрити (Esc)"));
                     if resp.hovered() {
                         ui.painter().rect_filled(r, rad(6.0), TRACK());
                     }
@@ -155,7 +155,7 @@ pub(super) fn load_viewer(path: PathBuf) -> Modal {
 
 pub(super) fn load_editor(path: PathBuf) -> Modal {
     const LIMIT: u64 = 4 * 1024 * 1024;
-    let too_big = || Modal::Message { title: tr!("Файл слишком большой", "File is too large").into(), text: tr!("Встроенный редактор открывает файлы до 4 МБ.", "The built-in editor opens files up to 4 MB.").into() };
+    let too_big = || Modal::Message { title: tr!("Файл слишком большой", "File is too large", "Файл завеликий").into(), text: tr!("Встроенный редактор открывает файлы до 4 МБ.", "The built-in editor opens files up to 4 MB.", "Вбудований редактор відкриває файли до 4 МБ.").into() };
     let read = if is_remote(&path) {
         match quokka_infra::xfer::read_limited(&path, LIMIT as usize + 1) {
             Ok((_, total)) if total > LIMIT => return too_big(),
@@ -170,17 +170,17 @@ pub(super) fn load_editor(path: PathBuf) -> Modal {
     match read {
         Ok(bytes) => {
             if bytes.iter().take(8192).any(|&b| b == 0) {
-                return Modal::Message { title: tr!("Двоичный файл", "Binary file").into(), text: tr!("Это не текстовый файл — откройте его на просмотр (F3).", "This is not a text file — open it for viewing (F3).").into() };
+                return Modal::Message { title: tr!("Двоичный файл", "Binary file", "Двійковий файл").into(), text: tr!("Это не текстовый файл — откройте его на просмотр (F3).", "This is not a text file — open it for viewing (F3).", "Це не текстовий файл — відкрийте його для перегляду (F3).").into() };
             }
             match String::from_utf8(bytes) {
                 Ok(text) => Modal::Editor { path, original: text.clone(), text, confirm_close: false },
                 Err(_) => Modal::Message {
-                    title: tr!("Неподдерживаемая кодировка", "Unsupported encoding").into(),
-                    text: tr!("Редактировать можно только текст в UTF-8; для просмотра нажмите F3.", "Only UTF-8 text can be edited; press F3 to view.").into(),
+                    title: tr!("Неподдерживаемая кодировка", "Unsupported encoding", "Непідтримуване кодування").into(),
+                    text: tr!("Редактировать можно только текст в UTF-8; для просмотра нажмите F3.", "Only UTF-8 text can be edited; press F3 to view.", "Редагувати можна лише текст у UTF-8; для перегляду натисніть F3.").into(),
                 },
             }
         }
-        Err(e) => Modal::Message { title: tr!("Не удалось открыть файл", "Failed to open the file").into(), text: e.to_string() },
+        Err(e) => Modal::Message { title: tr!("Не удалось открыть файл", "Failed to open the file", "Не вдалося відкрити файл").into(), text: e.to_string() },
     }
 }
 
@@ -193,16 +193,16 @@ impl QuokkaApp {
             regex = !regex;
         }
         dialog(ctx, "filter", 540.0_f32.min(ctx.content_rect().width() - 64.0), |ui| {
-            dialog_header(ui, Glyph::Search, BLUE(), tr!("Поиск по имени", "Search by name"), Some(tr!("В текущей папке · Ctrl+F", "In the current folder · Ctrl+F")));
+            dialog_header(ui, Glyph::Search, BLUE(), tr!("Поиск по имени", "Search by name", "Пошук за ім’ям"), Some(tr!("В текущей папке · Ctrl+F", "In the current folder · Ctrl+F", "У поточній папці · Ctrl+F")));
             let id = self.search_id;
             let p = self.ap();
             let (out, _) = jb_field(ui, id, &mut p.filter,
-                tr!("Имя файла или папки…", "File or folder name…"),
+                tr!("Имя файла или папки…", "File or folder name…", "Ім’я файлу або папки…"),
                 Glyph::Search, regular(14.0), &[], |ui| {
-                    if field_toggle(ui, "Aa", case, tr!("Учитывать регистр", "Match case")).clicked() {
+                    if field_toggle(ui, "Aa", case, tr!("Учитывать регистр", "Match case", "Враховувати регістр")).clicked() {
                         case = !case;
                     }
-                    if field_toggle(ui, ".*", regex, tr!("Регулярные выражения (Alt+R)", "Regular expressions (Alt+R)")).clicked() {
+                    if field_toggle(ui, ".*", regex, tr!("Регулярные выражения (Alt+R)", "Regular expressions (Alt+R)", "Регулярні вирази (Alt+R)")).clicked() {
                         regex = !regex;
                     }
                 });
@@ -217,14 +217,14 @@ impl QuokkaApp {
             if let Some(error) = &p.filter_error {
                 ui.label(RichText::new(error).color(RED).size(13.0));
             } else {
-                ui.label(RichText::new(tr!("Фильтр применяется сразу. Очистите поле, чтобы показать все файлы.", "The filter applies immediately. Clear the field to show all files.")).color(MUTED()).size(13.0));
+                ui.label(RichText::new(tr!("Фильтр применяется сразу. Очистите поле, чтобы показать все файлы.", "The filter applies immediately. Clear the field to show all files.", "Фільтр застосовується одразу. Очистьте поле, щоб показати всі файли.")).color(MUTED()).size(13.0));
             }
             ui.add_space(14.0);
             buttons_row(ui, |ui| {
-                if btn(ui, tr!("Готово", "Done"), BLUE(), Color32::WHITE).clicked() || enter {
+                if btn(ui, tr!("Готово", "Done", "Готово"), BLUE(), Color32::WHITE).clicked() || enter {
                     close = true;
                 }
-                if btn(ui, tr!("Сбросить", "Clear"), INPUT_BG(), TEXT()).clicked() {
+                if btn(ui, tr!("Сбросить", "Clear", "Скинути"), INPUT_BG(), TEXT()).clicked() {
                     p.filter.clear();
                     p.apply_filter();
                     *first = true;
@@ -248,7 +248,7 @@ impl QuokkaApp {
         let list_h = (screen.height() - 290.0).max(120.0);
         let width = 640.0_f32.min(screen.width() - 80.0).max(280.0);
         dialog(ctx, "help", width, |ui| {
-            dialog_header(ui, Glyph::Question, BLUE(), tr!("Горячие клавиши", "Keyboard shortcuts"), Some(tr!("Quokka полностью управляется с клавиатуры", "Quokka can be fully controlled from the keyboard")));
+            dialog_header(ui, Glyph::Question, BLUE(), tr!("Горячие клавиши", "Keyboard shortcuts", "Сполучення клавіш"), Some(tr!("Another Commander полностью управляется с клавиатуры", "Another Commander can be fully controlled from the keyboard", "Another Commander повністю керується з клавіатури")));
             // on a small screen the list scrolls instead of running off the window
             egui::ScrollArea::vertical().id_salt("help-scroll").max_height(list_h).auto_shrink([false, true]).show(ui, |ui| {
                 egui::Grid::new("help-grid").num_columns(4).spacing(vec2(10.0, 7.0)).show(ui, |ui| {
@@ -258,15 +258,15 @@ impl QuokkaApp {
                             .map(|(c, k)| (k.iter().take(2).map(|c| c.label()).collect::<Vec<_>>().join(" / "), c.name)).collect()
                     });
                     list.extend([
-                        ("Enter", tr!("Открыть", "Open")),
-                        ("Tab", tr!("Другая панель", "Other pane")),
-                        ("Backspace", tr!("Папка выше", "Parent folder")),
-                        ("Insert", tr!("Отметить и вниз", "Mark and move down")),
-                        ("Space", tr!("Отметить", "Mark")),
-                        ("Esc", tr!("Снять отметки", "Clear marks")),
-                        ("Ctrl+C", tr!("Копировать в буфер", "Copy to clipboard")),
-                        ("Ctrl+X", tr!("Вырезать", "Cut")),
-                        ("Ctrl+V", tr!("Вставить в текущую папку", "Paste into current folder")),
+                        ("Enter", tr!("Открыть", "Open", "Відкрити")),
+                        ("Tab", tr!("Другая панель", "Other pane", "Інша панель")),
+                        ("Backspace", tr!("Папка выше", "Parent folder", "Папка вище")),
+                        ("Insert", tr!("Отметить и вниз", "Mark and move down", "Позначити й униз")),
+                        ("Space", tr!("Отметить", "Mark", "Позначити")),
+                        ("Esc", tr!("Снять отметки", "Clear marks", "Зняти позначки")),
+                        ("Ctrl+C", tr!("Копировать в буфер", "Copy to clipboard", "Копіювати в буфер")),
+                        ("Ctrl+X", tr!("Вырезать", "Cut", "Вирізати")),
+                        ("Ctrl+V", tr!("Вставить в текущую папку", "Paste into current folder", "Вставити в поточну папку")),
                     ].map(|(k, d)| (k.to_string(), d)));
                     let half = list.len().div_ceil(2);
                     let rows: Vec<(&str, &str, &str, &str)> = (0..half).map(|i| {
@@ -288,13 +288,13 @@ impl QuokkaApp {
                 });
             });
             ui.add_space(6.0);
-            ui.label(RichText::new(tr!("Мышь: Ctrl+клик / Shift+клик — отметить, протянуть рамку с пустого места или со строки — выделить несколько, щелчок по пустому месту — снять выделение, двойной клик — открыть, правый клик — меню.", "Mouse: Ctrl+click / Shift+click — mark, drag a frame from an empty spot or from a row — select several, click on an empty spot — clear selection, double-click — open, right-click — menu.")).size(12.5).color(MUTED()));
+            ui.label(RichText::new(tr!("Мышь: Ctrl+клик / Shift+клик — отметить, протянуть рамку с пустого места или со строки — выделить несколько, щелчок по пустому месту — снять выделение, двойной клик — открыть, правый клик — меню.", "Mouse: Ctrl+click / Shift+click — mark, drag a frame from an empty spot or from a row — select several, click on an empty spot — clear selection, double-click — open, right-click — menu.", "Миша: Ctrl+клацання / Shift+клацання — позначити, протягнути рамку з порожнього місця або з рядка — виділити кілька, клацання по порожньому місцю — зняти виділення, подвійне клацання — відкрити, клацання правою кнопкою — меню.")).size(12.5).color(MUTED()));
             ui.add_space(10.0);
             buttons_row(ui, |ui| {
-                if btn(ui, tr!("Закрыть", "Close"), BLUE(), Color32::WHITE).clicked() {
+                if btn(ui, tr!("Закрыть", "Close", "Закрити"), BLUE(), Color32::WHITE).clicked() {
                     close = true;
                 }
-                if btn(ui, tr!("Изменить сочетания…", "Change shortcuts…"), INPUT_BG(), TEXT()).clicked() {
+                if btn(ui, tr!("Изменить сочетания…", "Change shortcuts…", "Змінити сполучення…"), INPUT_BG(), TEXT()).clicked() {
                     edit_keys = true;
                 }
             });
@@ -359,10 +359,10 @@ impl QuokkaApp {
             }
             ui.add_space(14.0);
             buttons_row(ui, |ui| {
-                if btn(ui, tr!("ОК", "OK"), BLUE(), Color32::WHITE).clicked() {
+                if btn(ui, tr!("ОК", "OK", "OK"), BLUE(), Color32::WHITE).clicked() {
                     submit = true;
                 }
-                if btn(ui, tr!("Отмена", "Cancel"), INPUT_BG(), TEXT()).clicked() {
+                if btn(ui, tr!("Отмена", "Cancel", "Скасувати"), INPUT_BG(), TEXT()).clicked() {
                     cancel = true;
                 }
             });
@@ -389,9 +389,9 @@ impl QuokkaApp {
             items_text(sources.len() as u64)
         };
         let extracting = sources.iter().any(|s| quokka_infra::archive::is_member(s));
-        let (title, glyph, color) = if extracting { (tr!("Извлечь", "Extract"), Glyph::Unpack, BLUE()) } else if *mv { (tr!("Переместить", "Move"), Glyph::ArrowRight, GREEN) } else { (tr!("Копировать", "Copy"), Glyph::Copy, BLUE()) };
+        let (title, glyph, color) = if extracting { (tr!("Извлечь", "Extract", "Розпакувати"), Glyph::Unpack, BLUE()) } else if *mv { (tr!("Переместить", "Move", "Перемістити"), Glyph::ArrowRight, GREEN) } else { (tr!("Копировать", "Copy", "Копіювати"), Glyph::Copy, BLUE()) };
         dialog(ctx, "transfer", 520.0, |ui| {
-            dialog_header(ui, glyph, color, &format!("{title} {what}"), Some(tr!("Папка назначения", "Destination folder")));
+            dialog_header(ui, glyph, color, &format!("{title} {what}"), Some(tr!("Папка назначения", "Destination folder", "Папка призначення")));
             let r = ui.add(egui::TextEdit::singleline(dest).desired_width(f32::INFINITY).margin(vec2(10.0, 8.0)).font(regular(15.0)));
             if *first {
                 *first = false;
@@ -401,13 +401,13 @@ impl QuokkaApp {
                 submit = true;
             }
             ui.add_space(8.0);
-            ui.checkbox(overwrite, tr!("Заменять существующие файлы", "Overwrite existing files"));
+            ui.checkbox(overwrite, tr!("Заменять существующие файлы", "Overwrite existing files", "Замінювати наявні файли"));
             ui.add_space(14.0);
             buttons_row(ui, |ui| {
                 if btn(ui, title, color, Color32::WHITE).clicked() {
                     submit = true;
                 }
-                if btn(ui, tr!("Отмена", "Cancel"), INPUT_BG(), TEXT()).clicked() {
+                if btn(ui, tr!("Отмена", "Cancel", "Скасувати"), INPUT_BG(), TEXT()).clicked() {
                     cancel = true;
                 }
             });
@@ -415,10 +415,10 @@ impl QuokkaApp {
         if submit {
             let mut d = PathBuf::from(dest.trim());
             if quokka_infra::archive::location(&d).is_some() {
-                self.toast(tr!("Выберите обычную папку назначения вне архива", "Choose a regular destination folder outside the archive"), true);
+                self.toast(tr!("Выберите обычную папку назначения вне архива", "Choose a regular destination folder outside the archive", "Виберіть звичайну папку призначення поза архівом"), true);
                 true
             } else if d.as_os_str().is_empty() {
-                self.toast(tr!("Укажите папку назначения", "Specify the destination folder"), true);
+                self.toast(tr!("Укажите папку назначения", "Specify the destination folder", "Укажіть папку призначення"), true);
                 true
             } else {
                 if is_remote(&d) {
@@ -450,9 +450,9 @@ impl QuokkaApp {
         dialog(ctx, "delete", 440.0, |ui| {
             let n = items_text(sources.len() as u64);
             let (title, sub) = if permanent {
-                (tr!("Удалить навсегда", "Delete permanently"), trf!("{n} будет удалено без возможности восстановления", "{n} will be deleted permanently"))
+                (tr!("Удалить навсегда", "Delete permanently", "Видалити назавжди"), trf!("{n} будет удалено без возможности восстановления", "{n} will be deleted permanently", "{n} буде видалено без можливості відновлення"))
             } else {
-                (tr!("Удалить в корзину", "Move to Recycle Bin"), trf!("{n} будет перемещено в корзину Windows", "{n} will be moved to the Windows Recycle Bin"))
+                (tr!("Удалить в корзину", "Move to Recycle Bin", "Видалити до кошика"), trf!("{n} будет перемещено в корзину Windows", "{n} will be moved to the Windows Recycle Bin", "{n} буде переміщено до кошика Windows"))
             };
             dialog_header(ui, Glyph::Trash, RED, title, Some(&sub));
             for s in sources.iter().take(6) {
@@ -460,21 +460,21 @@ impl QuokkaApp {
                 ui.label(RichText::new(format!("•  {name}")).color(TEXT()));
             }
             if sources.len() > 6 {
-                ui.label(RichText::new(trf!("…и ещё {}", "…and {} more", sources.len() - 6)).color(MUTED()));
+                ui.label(RichText::new(trf!("…и ещё {}", "…and {} more", "…і ще {}", sources.len() - 6)).color(MUTED()));
             }
             ui.add_space(6.0);
             let note = if permanent {
-                tr!("Это действие нельзя отменить.", "This action cannot be undone.")
+                tr!("Это действие нельзя отменить.", "This action cannot be undone.", "Цю дію не можна скасувати.")
             } else {
-                tr!("Файлы можно будет восстановить из корзины. Shift+Del — удалить навсегда.", "Files can be restored from the Recycle Bin. Shift+Del — delete permanently.")
+                tr!("Файлы можно будет восстановить из корзины. Shift+Del — удалить навсегда.", "Files can be restored from the Recycle Bin. Shift+Del — delete permanently.", "Файли можна буде відновити з кошика. Shift+Del — видалити назавжди.")
             };
             ui.label(RichText::new(note).color(MUTED()).size(13.0));
             ui.add_space(14.0);
             buttons_row(ui, |ui| {
-                if btn(ui, if permanent { tr!("Удалить", "Delete") } else { tr!("В корзину", "To Recycle Bin") }, RED, Color32::WHITE).clicked() {
+                if btn(ui, if permanent { tr!("Удалить", "Delete", "Видалити") } else { tr!("В корзину", "To Recycle Bin", "До кошика") }, RED, Color32::WHITE).clicked() {
                     submit = true;
                 }
-                if btn(ui, tr!("Отмена", "Cancel"), INPUT_BG(), TEXT()).clicked() {
+                if btn(ui, tr!("Отмена", "Cancel", "Скасувати"), INPUT_BG(), TEXT()).clicked() {
                     cancel = true;
                 }
             });
@@ -496,7 +496,7 @@ impl QuokkaApp {
         let mut discard = false;
         let screen = ctx.content_rect();
         let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-        let sub = if dirty { tr!("Изменён — Ctrl+S, чтобы сохранить", "Modified — Ctrl+S to save").to_string() } else { remote::shown(path) };
+        let sub = if dirty { tr!("Изменён — Ctrl+S, чтобы сохранить", "Modified — Ctrl+S to save", "Змінено — Ctrl+S, щоб зберегти").to_string() } else { remote::shown(path) };
         dialog(ctx, "editor", (screen.width() * 0.8).min(1200.0), |ui| {
             dialog_header(ui, Glyph::Pencil, if dirty { ORANGE } else { BLUE() }, &name, Some(&sub));
             egui::Frame::NONE.fill(INPUT_BG()).corner_radius(rad(10.0)).inner_margin(Margin::same(10)).show(ui, |ui| {
@@ -514,23 +514,23 @@ impl QuokkaApp {
             ui.add_space(12.0);
             buttons_row(ui, |ui| {
                 if *confirm_close {
-                    if btn(ui, tr!("Сохранить и закрыть", "Save and close"), BLUE(), Color32::WHITE).clicked() {
+                    if btn(ui, tr!("Сохранить и закрыть", "Save and close", "Зберегти й закрити"), BLUE(), Color32::WHITE).clicked() {
                         save = true;
                         discard = true;
                     }
-                    if btn(ui, tr!("Не сохранять", "Don’t save"), RED, Color32::WHITE).clicked() {
+                    if btn(ui, tr!("Не сохранять", "Don’t save", "Не зберігати"), RED, Color32::WHITE).clicked() {
                         discard = true;
                         *original = text.clone();
                     }
-                    if btn(ui, tr!("Отмена", "Cancel"), INPUT_BG(), TEXT()).clicked() {
+                    if btn(ui, tr!("Отмена", "Cancel", "Скасувати"), INPUT_BG(), TEXT()).clicked() {
                         *confirm_close = false;
                     }
-                    ui.label(RichText::new(tr!("Есть несохранённые изменения", "There are unsaved changes")).color(ORANGE));
+                    ui.label(RichText::new(tr!("Есть несохранённые изменения", "There are unsaved changes", "Є незбережені зміни")).color(ORANGE));
                 } else {
-                    if btn(ui, tr!("Закрыть", "Close"), INPUT_BG(), TEXT()).clicked() {
+                    if btn(ui, tr!("Закрыть", "Close", "Закрити"), INPUT_BG(), TEXT()).clicked() {
                         close = true;
                     }
-                    if btn(ui, tr!("Сохранить", "Save"), BLUE(), Color32::WHITE).clicked() {
+                    if btn(ui, tr!("Сохранить", "Save", "Зберегти"), BLUE(), Color32::WHITE).clicked() {
                         save = true;
                     }
                 }
@@ -541,11 +541,11 @@ impl QuokkaApp {
             match quokka_infra::xfer::write_all(&*path, text.as_bytes()) {
                 Ok(()) => {
                     *original = text.clone();
-                    self.toast(trf!("Сохранено: {name}", "Saved: {name}"), false);
+                    self.toast(trf!("Сохранено: {name}", "Saved: {name}", "Збережено: {name}"), false);
                     self.reload_all();
                 }
                 Err(e) => {
-                    self.toast(trf!("Не удалось сохранить: {e}", "Failed to save: {e}"), true);
+                    self.toast(trf!("Не удалось сохранить: {e}", "Failed to save: {e}", "Не вдалося зберегти: {e}"), true);
                     discard = false;
                 }
             }
@@ -567,11 +567,11 @@ impl QuokkaApp {
         let mut cancel = esc;
         let single = (archives.len() == 1).then(|| file_stem_of(&archives[0]));
         let title = match &single {
-            Some(_) => trf!("Распаковать «{}»", "Extract “{}”", archives[0].file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()),
-            None => trf!("Распаковать {}", "Extract {}", items_text(archives.len() as u64)),
+            Some(_) => trf!("Распаковать «{}»", "Extract “{}”", "Розпакувати «{}»", archives[0].file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()),
+            None => trf!("Распаковать {}", "Extract {}", "Розпакувати {}", items_text(archives.len() as u64)),
         };
         dialog(ctx, "unzip", 520.0, |ui| {
-            dialog_header(ui, Glyph::Archive, ORANGE, &title, Some(tr!("Папка назначения", "Destination folder")));
+            dialog_header(ui, Glyph::Archive, ORANGE, &title, Some(tr!("Папка назначения", "Destination folder", "Папка призначення")));
             let r = ui.add(egui::TextEdit::singleline(dest).desired_width(f32::INFINITY).margin(vec2(10.0, 8.0)).font(regular(15.0)));
             if *first {
                 *first = false;
@@ -582,17 +582,17 @@ impl QuokkaApp {
             }
             ui.add_space(8.0);
             let sub = match &single {
-                Some(stem) => trf!("Создать папку «{stem}»", "Create folder “{stem}”"),
-                None => tr!("Каждый архив — в отдельную папку", "Each archive into its own folder").to_string(),
+                Some(stem) => trf!("Создать папку «{stem}»", "Create folder “{stem}”", "Створити папку «{stem}»"),
+                None => tr!("Каждый архив — в отдельную папку", "Each archive into its own folder", "Кожен архів — в окрему папку").to_string(),
             };
             ui.checkbox(subfolder, sub);
-            ui.checkbox(overwrite, tr!("Заменять существующие файлы", "Overwrite existing files"));
+            ui.checkbox(overwrite, tr!("Заменять существующие файлы", "Overwrite existing files", "Замінювати наявні файли"));
             ui.add_space(14.0);
             buttons_row(ui, |ui| {
-                if btn(ui, tr!("Распаковать", "Extract"), ORANGE, Color32::WHITE).clicked() {
+                if btn(ui, tr!("Распаковать", "Extract", "Розпакувати"), ORANGE, Color32::WHITE).clicked() {
                     submit = true;
                 }
-                if btn(ui, tr!("Отмена", "Cancel"), INPUT_BG(), TEXT()).clicked() {
+                if btn(ui, tr!("Отмена", "Cancel", "Скасувати"), INPUT_BG(), TEXT()).clicked() {
                     cancel = true;
                 }
             });
@@ -600,7 +600,7 @@ impl QuokkaApp {
         if submit {
             let mut d = PathBuf::from(dest.trim());
             if d.as_os_str().is_empty() {
-                self.toast(tr!("Укажите папку назначения", "Specify the destination folder"), true);
+                self.toast(tr!("Укажите папку назначения", "Specify the destination folder", "Укажіть папку призначення"), true);
                 true
             } else {
                 if d.is_relative() {
@@ -623,14 +623,14 @@ impl QuokkaApp {
         let mut quit = false;
         let n = self.queue.pending_count() + usize::from(self.queue.running().is_some());
         dialog(ctx, "quit", 440.0, |ui| {
-            dialog_header(ui, Glyph::Question, ORANGE, tr!("Операции ещё выполняются", "Operations are still running"), Some(&trf!("Незавершённых операций: {n}", "Unfinished operations: {n}")));
-            ui.label(RichText::new(tr!("Если выйти сейчас, текущая операция будет прервана, а ожидающие — отменены.", "If you exit now, the current operation will be aborted and pending ones cancelled.")).color(TEXT()));
+            dialog_header(ui, Glyph::Question, ORANGE, tr!("Операции ещё выполняются", "Operations are still running", "Операції ще виконуються"), Some(&trf!("Незавершённых операций: {n}", "Unfinished operations: {n}", "Незавершених операцій: {n}")));
+            ui.label(RichText::new(tr!("Если выйти сейчас, текущая операция будет прервана, а ожидающие — отменены.", "If you exit now, the current operation will be aborted and pending ones cancelled.", "Якщо вийти зараз, поточну операцію буде перервано, а ті, що очікують, — скасовано.")).color(TEXT()));
             ui.add_space(14.0);
             buttons_row(ui, |ui| {
-                if btn(ui, tr!("Прервать и выйти", "Abort and exit"), RED, Color32::WHITE).clicked() {
+                if btn(ui, tr!("Прервать и выйти", "Abort and exit", "Перервати й вийти"), RED, Color32::WHITE).clicked() {
                     quit = true;
                 }
-                if btn(ui, tr!("Остаться", "Stay"), INPUT_BG(), TEXT()).clicked() {
+                if btn(ui, tr!("Остаться", "Stay", "Залишитися"), INPUT_BG(), TEXT()).clicked() {
                     stay = true;
                 }
             });
@@ -651,7 +651,7 @@ impl QuokkaApp {
             ui.label(RichText::new(text.as_str()).color(TEXT()));
             ui.add_space(14.0);
             buttons_row(ui, |ui| {
-                if btn(ui, tr!("ОК", "OK"), BLUE(), Color32::WHITE).clicked() {
+                if btn(ui, tr!("ОК", "OK", "OK"), BLUE(), Color32::WHITE).clicked() {
                     close = true;
                 }
             });
@@ -685,7 +685,7 @@ impl QuokkaApp {
                 let mut submit = false;
                 let mut cancel = esc;
                 let cache = &mut self.icon_cache;
-                let title = if ed.index.is_some() { tr!("Изменить избранное", "Edit favorite") } else { tr!("Добавить в избранное", "Add to favorites") };
+                let title = if ed.index.is_some() { tr!("Изменить избранное", "Edit favorite", "Змінити вибране") } else { tr!("Добавить в избранное", "Add to favorites", "Додати до вибраного") };
                 dialog(ctx, "place-edit", 620.0, |ui| {
                     // header with a live preview of the chosen icon
                     let folder = PathBuf::from(ed.path.trim());
@@ -703,7 +703,7 @@ impl QuokkaApp {
                             ui.label(RichText::new(title).font(semibold(18.0)).color(TEXT()));
                             let what = match ed.icon.as_deref() {
                                 Some(spec) => iconsrc::describe(spec),
-                                None => tr!("Стандартный значок", "Default icon").into(),
+                                None => tr!("Стандартный значок", "Default icon", "Стандартна піктограма").into(),
                             };
                             ui.label(RichText::new(what).size(13.0).color(MUTED()));
                         });
@@ -711,7 +711,7 @@ impl QuokkaApp {
                     ui.add_space(12.0);
 
                     ui.columns(2, |cols| {
-                        cols[0].label(RichText::new(tr!("Название", "Name")).color(TEXT_SOFT()).size(13.0));
+                        cols[0].label(RichText::new(tr!("Название", "Name", "Назва")).color(TEXT_SOFT()).size(13.0));
                         let r = cols[0].add(egui::TextEdit::singleline(&mut ed.name).desired_width(f32::INFINITY).margin(vec2(10.0, 8.0)).font(regular(15.0)));
                         if ed.first {
                             ed.first = false;
@@ -720,7 +720,7 @@ impl QuokkaApp {
                         if r.lost_focus() && enter {
                             submit = true;
                         }
-                        cols[1].label(RichText::new(tr!("Папка (пусто — «Этот компьютер»)", "Folder (empty — “This PC”)")).color(TEXT_SOFT()).size(13.0));
+                        cols[1].label(RichText::new(tr!("Папка (пусто — «Этот компьютер»)", "Folder (empty — “This PC”)", "Папка (порожньо — «Цей ПК»)")).color(TEXT_SOFT()).size(13.0));
                         let r = cols[1].add(egui::TextEdit::singleline(&mut ed.path).desired_width(f32::INFINITY).margin(vec2(10.0, 8.0)).font(regular(14.0)));
                         if r.lost_focus() && enter {
                             submit = true;
@@ -730,7 +730,7 @@ impl QuokkaApp {
 
                     // source tabs
                     ui.horizontal(|ui| {
-                        for (t, label) in [(IconTab::Builtin, tr!("Стандартные", "Standard")), (IconTab::Windows, tr!("Значки Windows", "Windows icons")), (IconTab::File, tr!("Свой файл", "Custom file"))] {
+                        for (t, label) in [(IconTab::Builtin, tr!("Стандартные", "Standard", "Стандартні")), (IconTab::Windows, tr!("Значки Windows", "Windows icons", "Піктограми Windows")), (IconTab::File, tr!("Свой файл", "Custom file", "Свій файл"))] {
                             if pill(ui, label, ed.tab == t).clicked() && ed.tab != t {
                                 ed.tab = t;
                                 ed.page = 0;
@@ -752,7 +752,7 @@ impl QuokkaApp {
                                     ed.icon = None;
                                 }
                                 ui.add_space(10.0);
-                                ui.label(RichText::new(tr!("Цвет значка", "Icon color")).color(TEXT_SOFT()).size(13.0));
+                                ui.label(RichText::new(tr!("Цвет значка", "Icon color", "Колір піктограми")).color(TEXT_SOFT()).size(13.0));
                                 ui.horizontal_wrapped(|ui| {
                                     ui.spacing_mut().item_spacing.x = 6.0;
                                     for (c, name) in icon_colors() {
@@ -779,7 +779,7 @@ impl QuokkaApp {
                                         }
                                     }
                                     let mut rgb = ed.color.unwrap_or([22, 119, 255]);
-                                    if ui.color_edit_button_srgb(&mut rgb).on_hover_text(tr!("Любой цвет", "Any color")).changed() {
+                                    if ui.color_edit_button_srgb(&mut rgb).on_hover_text(tr!("Любой цвет", "Any color", "Будь-який колір")).changed() {
                                         ed.color = Some(rgb);
                                         ed.icon = None;
                                     }
@@ -788,7 +788,7 @@ impl QuokkaApp {
                             IconTab::Windows => {
                                 ui.horizontal(|ui| {
                                     let cur = ed.lib.file_name().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default();
-                                    let label = iconsrc::windows_libs().iter().find(|(_, f)| *f == cur).map(|(l, _)| *l).unwrap_or(tr!("Библиотека", "Library"));
+                                    let label = iconsrc::windows_libs().iter().find(|(_, f)| *f == cur).map(|(l, _)| *l).unwrap_or(tr!("Библиотека", "Library", "Бібліотека"));
                                     egui::ComboBox::from_id_salt("icon-lib").selected_text(label).width(260.0).show_ui(ui, |ui| {
                                         for (l, f) in iconsrc::windows_libs() {
                                             if ui.selectable_label(cur == f, l).clicked() {
@@ -799,7 +799,7 @@ impl QuokkaApp {
                                         }
                                     });
                                     let on = ed.icon.as_deref() == Some(iconsrc::SHELL);
-                                    if pill(ui, tr!("Значок самой папки", "The folder’s own icon"), on).on_hover_text(tr!("Тот значок, что показывает Проводник (учитывает desktop.ini)", "The icon Explorer shows (respects desktop.ini)")).clicked() {
+                                    if pill(ui, tr!("Значок самой папки", "The folder’s own icon", "Піктограма самої папки"), on).on_hover_text(tr!("Тот значок, что показывает Проводник (учитывает desktop.ini)", "The icon Explorer shows (respects desktop.ini)", "Та піктограма, яку показує Провідник (враховує desktop.ini)")).clicked() {
                                         ed.icon = Some(iconsrc::SHELL.into());
                                     }
                                 });
@@ -808,7 +808,7 @@ impl QuokkaApp {
                             }
                             IconTab::File => {
                                 ui.horizontal(|ui| {
-                                    if jb_btn(ui, tr!("Выбрать файл…", "Choose file…"), false).clicked() {
+                                    if jb_btn(ui, tr!("Выбрать файл…", "Choose file…", "Вибрати файл…"), false).clicked() {
                                         if let Some(f) = iconsrc::pick_file() {
                                             if iconsrc::is_resource_file(&f) && iconsrc::count(&f) > 1 {
                                                 ed.lib = f.clone();
@@ -820,13 +820,13 @@ impl QuokkaApp {
                                             }
                                         }
                                     }
-                                    ui.label(RichText::new(tr!("ico, png, jpg, svg, bmp, gif, webp, а также exe и dll", "ico, png, jpg, svg, bmp, gif, webp, as well as exe and dll")).size(12.5).color(MUTED()));
+                                    ui.label(RichText::new(tr!("ico, png, jpg, svg, bmp, gif, webp, а также exe и dll", "ico, png, jpg, svg, bmp, gif, webp, as well as exe and dll", "ico, png, jpg, svg, bmp, gif, webp, а також exe і dll")).size(12.5).color(MUTED()));
                                 });
                                 ui.add_space(8.0);
                                 let own_lib = iconsrc::is_resource_file(&ed.lib)
                                     && !ed.lib.starts_with(std::env::var_os("SystemRoot").map(PathBuf::from).unwrap_or_default());
                                 if own_lib {
-                                    ui.label(RichText::new(trf!("Значки из {}", "Icons from {}", ed.lib.display())).size(12.5).color(TEXT_SOFT()));
+                                    ui.label(RichText::new(trf!("Значки из {}", "Icons from {}", "Піктограми з {}", ed.lib.display())).size(12.5).color(TEXT_SOFT()));
                                     resource_grid(ui, cache, ctx, ed);
                                 } else if let Some(spec) = ed.icon.clone().filter(|s| s != iconsrc::SHELL) {
                                     ui.horizontal(|ui| {
@@ -842,7 +842,7 @@ impl QuokkaApp {
                                         ui.label(RichText::new(spec.as_str()).size(12.5).color(TEXT_SOFT()));
                                     });
                                 } else {
-                                    ui.label(RichText::new(tr!("Файл не выбран", "No file selected")).color(MUTED()));
+                                    ui.label(RichText::new(tr!("Файл не выбран", "No file selected", "Файл не вибрано")).color(MUTED()));
                                 }
                             }
                         }
@@ -853,10 +853,10 @@ impl QuokkaApp {
                     }
                     ui.add_space(14.0);
                     buttons_row(ui, |ui| {
-                        if btn(ui, tr!("Сохранить", "Save"), BLUE(), Color32::WHITE).clicked() {
+                        if btn(ui, tr!("Сохранить", "Save", "Зберегти"), BLUE(), Color32::WHITE).clicked() {
                             submit = true;
                         }
-                        if btn(ui, tr!("Отмена", "Cancel"), INPUT_BG(), TEXT()).clicked() {
+                        if btn(ui, tr!("Отмена", "Cancel", "Скасувати"), INPUT_BG(), TEXT()).clicked() {
                             cancel = true;
                         }
                     });
@@ -865,9 +865,9 @@ impl QuokkaApp {
                 if submit {
                     let p = PathBuf::from(ed.path.trim());
                     if ed.name.trim().is_empty() {
-                        ed.error = Some(tr!("Введите название", "Enter a name").into());
+                        ed.error = Some(tr!("Введите название", "Enter a name", "Введіть назву").into());
                     } else if !p.as_os_str().is_empty() && !p.is_dir() {
-                        ed.error = Some(tr!("Такой папки нет", "No such folder").into());
+                        ed.error = Some(tr!("Такой папки нет", "No such folder", "Такої папки немає").into());
                     } else {
                         let place = Place {
                             name: ed.name.trim().to_string(),

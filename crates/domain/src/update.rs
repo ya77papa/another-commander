@@ -98,7 +98,7 @@ pub fn is_newer(latest: &str, current: &str) -> bool {
     }
 }
 
-/// How this copy of Quokka was installed, which decides how it updates itself.
+/// How this copy of Another Commander was installed, which decides how it updates itself.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum InstallKind {
     /// Installed by the MSI package: the new MSI upgrades it in place.
@@ -109,11 +109,11 @@ pub enum InstallKind {
 
 /// Release asset names produced by `.github/scripts/build-windows.ps1`.
 pub fn zip_asset(version: &Version, arch: &str) -> String {
-    format!("quokka-v{version}-windows-{arch}.zip")
+    format!("another-commander-v{version}-windows-{arch}.zip")
 }
 
 pub fn msi_asset(version: &Version, arch: &str) -> String {
-    format!("quokka-v{version}-windows-{arch}.msi")
+    format!("another-commander-v{version}-windows-{arch}.msi")
 }
 
 /// The asset to download for an install of this kind.
@@ -175,8 +175,8 @@ mod tests {
     #[test]
     fn asset_names_match_the_ci_packages() {
         let v = Version::parse("v0.3.0").unwrap();
-        assert_eq!(asset_for(InstallKind::Portable, &v, "x64"), "quokka-v0.3.0-windows-x64.zip");
-        assert_eq!(asset_for(InstallKind::Msi, &v, "x86"), "quokka-v0.3.0-windows-x86.msi");
+        assert_eq!(asset_for(InstallKind::Portable, &v, "x64"), "another-commander-v0.3.0-windows-x64.zip");
+        assert_eq!(asset_for(InstallKind::Msi, &v, "x86"), "another-commander-v0.3.0-windows-x86.msi");
         assert_eq!(checksum_asset("a.msi"), "a.msi.sha256");
     }
 

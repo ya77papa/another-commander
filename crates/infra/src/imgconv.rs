@@ -62,7 +62,7 @@ fn collect(sources: &[PathBuf], dest: Option<&Path>, o: &ConvertOptions, cancel:
 
 fn image_err(e: image::ImageError) -> String {
     match e {
-        image::ImageError::Unsupported(u) => trf!("формат не поддерживается ({u})", "unsupported format ({u})"),
+        image::ImageError::Unsupported(u) => trf!("формат не поддерживается ({u})", "unsupported format ({u})", "формат не підтримується ({u})"),
         e => e.to_string(),
     }
 }
@@ -131,7 +131,7 @@ fn encode<W: Write + Seek>(img: DynamicImage, o: &ConvertOptions, w: &mut W) -> 
             let rgba = img.to_rgba8();
             let (wd, ht) = rgba.dimensions();
             let encoded = ::webp::Encoder::from_rgba(&rgba, wd, ht).encode_simple(false, q as f32)
-                .map_err(|e| trf!("ошибка WebP: {:?}", "WebP error: {:?}", e))?;
+                .map_err(|e| trf!("ошибка WebP: {:?}", "WebP error: {:?}", "помилка WebP: {:?}", e))?;
             return w.write_all(&encoded).map_err(|e| e.to_string());
         }
         ImageFormat::Avif => to_8bit(&img).write_with_encoder(avif::AvifEncoder::new_with_speed_quality(&mut *w, 6, q)),
@@ -198,10 +198,10 @@ fn name_of(p: &Path) -> String {
 fn run(sources: &[PathBuf], dest: Option<&Path>, o: &ConvertOptions, rep: &mut Reporter) -> Result<String, String> {
     let (items, unsupported) = collect(sources, dest, o, &rep.cancel);
     if rep.cancel.load(Ordering::Relaxed) {
-        return Err(tr!("Отменено", "Cancelled").into());
+        return Err(tr!("Отменено", "Cancelled", "Скасовано").into());
     }
     if items.is_empty() {
-        return Err(tr!("Среди выбранного нет изображений, которые можно прочитать", "No readable images among the selected items").into());
+        return Err(tr!("Среди выбранного нет изображений, которые можно прочитать", "No readable images among the selected items", "Серед вибраного немає зображень, які можна прочитати").into());
     }
     rep.total = items.len() as u64;
     rep.tick(true);
@@ -249,25 +249,25 @@ fn run(sources: &[PathBuf], dest: Option<&Path>, o: &ConvertOptions, rep: &mut R
     rep.tick(true);
 
     if cancel.load(Ordering::Relaxed) {
-        return Err(trf!("Отменено. Сконвертировано: {}", "Cancelled. Converted: {}", items_text(converted as u64)));
+        return Err(trf!("Отменено. Сконвертировано: {}", "Cancelled. Converted: {}", "Скасовано. Сконвертовано: {}", items_text(converted as u64)));
     }
-    let mut s = trf!("Сконвертировано: {}", "Converted: {}", items_text(converted as u64));
+    let mut s = trf!("Сконвертировано: {}", "Converted: {}", "Сконвертовано: {}", items_text(converted as u64));
     if skipped > 0 {
-        s.push_str(&trf!(", пропущено существующих: {skipped}", ", existing skipped: {skipped}"));
+        s.push_str(&trf!(", пропущено существующих: {skipped}", ", existing skipped: {skipped}", ", пропущено наявних: {skipped}"));
     }
     if unsupported > 0 {
-        s.push_str(&trf!(", не изображения: {unsupported}", ", not images: {unsupported}"));
+        s.push_str(&trf!(", не изображения: {unsupported}", ", not images: {unsupported}", ", не зображення: {unsupported}"));
     }
     if errors.is_empty() {
         Ok(s)
     } else {
-        let more = if errors.len() > 1 { trf!(" (и ещё {})", " (and {} more)", errors.len() - 1) } else { String::new() };
-        Err(trf!("{s}. Ошибок: {}. {}{more}", "{s}. Errors: {}. {}{more}", errors.len(), errors[0]))
+        let more = if errors.len() > 1 { trf!(" (и ещё {})", " (and {} more)", " (і ще {})", errors.len() - 1) } else { String::new() };
+        Err(trf!("{s}. Ошибок: {}. {}{more}", "{s}. Errors: {}. {}{more}", "{s}. Помилок: {}. {}{more}", errors.len(), errors[0]))
     }
 }
 
 pub fn start_convert(sources: Vec<PathBuf>, dest: Option<PathBuf>, options: ConvertOptions, waker: Waker) -> Job {
-    let title = trf!("Конвертация в {}", "Converting to {}", options.describe());
+    let title = trf!("Конвертация в {}", "Converting to {}", "Конвертування у {}", options.describe());
     Job::spawn(title, false, waker, move |rep| run(&sources, dest.as_deref(), &options, rep))
 }
 

@@ -3,12 +3,12 @@
 //!
 //! Each drive is read once in the background by several threads, kept in memory as a
 //! flat list of entries (parent, name, flags, size, time) and saved to
-//! `%LOCALAPPDATA%\Quokka\index\<letter>.bin`, so the next start has results right away.
+//! `%LOCALAPPDATA%\Another Commander\index\<letter>.bin`, so the next start has results right away.
 //! The drive is then watched recursively (ReadDirectoryChangesW through `notify`):
 //! every reported path makes its folder be re-read and reconciled with the index. When
 //! Windows drops events (buffer overflow) the drive is read again in full, at most once
 //! every few minutes. After a start from the saved file the drive is also re-read once,
-//! to catch what changed while Quokka was closed; until then hits are checked on disk.
+//! to catch what changed while Another Commander was closed; until then hits are checked on disk.
 
 use crate::search::{Hit, Kinds, NameMatcher, Query};
 use std::collections::{HashMap, HashSet, VecDeque};
@@ -520,7 +520,7 @@ fn cache_file(root: &Path) -> Option<PathBuf> {
     if letter.is_empty() {
         return None;
     }
-    Some(PathBuf::from(base).join("Quokka").join("index").join(format!("{letter}.bin")))
+    Some(PathBuf::from(base).join("Another Commander").join("index").join(format!("{letter}.bin")))
 }
 
 /// Turn the index on or off; cheap when nothing changes.
@@ -530,7 +530,7 @@ pub fn set_enabled(on: bool) {
         (true, false) => {
             let stop = Arc::new(AtomicBool::new(false));
             let s = stop.clone();
-            let _ = thread::Builder::new().name("quokka-index".into()).spawn(move || manage(s));
+            let _ = thread::Builder::new().name("ac-index".into()).spawn(move || manage(s));
             *running = Some(Running { stop });
         }
         (false, true) => {

@@ -1,7 +1,7 @@
 //! «SSH-терминал»: an interactive shell on an SFTP server in its own window.
 //! PuTTY is used when it is installed, otherwise the OpenSSH client (`ssh.exe`) that
 //! ships with Windows. Either one logs in by itself (asks for the password in its
-//! window); Quokka never passes a password on a command line.
+//! window); Another Commander never passes a password on a command line.
 
 use quokka_domain::remote::{Protocol, Site};
 use quokka_domain::tr;
@@ -30,7 +30,7 @@ impl Client {
 /// `ssh.exe`, a `.ppk` one to PuTTY.
 pub fn open(site: &Site, dir: Option<&str>, key_file: Option<&Path>) -> io::Result<Client> {
     if site.protocol != Protocol::Sftp {
-        return Err(io::Error::new(io::ErrorKind::Unsupported, tr!("SSH-терминал доступен только для SFTP-подключений", "An SSH terminal is only available for SFTP connections")));
+        return Err(io::Error::new(io::ErrorKind::Unsupported, tr!("SSH-терминал доступен только для SFTP-подключений", "An SSH terminal is only available for SFTP connections", "SSH-термінал доступний лише для SFTP-підключень")));
     }
     let key = key_file.filter(|k| !k.as_os_str().is_empty());
     if let Some(putty) = find_putty() {
@@ -45,7 +45,7 @@ pub fn open(site: &Site, dir: Option<&str>, key_file: Option<&Path>) -> io::Resu
     }
     Err(io::Error::new(io::ErrorKind::NotFound, tr!(
         "Не найден ни PuTTY, ни ssh.exe. Установите PuTTY или компонент Windows «Клиент OpenSSH».",
-        "Neither PuTTY nor ssh.exe was found. Install PuTTY or the Windows “OpenSSH Client” feature."
+        "Neither PuTTY nor ssh.exe was found. Install PuTTY or the Windows “OpenSSH Client” feature.", "Не знайдено ні PuTTY, ні ssh.exe. Установіть PuTTY або компонент Windows «Клієнт OpenSSH»."
     )))
 }
 
@@ -92,7 +92,7 @@ fn open_putty(putty: &Path, site: &Site, dir: Option<&str>, key: Option<&Path>) 
     Ok(())
 }
 
-/// A console program in a new visible window (Quokka itself has no console).
+/// A console program in a new visible window (Another Commander itself has no console).
 fn spawn_console(mut cmd: std::process::Command) -> io::Result<()> {
     #[cfg(windows)]
     {

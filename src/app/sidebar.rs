@@ -73,12 +73,12 @@ pub(super) fn shell_name(path: &Path) -> PathBuf {
 /// Generic name of a drive without a volume label.
 pub(super) fn drive_kind_name(kind: DriveKind) -> &'static str {
     match kind {
-        DriveKind::Removable => tr!("Съёмный диск", "USB Drive"),
-        DriveKind::Network => tr!("Сетевой диск", "Network Drive"),
-        DriveKind::Optical => tr!("Дисковод", "Optical Drive"),
-        DriveKind::Ram => tr!("RAM-диск", "RAM Disk"),
-        DriveKind::Device => tr!("Устройство", "Device"),
-        DriveKind::Fixed | DriveKind::Unknown => tr!("Локальный диск", "Local Disk"),
+        DriveKind::Removable => tr!("Съёмный диск", "USB Drive", "Знімний диск"),
+        DriveKind::Network => tr!("Сетевой диск", "Network Drive", "Мережевий диск"),
+        DriveKind::Optical => tr!("Дисковод", "Optical Drive", "Дисковод"),
+        DriveKind::Ram => tr!("RAM-диск", "RAM Disk", "RAM-диск"),
+        DriveKind::Device => tr!("Устройство", "Device", "Пристрій"),
+        DriveKind::Fixed | DriveKind::Unknown => tr!("Локальный диск", "Local Disk", "Локальний диск"),
     }
 }
 
@@ -94,7 +94,7 @@ pub(super) fn drive_tooltip(ui: &mut Ui, title: &str, info: Option<&DriveInfo>) 
     ui.spacing_mut().item_spacing.y = 3.0;
     ui.add(egui::Label::new(RichText::new(title).font(semibold(13.0)).color(TEXT())).truncate());
     let Some((total, free)) = info.and_then(|i| i.space) else {
-        let text = if info.is_some() { tr!("Устройство не готово", "Device not ready") } else { tr!("Чтение…", "Reading…") };
+        let text = if info.is_some() { tr!("Устройство не готово", "Device not ready", "Пристрій не готовий") } else { tr!("Чтение…", "Reading…", "Читання…") };
         ui.label(RichText::new(text).color(MUTED()).size(12.0));
         return;
     };
@@ -102,9 +102,9 @@ pub(super) fn drive_tooltip(ui: &mut Ui, title: &str, info: Option<&DriveInfo>) 
     let frac = if total > 0 { used as f32 / total as f32 } else { 0.0 };
     // used (red) and free (blue): the amounts above, the bar, the total below
     ui.horizontal(|ui| {
-        ui.label(RichText::new(format_size(used)).font(semibold(12.0)).color(RED)).on_hover_text(tr!("Занято", "Used"));
+        ui.label(RichText::new(format_size(used)).font(semibold(12.0)).color(RED)).on_hover_text(tr!("Занято", "Used", "Зайнято"));
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            ui.label(RichText::new(format_size(free)).font(semibold(12.0)).color(BLUE())).on_hover_text(tr!("Свободно", "Free"));
+            ui.label(RichText::new(format_size(free)).font(semibold(12.0)).color(BLUE())).on_hover_text(tr!("Свободно", "Free", "Вільно"));
         });
     });
     let (r, _) = ui.allocate_exact_size(vec2(W, 8.0), Sense::hover());
@@ -118,13 +118,13 @@ pub(super) fn drive_tooltip(ui: &mut Ui, title: &str, info: Option<&DriveInfo>) 
         p.rect_filled(used_r, rounding, RED);
     }
     ui.horizontal(|ui| {
-        ui.label(RichText::new(tr!("занято", "used")).color(MUTED()).size(11.0));
+        ui.label(RichText::new(tr!("занято", "used", "зайнято")).color(MUTED()).size(11.0));
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            ui.label(RichText::new(tr!("свободно", "free")).color(MUTED()).size(11.0));
+            ui.label(RichText::new(tr!("свободно", "free", "вільно")).color(MUTED()).size(11.0));
         });
     });
     ui.vertical_centered(|ui| {
-        ui.label(RichText::new(trf!("Всего {}", "Total {}", format_size(total))).color(TEXT_SOFT()).size(12.0));
+        ui.label(RichText::new(trf!("Всего {}", "Total {}", "Усього {}", format_size(total))).color(TEXT_SOFT()).size(12.0));
     });
 }
 
@@ -229,18 +229,18 @@ impl QuokkaApp {
         }
         self.reload_dirs(&[]);
         if change.initial {
-            // devices that were already there when Quokka started
+            // devices that were already there when Another Commander started
         } else if let Some(d) = change.added.first() {
             // the label is not known yet: name the device by its kind and letter
             let text = if is_device(d) {
-                trf!("Подключено устройство: {}", "Device connected: {}", root_label(d))
+                trf!("Подключено устройство: {}", "Device connected: {}", "Підключено пристрій: {}", root_label(d))
             } else {
                 let kind = drive_kind_name(quokka_infra::drives::kind(d));
-                trf!("Подключено устройство: {} ({})", "Device connected: {} ({})", kind, root_label(d))
+                trf!("Подключено устройство: {} ({})", "Device connected: {} ({})", "Підключено пристрій: {} ({})", kind, root_label(d))
             };
-            self.toast = Some(Toast { button: Some((tr!("Открыть", "Open").into(), Action::GoTo(d.clone()))), ..Toast::new(text, false) });
+            self.toast = Some(Toast { button: Some((tr!("Открыть", "Open", "Відкрити").into(), Action::GoTo(d.clone()))), ..Toast::new(text, false) });
         } else if let Some(d) = change.removed.first() {
-            self.toast(trf!("Устройство {} отключено", "Device {} removed", root_label(d)), false);
+            self.toast(trf!("Устройство {} отключено", "Device {} removed", "Пристрій {} відключено", root_label(d)), false);
         }
     }
 
@@ -282,7 +282,7 @@ impl QuokkaApp {
                         let resp = if labels || self.side_drag.is_some() {
                             resp
                         } else {
-                            resp.on_hover_text(trf!("{}\nПеретащите, чтобы изменить порядок", "{}\nDrag to reorder", place.name))
+                            resp.on_hover_text(trf!("{}\nПеретащите, чтобы изменить порядок", "{}\nDrag to reorder", "{}\nПеретягніть, щоб змінити порядок", place.name))
                         };
                         if resp.clicked() {
                             self.actions.push(Action::GoTo(place.path.clone()));
@@ -290,32 +290,32 @@ impl QuokkaApp {
                         resp.context_menu(|ui| {
                             menu_style(ui, 240.0);
                             menu_title(ui, &place.name);
-                            if menu_item_icon(ui, Some(Glyph::Pencil), tr!("Изменить название и значок…", "Edit name and icon…"), "", true, false).clicked() {
+                            if menu_item_icon(ui, Some(Glyph::Pencil), tr!("Изменить название и значок…", "Edit name and icon…", "Змінити назву й піктограму…"), "", true, false).clicked() {
                                 op = Some(PlaceOp::Edit(i));
                                 ui.close();
                             }
-                            if menu_item_icon(ui, Some(Glyph::ArrowUp), tr!("Переместить выше", "Move up"), "", i > 0, false).clicked() {
+                            if menu_item_icon(ui, Some(Glyph::ArrowUp), tr!("Переместить выше", "Move up", "Перемістити вище"), "", i > 0, false).clicked() {
                                 op = Some(PlaceOp::Up(i));
                                 ui.close();
                             }
-                            if menu_item_icon(ui, Some(Glyph::ArrowDown), tr!("Переместить ниже", "Move down"), "", i + 1 < n, false).clicked() {
+                            if menu_item_icon(ui, Some(Glyph::ArrowDown), tr!("Переместить ниже", "Move down", "Перемістити нижче"), "", i + 1 < n, false).clicked() {
                                 op = Some(PlaceOp::Down(i));
                                 ui.close();
                             }
                             let local = !place.path.as_os_str().is_empty() && (!is_remote(&place.path) || is_device(&place.path));
                             if cfg!(windows) && local {
                                 menu_sep(ui);
-                                if menu_item_icon(ui, Some(Glyph::Windows), tr!("Показать меню Windows", "Show Windows menu"), "", true, false).clicked() {
+                                if menu_item_icon(ui, Some(Glyph::Windows), tr!("Показать меню Windows", "Show Windows menu", "Показати меню Windows"), "", true, false).clicked() {
                                     side_actions.push(Action::WindowsMenuOf(place.path.clone()));
                                     ui.close();
                                 }
-                                if menu_item_icon(ui, Some(Glyph::Info), tr!("Свойства", "Properties"), "", true, false).clicked() {
+                                if menu_item_icon(ui, Some(Glyph::Info), tr!("Свойства", "Properties", "Властивості"), "", true, false).clicked() {
                                     side_actions.push(Action::PropertiesOf(place.path.clone()));
                                     ui.close();
                                 }
                             }
                             menu_sep(ui);
-                            if menu_item_icon(ui, Some(Glyph::Trash), tr!("Убрать из избранного", "Remove from favorites"), "", true, true).clicked() {
+                            if menu_item_icon(ui, Some(Glyph::Trash), tr!("Убрать из избранного", "Remove from favorites", "Прибрати з вибраного"), "", true, true).clicked() {
                                 op = Some(PlaceOp::Remove(i));
                                 ui.close();
                             }
@@ -351,8 +351,8 @@ impl QuokkaApp {
                     } else {
                         self.side_drag = None;
                     }
-                    let add = side_btn(ui, Look::glyph(Glyph::Plus), false, labels.then_some(tr!("Добавить в избранное", "Add to favorites")), w);
-                    let add = if labels { add } else { add.on_hover_text(tr!("Добавить текущую папку в избранное", "Add current folder to favorites")) };
+                    let add = side_btn(ui, Look::glyph(Glyph::Plus), false, labels.then_some(tr!("Добавить в избранное", "Add to favorites", "Додати до вибраного")), w);
+                    let add = if labels { add } else { add.on_hover_text(tr!("Добавить текущую папку в избранное", "Add current folder to favorites", "Додати поточну папку до вибраного")) };
                     if add.clicked() {
                         op = Some(PlaceOp::Add);
                     }
@@ -407,16 +407,16 @@ impl QuokkaApp {
                                         ui.close();
                                     }
                                 };
-                                item(ui, Glyph::ArrowRight, tr!("Открыть", "Open"), Action::GoTo(d.clone()));
-                                item(ui, Glyph::Plus, tr!("Открыть в новой вкладке", "Open in new tab"), Action::OpenInNewTab(d.clone()));
-                                item(ui, Glyph::Star, tr!("Добавить в избранное…", "Add to favorites…"), Action::AddFavoritePath(d.clone()));
+                                item(ui, Glyph::ArrowRight, tr!("Открыть", "Open", "Відкрити"), Action::GoTo(d.clone()));
+                                item(ui, Glyph::Plus, tr!("Открыть в новой вкладке", "Open in new tab", "Відкрити в новій вкладці"), Action::OpenInNewTab(d.clone()));
+                                item(ui, Glyph::Star, tr!("Добавить в избранное…", "Add to favorites…", "Додати до вибраного…"), Action::AddFavoritePath(d.clone()));
                                 if cfg!(windows) {
                                     menu_sep(ui);
                                     if removable {
-                                        item(ui, Glyph::Unpack, tr!("Извлечь", "Eject"), Action::Eject(d.clone()));
+                                        item(ui, Glyph::Unpack, tr!("Извлечь", "Eject", "Вийняти"), Action::Eject(d.clone()));
                                     }
-                                    item(ui, Glyph::Windows, tr!("Показать меню Windows", "Show Windows menu"), Action::WindowsMenuOf(d.clone()));
-                                    item(ui, Glyph::Info, tr!("Свойства", "Properties"), Action::PropertiesOf(d.clone()));
+                                    item(ui, Glyph::Windows, tr!("Показать меню Windows", "Show Windows menu", "Показати меню Windows"), Action::WindowsMenuOf(d.clone()));
+                                    item(ui, Glyph::Info, tr!("Свойства", "Properties", "Властивості"), Action::PropertiesOf(d.clone()));
                                 }
                             });
                             if let Some(a) = picked {

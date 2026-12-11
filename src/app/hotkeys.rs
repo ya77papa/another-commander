@@ -146,11 +146,11 @@ pub enum Group {
 impl Group {
     pub fn title(self) -> &'static str {
         match self {
-            Group::Files => tr!("Файлы", "Files"),
-            Group::Selection => tr!("Выделение", "Selection"),
-            Group::Navigation => tr!("Навигация и вкладки", "Navigation and tabs"),
-            Group::View => tr!("Вид", "View"),
-            Group::Tools => tr!("Инструменты", "Tools"),
+            Group::Files => tr!("Файлы", "Files", "Файли"),
+            Group::Selection => tr!("Выделение", "Selection", "Виділення"),
+            Group::Navigation => tr!("Навигация и вкладки", "Navigation and tabs", "Навігація та вкладки"),
+            Group::View => tr!("Вид", "View", "Вигляд"),
+            Group::Tools => tr!("Инструменты", "Tools", "Інструменти"),
         }
     }
 }
@@ -169,49 +169,49 @@ pub fn commands() -> Vec<Command> {
     use Group::*;
     let c = |id, action, group, name, defaults: &[Combo]| Command { id, action, group, name, defaults: defaults.to_vec() };
     vec![
-        c("view", Action::View, Files, tr!("Просмотр", "View"), &[k(Key::F3)]),
-        c("edit", Action::Edit, Files, tr!("Правка во внешнем редакторе", "Edit in external editor"), &[k(Key::F4)]),
-        c("edit_builtin", Action::EditBuiltin, Files, tr!("Правка во встроенном редакторе", "Edit in built-in editor"), &[shift(Key::F4)]),
-        c("rename", Action::Rename, Files, tr!("Переименовать", "Rename"), &[k(Key::F2)]),
-        c("multi_rename", Action::MultiRename, Files, tr!("Групповое переименование", "Multi-rename"), &[ctrl(Key::M)]),
-        c("copy", Action::Copy, Files, tr!("Копировать в другую панель", "Copy to other pane"), &[k(Key::F5)]),
-        c("move", Action::Move, Files, tr!("Переместить в другую панель", "Move to other pane"), &[k(Key::F6)]),
-        c("mkdir", Action::MkDir, Files, tr!("Новая папка", "New folder"), &[k(Key::F7)]),
-        c("new_file", Action::NewFile, Files, tr!("Новый файл", "New file"), &[k(Key::F9)]),
-        c("delete", Action::Delete, Files, tr!("Удалить в корзину", "Move to Recycle Bin"), &[k(Key::F8), k(Key::Delete)]),
-        c("delete_permanent", Action::DeletePermanent, Files, tr!("Удалить навсегда", "Delete permanently"), &[shift(Key::F8), shift(Key::Delete)]),
-        c("undo", Action::UndoDelete, Files, tr!("Отменить удаление / переименование", "Undo delete / rename"), &[ctrl(Key::Z)]),
-        c("zip", Action::Zip, Files, tr!("Создать ZIP-архив", "Create ZIP archive"), &[alt(Key::F5)]),
-        c("unzip", Action::Unzip, Files, tr!("Распаковать ZIP", "Extract ZIP"), &[alt(Key::F6)]),
-        c("convert", Action::ConvertImages, Files, tr!("Конвертировать изображения", "Convert images"), &[ctrl_shift(Key::E)]),
-        c("sizes", Action::CalculateSizes, Files, tr!("Размер выбранных папок", "Size of selected folders"), &[alt(Key::Enter)]),
-        c("properties", Action::Properties, Files, tr!("Свойства", "Properties"), &[ctrl_alt(Key::Enter)]),
-        c("windows_menu", Action::WindowsMenu, Files, tr!("Показать меню Windows", "Show Windows menu"), &[shift(Key::F10)]),
-        c("mark_all", Action::MarkAll, Selection, tr!("Выделить всё", "Select all"), &[ctrl(Key::A)]),
-        c("select_mask", Action::SelectMask, Selection, tr!("Выделить по маске", "Select by mask"), &[ctrl(Key::S)]),
-        c("unselect_mask", Action::UnselectMask, Selection, tr!("Снять выделение по маске", "Deselect by mask"), &[ctrl_shift(Key::S)]),
-        c("invert_selection", Action::InvertSelection, Selection, tr!("Инвертировать выделение", "Invert selection"), &[ctrl_shift(Key::I)]),
-        c("back", Action::Back, Navigation, tr!("Назад", "Back"), &[alt(Key::ArrowLeft)]),
-        c("forward", Action::Forward, Navigation, tr!("Вперёд", "Forward"), &[alt(Key::ArrowRight)]),
-        c("go_up", Action::GoUp, Navigation, tr!("Вверх на уровень", "Up one level"), &[alt(Key::ArrowUp)]),
-        c("edit_path", Action::EditPath, Navigation, tr!("Ввести путь", "Enter path"), &[ctrl(Key::L)]),
-        c("new_tab", Action::NewTab, Navigation, tr!("Новая вкладка", "New tab"), &[ctrl(Key::T)]),
-        c("close_tab", Action::CloseTab, Navigation, tr!("Закрыть вкладку", "Close tab"), &[ctrl(Key::W)]),
-        c("add_favorite", Action::AddFavorite, Navigation, tr!("Добавить в избранное", "Add to favorites"), &[ctrl(Key::D)]),
-        c("refresh", Action::Refresh, View, tr!("Обновить", "Refresh"), &[ctrl(Key::R)]),
-        c("toggle_hidden", Action::ToggleHidden, View, tr!("Скрытые файлы", "Hidden files"), &[k(Key::F11)]),
-        c("toggle_dual", Action::ToggleDual, View, tr!("Одна / две панели", "One / two panes"), &[k(Key::F12)]),
-        c("quick_view", Action::QuickView, View, tr!("Быстрый просмотр", "Quick view"), &[ctrl(Key::Q)]),
-        c("queue", Action::ToggleQueue, View, tr!("Очередь операций", "Operation queue"), &[ctrl(Key::J)]),
-        c("focus_search", Action::FocusSearch, View, tr!("Поиск по имени", "Search by name"), &[ctrl(Key::F)]),
-        c("toggle_regex", Action::ToggleRegex, View, tr!("Регулярные выражения в поиске", "Regular expressions in search"), &[alt(Key::R)]),
-        c("find_files", Action::FindFiles, Tools, tr!("Найти файлы", "Find files"), &[alt(Key::F7)]),
-        c("terminal", Action::OpenTerminal, Tools, tr!("Терминал в текущей папке", "Terminal in current folder"), &[ctrl_shift(Key::P)]),
-        c("connect", Action::Connect, Tools, tr!("Подключение к серверу", "Connect to a server"), &[ctrl(Key::K)]),
-        c("explorer", Action::OpenInExplorer, Tools, tr!("Открыть в Проводнике", "Open in Explorer"), &[]),
-        c("settings", Action::Settings, Tools, tr!("Настройки", "Settings"), &[]),
-        c("help", Action::Help, Tools, tr!("Справка", "Help"), &[k(Key::F1)]),
-        c("quit", Action::Quit, Tools, tr!("Выход", "Exit"), &[k(Key::F10)]),
+        c("view", Action::View, Files, tr!("Просмотр", "View", "Перегляд"), &[k(Key::F3)]),
+        c("edit", Action::Edit, Files, tr!("Правка во внешнем редакторе", "Edit in external editor", "Редагування у зовнішньому редакторі"), &[k(Key::F4)]),
+        c("edit_builtin", Action::EditBuiltin, Files, tr!("Правка во встроенном редакторе", "Edit in built-in editor", "Редагування у вбудованому редакторі"), &[shift(Key::F4)]),
+        c("rename", Action::Rename, Files, tr!("Переименовать", "Rename", "Перейменувати"), &[k(Key::F2)]),
+        c("multi_rename", Action::MultiRename, Files, tr!("Групповое переименование", "Multi-rename", "Групове перейменування"), &[ctrl(Key::M)]),
+        c("copy", Action::Copy, Files, tr!("Копировать в другую панель", "Copy to other pane", "Копіювати в іншу панель"), &[k(Key::F5)]),
+        c("move", Action::Move, Files, tr!("Переместить в другую панель", "Move to other pane", "Перемістити в іншу панель"), &[k(Key::F6)]),
+        c("mkdir", Action::MkDir, Files, tr!("Новая папка", "New folder", "Нова папка"), &[k(Key::F7)]),
+        c("new_file", Action::NewFile, Files, tr!("Новый файл", "New file", "Новий файл"), &[k(Key::F9)]),
+        c("delete", Action::Delete, Files, tr!("Удалить в корзину", "Move to Recycle Bin", "Видалити до кошика"), &[k(Key::F8), k(Key::Delete)]),
+        c("delete_permanent", Action::DeletePermanent, Files, tr!("Удалить навсегда", "Delete permanently", "Видалити назавжди"), &[shift(Key::F8), shift(Key::Delete)]),
+        c("undo", Action::UndoDelete, Files, tr!("Отменить удаление / переименование", "Undo delete / rename", "Скасувати видалення / перейменування"), &[ctrl(Key::Z)]),
+        c("zip", Action::Zip, Files, tr!("Создать ZIP-архив", "Create ZIP archive", "Створити ZIP-архів"), &[alt(Key::F5)]),
+        c("unzip", Action::Unzip, Files, tr!("Распаковать ZIP", "Extract ZIP", "Розпакувати ZIP"), &[alt(Key::F6)]),
+        c("convert", Action::ConvertImages, Files, tr!("Конвертировать изображения", "Convert images", "Конвертувати зображення"), &[ctrl_shift(Key::E)]),
+        c("sizes", Action::CalculateSizes, Files, tr!("Размер выбранных папок", "Size of selected folders", "Розмір вибраних папок"), &[alt(Key::Enter)]),
+        c("properties", Action::Properties, Files, tr!("Свойства", "Properties", "Властивості"), &[ctrl_alt(Key::Enter)]),
+        c("windows_menu", Action::WindowsMenu, Files, tr!("Показать меню Windows", "Show Windows menu", "Показати меню Windows"), &[shift(Key::F10)]),
+        c("mark_all", Action::MarkAll, Selection, tr!("Выделить всё", "Select all", "Виділити все"), &[ctrl(Key::A)]),
+        c("select_mask", Action::SelectMask, Selection, tr!("Выделить по маске", "Select by mask", "Виділити за маскою"), &[ctrl(Key::S)]),
+        c("unselect_mask", Action::UnselectMask, Selection, tr!("Снять выделение по маске", "Deselect by mask", "Зняти виділення за маскою"), &[ctrl_shift(Key::S)]),
+        c("invert_selection", Action::InvertSelection, Selection, tr!("Инвертировать выделение", "Invert selection", "Інвертувати виділення"), &[ctrl_shift(Key::I)]),
+        c("back", Action::Back, Navigation, tr!("Назад", "Back", "Назад"), &[alt(Key::ArrowLeft)]),
+        c("forward", Action::Forward, Navigation, tr!("Вперёд", "Forward", "Уперед"), &[alt(Key::ArrowRight)]),
+        c("go_up", Action::GoUp, Navigation, tr!("Вверх на уровень", "Up one level", "На рівень вище"), &[alt(Key::ArrowUp)]),
+        c("edit_path", Action::EditPath, Navigation, tr!("Ввести путь", "Enter path", "Ввести шлях"), &[ctrl(Key::L)]),
+        c("new_tab", Action::NewTab, Navigation, tr!("Новая вкладка", "New tab", "Нова вкладка"), &[ctrl(Key::T)]),
+        c("close_tab", Action::CloseTab, Navigation, tr!("Закрыть вкладку", "Close tab", "Закрити вкладку"), &[ctrl(Key::W)]),
+        c("add_favorite", Action::AddFavorite, Navigation, tr!("Добавить в избранное", "Add to favorites", "Додати до вибраного"), &[ctrl(Key::D)]),
+        c("refresh", Action::Refresh, View, tr!("Обновить", "Refresh", "Оновити"), &[ctrl(Key::R)]),
+        c("toggle_hidden", Action::ToggleHidden, View, tr!("Скрытые файлы", "Hidden files", "Приховані файли"), &[k(Key::F11)]),
+        c("toggle_dual", Action::ToggleDual, View, tr!("Одна / две панели", "One / two panes", "Одна / дві панелі"), &[k(Key::F12)]),
+        c("quick_view", Action::QuickView, View, tr!("Быстрый просмотр", "Quick view", "Швидкий перегляд"), &[ctrl(Key::Q)]),
+        c("queue", Action::ToggleQueue, View, tr!("Очередь операций", "Operation queue", "Черга операцій"), &[ctrl(Key::J)]),
+        c("focus_search", Action::FocusSearch, View, tr!("Поиск по имени", "Search by name", "Пошук за ім’ям"), &[ctrl(Key::F)]),
+        c("toggle_regex", Action::ToggleRegex, View, tr!("Регулярные выражения в поиске", "Regular expressions in search", "Регулярні вирази в пошуку"), &[alt(Key::R)]),
+        c("find_files", Action::FindFiles, Tools, tr!("Найти файлы", "Find files", "Знайти файли"), &[alt(Key::F7)]),
+        c("terminal", Action::OpenTerminal, Tools, tr!("Терминал в текущей папке", "Terminal in current folder", "Термінал у поточній папці"), &[ctrl_shift(Key::P)]),
+        c("connect", Action::Connect, Tools, tr!("Подключение к серверу", "Connect to a server", "Підключення до сервера"), &[ctrl(Key::K)]),
+        c("explorer", Action::OpenInExplorer, Tools, tr!("Открыть в Проводнике", "Open in Explorer", "Відкрити в Провіднику"), &[]),
+        c("settings", Action::Settings, Tools, tr!("Настройки", "Settings", "Налаштування"), &[]),
+        c("help", Action::Help, Tools, tr!("Справка", "Help", "Довідка"), &[k(Key::F1)]),
+        c("quit", Action::Quit, Tools, tr!("Выход", "Exit", "Вихід"), &[k(Key::F10)]),
     ]
 }
 
@@ -220,16 +220,16 @@ pub fn reserved(c: &Combo) -> Option<&'static str> {
     let plain = !c.ctrl && !c.alt;
     let nav = matches!(c.key, Key::ArrowUp | Key::ArrowDown | Key::ArrowLeft | Key::ArrowRight | Key::PageUp | Key::PageDown | Key::Home | Key::End);
     Some(match c.key {
-        _ if plain && nav => tr!("перемещение по списку", "moving through the list"),
-        Key::Enter if plain && !c.shift => tr!("открыть", "open"),
-        Key::Escape if plain => tr!("отмена / снять выделение", "cancel / clear selection"),
-        Key::Tab if plain => tr!("другая панель", "other pane"),
-        Key::Space if plain && !c.shift => tr!("отметить", "mark"),
-        Key::Insert if plain && !c.shift => tr!("отметить и вниз", "mark and move down"),
-        Key::Backspace if plain && !c.shift => tr!("вверх на уровень", "up one level"),
-        Key::C if c.ctrl && !c.alt && !c.shift => tr!("копировать в буфер", "copy to clipboard"),
-        Key::X if c.ctrl && !c.alt && !c.shift => tr!("вырезать в буфер", "cut to clipboard"),
-        Key::V if c.ctrl && !c.alt && !c.shift => tr!("вставить из буфера", "paste from clipboard"),
+        _ if plain && nav => tr!("перемещение по списку", "moving through the list", "переміщення списком"),
+        Key::Enter if plain && !c.shift => tr!("открыть", "open", "відкрити"),
+        Key::Escape if plain => tr!("отмена / снять выделение", "cancel / clear selection", "скасування / зняти виділення"),
+        Key::Tab if plain => tr!("другая панель", "other pane", "інша панель"),
+        Key::Space if plain && !c.shift => tr!("отметить", "mark", "позначити"),
+        Key::Insert if plain && !c.shift => tr!("отметить и вниз", "mark and move down", "позначити й униз"),
+        Key::Backspace if plain && !c.shift => tr!("вверх на уровень", "up one level", "на рівень вище"),
+        Key::C if c.ctrl && !c.alt && !c.shift => tr!("копировать в буфер", "copy to clipboard", "копіювати в буфер"),
+        Key::X if c.ctrl && !c.alt && !c.shift => tr!("вырезать в буфер", "cut to clipboard", "вирізати в буфер"),
+        Key::V if c.ctrl && !c.alt && !c.shift => tr!("вставить из буфера", "paste from clipboard", "вставити з буфера"),
         _ => return None,
     })
 }
@@ -431,7 +431,7 @@ impl EditState {
             return;
         }
         if let Some(why) = reserved(&combo) {
-            self.error = Some((cmd, quokka_domain::trf!("{} нельзя назначить: эта клавиша всегда означает «{}»", "{} cannot be assigned: this key always means “{}”", combo.label(), why)));
+            self.error = Some((cmd, quokka_domain::trf!("{} нельзя назначить: эта клавиша всегда означает «{}»", "{} cannot be assigned: this key always means “{}”", "{} не можна призначити: ця клавіша завжди означає «{}»", combo.label(), why)));
             return;
         }
         match map.owner(&combo) {
@@ -444,7 +444,7 @@ impl EditState {
 
 /// Whether the shortcuts page has something for a settings search.
 pub fn matches(q: &str) -> bool {
-    tr!("горячие клавиши сочетания клавиш клавиатура переназначить сбросить", "keyboard shortcuts hotkeys keys bindings reassign reset").contains(q)
+    tr!("горячие клавиши сочетания клавиш клавиатура переназначить сбросить", "keyboard shortcuts hotkeys keys bindings reassign reset", "сполучення клавіш гарячі клавіші клавіатура перепризначити скинути").contains(q)
         || with(|m| m.commands.iter().zip(&m.keys).any(|(c, k)| row_matches(c, k, q)))
 }
 
@@ -482,23 +482,23 @@ pub fn page(ui: &mut egui::Ui, overrides: &mut BTreeMap<String, String>, st: &mu
     let mut map = Keymap::with_overrides(overrides);
     ui.spacing_mut().item_spacing.y = 2.0;
     super::jb_comment(ui, 0.0, tr!(
-        "Щёлкните сочетание, чтобы назначить другое, или «+», чтобы добавить ещё одно. Esc — отменить запись. Если сочетание уже занято, Quokka спросит, переназначить ли его. Стрелки, Enter, Esc, Tab, пробел и Ctrl+C / X / V не переназначаются.",
-        "Click a shortcut to assign another one, or “+” to add one more. Esc cancels recording. If the combination is already taken, Quokka asks whether to reassign it. Arrows, Enter, Esc, Tab, Space and Ctrl+C / X / V cannot be reassigned."
+        "Щёлкните сочетание, чтобы назначить другое, или «+», чтобы добавить ещё одно. Esc — отменить запись. Если сочетание уже занято, Another Commander спросит, переназначить ли его. Стрелки, Enter, Esc, Tab, пробел и Ctrl+C / X / V не переназначаются.",
+        "Click a shortcut to assign another one, or “+” to add one more. Esc cancels recording. If the combination is already taken, Another Commander asks whether to reassign it. Arrows, Enter, Esc, Tab, Space and Ctrl+C / X / V cannot be reassigned.", "Клацніть сполучення, щоб призначити інше, або «+», щоб додати ще одне. Esc — скасувати запис. Якщо сполучення вже зайняте, Another Commander запитає, чи перепризначити його. Стрілки, Enter, Esc, Tab, пробіл і Ctrl+C / X / V не перепризначаються."
     ));
     ui.spacing_mut().item_spacing.y = 6.0;
     ui.add_space(6.0);
     ui.horizontal(|ui| {
         let can_reset = !map.is_default();
         if st.confirm_reset {
-            ui.label(RichText::new(tr!("Вернуть все сочетания по умолчанию?", "Restore all default shortcuts?")).size(13.5).color(TEXT()));
-            if super::jb_btn(ui, tr!("Сбросить", "Reset"), true).clicked() {
+            ui.label(RichText::new(tr!("Вернуть все сочетания по умолчанию?", "Restore all default shortcuts?", "Повернути всі сполучення за замовчуванням?")).size(13.5).color(TEXT()));
+            if super::jb_btn(ui, tr!("Сбросить", "Reset", "Скинути"), true).clicked() {
                 map = Keymap::defaults();
                 *st = EditState::default();
             }
-            if super::jb_btn(ui, tr!("Отмена", "Cancel"), false).clicked() {
+            if super::jb_btn(ui, tr!("Отмена", "Cancel", "Скасувати"), false).clicked() {
                 st.confirm_reset = false;
             }
-        } else if ui.add_enabled(can_reset, egui::Button::new(RichText::new(tr!("Сбросить все по умолчанию", "Reset all to defaults")).size(13.5))).clicked() {
+        } else if ui.add_enabled(can_reset, egui::Button::new(RichText::new(tr!("Сбросить все по умолчанию", "Reset all to defaults", "Скинути все за замовчуванням")).size(13.5))).clicked() {
             st.confirm_reset = true;
         }
     });
@@ -530,9 +530,9 @@ pub fn page(ui: &mut egui::Ui, overrides: &mut BTreeMap<String, String>, st: &mu
                 let tool = vec2(26.0, 26.0);
                 if changed {
                     let tip = if defaults.is_empty() {
-                        tr!("Сбросить: без сочетания", "Reset: no shortcut").to_string()
+                        tr!("Сбросить: без сочетания", "Reset: no shortcut", "Скинути: без сполучення").to_string()
                     } else {
-                        quokka_domain::trf!("Сбросить: {}", "Reset: {}", defaults.iter().map(Combo::label).collect::<Vec<_>>().join(", "))
+                        quokka_domain::trf!("Сбросить: {}", "Reset: {}", "Скинути: {}", defaults.iter().map(Combo::label).collect::<Vec<_>>().join(", "))
                     };
                     if super::jb_tool(ui, super::Glyph::Refresh, true, &tip).clicked() {
                         action = Some(Box::new(move |m, st| {
@@ -552,33 +552,33 @@ pub fn page(ui: &mut egui::Ui, overrides: &mut BTreeMap<String, String>, st: &mu
                 }
                 if keys.is_empty() {
                     ui.allocate_exact_size(tool, egui::Sense::hover());
-                } else if super::jb_tool(ui, super::Glyph::Close, true, tr!("Убрать все сочетания команды", "Remove all shortcuts of this command")).clicked() {
+                } else if super::jb_tool(ui, super::Glyph::Close, true, tr!("Убрать все сочетания команды", "Remove all shortcuts of this command", "Прибрати всі сполучення команди")).clicked() {
                     action = Some(Box::new(move |m, _| m.keys[i].clear()));
                 }
                 let adding = st.capture == Some((i, None));
                 if adding {
-                    chip(ui, tr!("Нажмите сочетание…", "Press keys…"), true, false);
-                } else if super::jb_tool(ui, super::Glyph::Plus, true, tr!("Добавить сочетание", "Add shortcut")).clicked() {
+                    chip(ui, tr!("Нажмите сочетание…", "Press keys…", "Натисніть сполучення…"), true, false);
+                } else if super::jb_tool(ui, super::Glyph::Plus, true, tr!("Добавить сочетание", "Add shortcut", "Додати сполучення")).clicked() {
                     action = Some(Box::new(move |_, st| *st = EditState { capture: Some((i, None)), ..Default::default() }));
                 }
                 for (slot, combo) in keys.iter().enumerate().rev() {
                     let recording = st.capture == Some((i, Some(slot)));
-                    let text = if recording { tr!("Нажмите сочетание…", "Press keys…").to_string() } else { combo.label() };
+                    let text = if recording { tr!("Нажмите сочетание…", "Press keys…", "Натисніть сполучення…").to_string() } else { combo.label() };
                     let r = chip(ui, &text, recording, changed);
                     if r.clicked() {
                         action = Some(Box::new(move |_, st| *st = EditState { capture: Some((i, Some(slot))), ..Default::default() }));
                     }
                     r.context_menu(|ui| {
-                        if ui.button(tr!("Убрать это сочетание", "Remove this shortcut")).clicked() {
+                        if ui.button(tr!("Убрать это сочетание", "Remove this shortcut", "Прибрати це сполучення")).clicked() {
                             let c = *combo;
                             action = Some(Box::new(move |m, _| m.keys[i].retain(|k| *k != c)));
                             ui.close();
                         }
                     });
-                    r.on_hover_text(tr!("Щёлкните, чтобы назначить другое сочетание; правый щелчок — убрать", "Click to assign another shortcut; right-click to remove"));
+                    r.on_hover_text(tr!("Щёлкните, чтобы назначить другое сочетание; правый щелчок — убрать", "Click to assign another shortcut; right-click to remove", "Клацніть, щоб призначити інше сполучення; клацання правою кнопкою — прибрати"));
                 }
                 if keys.is_empty() && !adding {
-                    ui.label(RichText::new(tr!("нет", "none")).size(12.5).color(MUTED()));
+                    ui.label(RichText::new(tr!("нет", "none", "немає")).size(12.5).color(MUTED()));
                 }
             });
         });
@@ -602,18 +602,18 @@ pub fn page(ui: &mut egui::Ui, overrides: &mut BTreeMap<String, String>, st: &mu
                         let owner_name = map.commands[owner].name;
                         ui.add(egui::Label::new(RichText::new(quokka_domain::trf!(
                             "{} уже назначено команде «{}». Переназначить на «{}»? У «{}» это сочетание будет убрано.",
-                            "{} is already assigned to “{}”. Reassign it to “{}”? It will be removed from “{}”.",
+                            "{} is already assigned to “{}”. Reassign it to “{}”? It will be removed from “{}”.", "{} уже призначено команді «{}». Перепризначити на «{}»? У «{}» це сполучення буде прибрано.",
                             combo.label(), owner_name, name, owner_name
                         )).size(13.0).color(TEXT())).wrap());
                         ui.add_space(4.0);
                         ui.horizontal(|ui| {
-                            if super::jb_btn(ui, tr!("Переназначить", "Reassign"), true).clicked() {
+                            if super::jb_btn(ui, tr!("Переназначить", "Reassign", "Перепризначити"), true).clicked() {
                                 action = Some(Box::new(move |m, st| {
                                     m.assign(cmd_i, combo, slot);
                                     st.conflict = None;
                                 }));
                             }
-                            if super::jb_btn(ui, tr!("Отмена", "Cancel"), false).clicked() {
+                            if super::jb_btn(ui, tr!("Отмена", "Cancel", "Скасувати"), false).clicked() {
                                 action = Some(Box::new(|_, st| st.conflict = None));
                             }
                         });
@@ -625,7 +625,7 @@ pub fn page(ui: &mut egui::Ui, overrides: &mut BTreeMap<String, String>, st: &mu
         }
     }
     if group.is_none() {
-        ui.label(RichText::new(tr!("Ничего не найдено", "Nothing found")).size(13.0).color(MUTED()));
+        ui.label(RichText::new(tr!("Ничего не найдено", "Nothing found", "Нічого не знайдено")).size(13.0).color(MUTED()));
     }
     *overrides = map.overrides();
 }

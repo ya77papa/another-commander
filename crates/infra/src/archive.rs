@@ -29,7 +29,7 @@ pub fn is_member(path: &Path) -> bool {
 fn missing() -> io::Error {
     io::Error::new(
         io::ErrorKind::NotFound,
-        tr!("Объект в архиве не найден", "Archive member not found"),
+        tr!("Объект в архиве не найден", "Archive member not found", "Об’єкт в архіві не знайдено"),
     )
 }
 
@@ -131,7 +131,7 @@ pub fn read(
         if !prefix && size > limit as u64 {
             return Err(io::Error::other(tr!(
                 "Файл слишком большой для просмотра",
-                "File is too large to preview"
+                "File is too large to preview", "Файл завеликий для перегляду"
             )));
         }
         let mut out = Bounded {
@@ -158,7 +158,7 @@ pub fn read(
         if !prefix && size > limit as u64 {
             return Err(io::Error::other(tr!(
                 "Файл слишком большой для просмотра",
-                "File is too large to preview"
+                "File is too large to preview", "Файл завеликий для перегляду"
             )));
         }
         let mut data = Vec::new();
@@ -214,7 +214,7 @@ fn check_target(path: &Path) -> io::Result<()> {
             if link {
                 return Err(io::Error::other(tr!(
                     "Распаковка через ссылки запрещена",
-                    "Cannot extract through links"
+                    "Cannot extract through links", "Розпакування через посилання заборонено"
                 )));
             }
         }

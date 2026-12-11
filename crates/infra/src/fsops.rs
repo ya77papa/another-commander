@@ -16,7 +16,7 @@ fn name_of(p: &Path) -> String {
 
 fn err_msg(e: io::Error, p: &Path) -> String {
     if e.kind() == io::ErrorKind::Interrupted {
-        tr!("Отменено", "Cancelled").into()
+        tr!("Отменено", "Cancelled", "Скасовано").into()
     } else {
         format!("{}: {}", name_of(p), e)
     }
@@ -43,7 +43,7 @@ fn unique_copy_name(p: &Path) -> PathBuf {
     let ext = p.extension().map(|e| format!(".{}", e.to_string_lossy())).unwrap_or_default();
     let is_dir = p.is_dir();
     for i in 1.. {
-        let suffix = if i == 1 { tr!(" - копия", " - copy").to_string() } else { trf!(" - копия ({i})", " - copy ({i})") };
+        let suffix = if i == 1 { tr!(" - копия", " - copy", " - копія").to_string() } else { trf!(" - копия ({i})", " - copy ({i})", " - копія ({i})") };
         let cand = if is_dir {
             parent.join(format!("{}{}", name_of(p), suffix))
         } else {
@@ -91,7 +91,7 @@ fn copy_file(src: &Path, dst: &Path, len: u64, rep: &mut Reporter) -> io::Result
         if rep.check().is_err() {
             drop(w);
             let _ = fs::remove_file(dst);
-            return Err(io::Error::new(io::ErrorKind::Interrupted, tr!("Отменено", "Cancelled")));
+            return Err(io::Error::new(io::ErrorKind::Interrupted, tr!("Отменено", "Cancelled", "Скасовано")));
         }
         let n = r.read(&mut buf)?;
         if n == 0 {
@@ -176,7 +176,7 @@ fn remove_rec(p: &Path, rep: &mut Reporter) -> io::Result<()> {
 fn summary(verb: &str, n: usize, skipped: usize) -> String {
     let mut s = format!("{verb}: {}", quokka_domain::format::items_text(n as u64));
     if skipped > 0 {
-        s.push_str(&trf!(", пропущено существующих: {skipped}", ", existing skipped: {skipped}"));
+        s.push_str(&trf!(", пропущено существующих: {skipped}", ", existing skipped: {skipped}", ", пропущено наявних: {skipped}"));
     }
     s
 }
@@ -247,7 +247,7 @@ fn copy_one(src: &Path, dst: &Path, len: u64, done: &AtomicU64, cancel: &AtomicB
         if cancel.load(Ordering::Relaxed) {
             drop(w);
             let _ = fs::remove_file(dst);
-            return Err(io::Error::new(io::ErrorKind::Interrupted, tr!("Отменено", "Cancelled")));
+            return Err(io::Error::new(io::ErrorKind::Interrupted, tr!("Отменено", "Cancelled", "Скасовано")));
         }
         let n = r.read(&mut buf)?;
         if n == 0 {
@@ -310,14 +310,14 @@ fn run_plan(plan: CopyPlan, threads: usize, rep: &mut Reporter) -> Result<(), (i
     }
     if cancel.load(Ordering::Relaxed) {
         let first = files.first().map(|f| f.0.clone()).unwrap_or_default();
-        return Err((io::Error::new(io::ErrorKind::Interrupted, tr!("Отменено", "Cancelled")), first));
+        return Err((io::Error::new(io::ErrorKind::Interrupted, tr!("Отменено", "Cancelled", "Скасовано")), first));
     }
     rep.tick(true);
     Ok(())
 }
 
 pub fn start_copy(sources: Vec<PathBuf>, dest: PathBuf, overwrite: bool, waker: Waker) -> Job {
-    let title = trf!("Копирование: {}", "Copying: {}", quokka_domain::format::items_text(sources.len() as u64));
+    let title = trf!("Копирование: {}", "Copying: {}", "Копіювання: {}", quokka_domain::format::items_text(sources.len() as u64));
     Job::spawn(title, true, waker, move |rep| {
         let pairs = resolve(&sources, &dest)?;
         rep.total = pairs.iter().map(|(s, _)| tree_size(s).0).sum();
@@ -326,7 +326,7 @@ pub fn start_copy(sources: Vec<PathBuf>, dest: PathBuf, overwrite: bool, waker: 
         for (s, t) in &pairs {
             let t = if t == s { unique_copy_name(t) } else { t.clone() };
             if s.is_dir() && t.starts_with(s) {
-                return Err(trf!("Нельзя скопировать «{}» в саму себя", "Cannot copy “{}” into itself", name_of(s)));
+                return Err(trf!("Нельзя скопировать «{}» в саму себя", "Cannot copy “{}” into itself", "Не можна скопіювати «{}» саму в себе", name_of(s)));
             }
             targets.push((s.clone(), t));
         }
@@ -341,12 +341,12 @@ pub fn start_copy(sources: Vec<PathBuf>, dest: PathBuf, overwrite: bool, waker: 
                 copy_rec(s, t, overwrite, rep).map_err(|e| err_msg(e, s))?;
             }
         }
-        Ok(summary(tr!("Скопировано", "Copied"), pairs.len(), rep.skipped))
+        Ok(summary(tr!("Скопировано", "Copied", "Скопійовано"), pairs.len(), rep.skipped))
     })
 }
 
 pub fn start_move(sources: Vec<PathBuf>, dest: PathBuf, overwrite: bool, waker: Waker) -> Job {
-    let title = trf!("Перемещение: {}", "Moving: {}", quokka_domain::format::items_text(sources.len() as u64));
+    let title = trf!("Перемещение: {}", "Moving: {}", "Переміщення: {}", quokka_domain::format::items_text(sources.len() as u64));
     Job::spawn(title, false, waker, move |rep| {
         let pairs = resolve(&sources, &dest)?;
         move_pairs(&pairs, overwrite, rep)
@@ -356,7 +356,7 @@ pub fn start_move(sources: Vec<PathBuf>, dest: PathBuf, overwrite: bool, waker: 
 /// Undo of a move: each `(current, original)` goes back to `original`. Items whose
 /// original place is taken again are skipped, nothing is overwritten.
 pub fn start_move_back(pairs: Vec<(PathBuf, PathBuf)>, waker: Waker) -> Job {
-    let title = trf!("Отмена перемещения: {}", "Undoing move: {}", quokka_domain::format::items_text(pairs.len() as u64));
+    let title = trf!("Отмена перемещения: {}", "Undoing move: {}", "Скасування переміщення: {}", quokka_domain::format::items_text(pairs.len() as u64));
     Job::spawn(title, false, waker, move |rep| {
         for (_, original) in &pairs {
             if let Some(parent) = original.parent() {
@@ -389,7 +389,7 @@ fn move_pairs(pairs: &[(PathBuf, PathBuf)], overwrite: bool, rep: &mut Reporter)
             continue;
         }
         if s.is_dir() && t.starts_with(s) {
-            return Err(trf!("Нельзя переместить «{}» в саму себя", "Cannot move “{}” into itself", name_of(s)));
+            return Err(trf!("Нельзя переместить «{}» в саму себя", "Cannot move “{}” into itself", "Не можна перемістити «{}» саму в себе", name_of(s)));
         }
         let mut merged = false;
         if t.exists() {
@@ -426,18 +426,18 @@ fn move_pairs(pairs: &[(PathBuf, PathBuf)], overwrite: bool, rep: &mut Reporter)
     }
     rep.done = rep.total;
     rep.tick(true);
-    Ok(summary(tr!("Перемещено", "Moved"), moved, rep.skipped))
+    Ok(summary(tr!("Перемещено", "Moved", "Переміщено"), moved, rep.skipped))
 }
 
 pub fn start_delete(sources: Vec<PathBuf>, waker: Waker) -> Job {
-    let title = trf!("Удаление: {}", "Deleting: {}", quokka_domain::format::items_text(sources.len() as u64));
+    let title = trf!("Удаление: {}", "Deleting: {}", "Видалення: {}", quokka_domain::format::items_text(sources.len() as u64));
     Job::spawn(title, false, waker, move |rep| {
         rep.total = sources.iter().map(|s| tree_size(s).1).sum();
         rep.tick(true);
         for s in &sources {
             remove_rec(s, rep).map_err(|e| err_msg(e, s))?;
         }
-        Ok(summary(tr!("Удалено", "Deleted"), sources.len(), 0))
+        Ok(summary(tr!("Удалено", "Deleted", "Видалено"), sources.len(), 0))
     })
 }
 
@@ -466,7 +466,7 @@ fn zip_rec(z: &mut crate::zip::ZipWriter, src: &Path, name: &str, out: &Path, re
             rep.done += n;
             rep.tick(false);
             if cancel.load(Ordering::Relaxed) {
-                Err(io::Error::new(io::ErrorKind::Interrupted, tr!("Отменено", "Cancelled")))
+                Err(io::Error::new(io::ErrorKind::Interrupted, tr!("Отменено", "Cancelled", "Скасовано")))
             } else {
                 Ok(())
             }
@@ -476,7 +476,7 @@ fn zip_rec(z: &mut crate::zip::ZipWriter, src: &Path, name: &str, out: &Path, re
 
 /// Pack `sources` into a new ZIP file at `dest`.
 pub fn start_zip(sources: Vec<PathBuf>, dest: PathBuf, waker: Waker) -> Job {
-    let title = trf!("Архивация: {}", "Zipping: {}", quokka_domain::format::items_text(sources.len() as u64));
+    let title = trf!("Архивация: {}", "Zipping: {}", "Архівування: {}", quokka_domain::format::items_text(sources.len() as u64));
     Job::spawn(title, true, waker, move |rep| {
         rep.total = sources.iter().map(|s| tree_size(s).0).sum();
         rep.tick(true);
@@ -489,16 +489,16 @@ pub fn start_zip(sources: Vec<PathBuf>, dest: PathBuf, waker: Waker) -> Job {
         })();
         if let Err(e) = result {
             let _ = fs::remove_file(&dest);
-            return Err(if e.kind() == io::ErrorKind::Interrupted { tr!("Отменено", "Cancelled").into() } else { format!("{}: {}", name_of(&dest), e) });
+            return Err(if e.kind() == io::ErrorKind::Interrupted { tr!("Отменено", "Cancelled", "Скасовано").into() } else { format!("{}: {}", name_of(&dest), e) });
         }
         let size = fs::metadata(&dest).map(|m| m.len()).unwrap_or(0);
-        Ok(trf!("Создан архив «{}» ({})", "Archive “{}” created ({})", name_of(&dest), quokka_domain::format::format_size(size)))
+        Ok(trf!("Создан архив «{}» ({})", "Archive “{}” created ({})", "Створено архів «{}» ({})", name_of(&dest), quokka_domain::format::format_size(size)))
     })
 }
 
 /// Extract every entry of `archive` into the folder `dest` (created if missing).
 pub fn start_unzip(archive: PathBuf, dest: PathBuf, overwrite: bool, waker: Waker) -> Job {
-    let title = trf!("Распаковка: {}", "Extracting: {}", name_of(&archive));
+    let title = trf!("Распаковка: {}", "Extracting: {}", "Розпакування: {}", name_of(&archive));
     Job::spawn(title, true, waker, move |rep| {
         let fail = |e: io::Error| format!("{}: {}", name_of(&archive), e);
         let mut z = crate::zip::ZipReader::open(&archive).map_err(fail)?;
@@ -536,7 +536,7 @@ pub fn start_unzip(archive: PathBuf, dest: PathBuf, overwrite: bool, waker: Wake
                     rep.done += n;
                     rep.tick(false);
                     if cancel.load(Ordering::Relaxed) {
-                        Err(io::Error::new(io::ErrorKind::Interrupted, tr!("Отменено", "Cancelled")))
+                        Err(io::Error::new(io::ErrorKind::Interrupted, tr!("Отменено", "Cancelled", "Скасовано")))
                     } else {
                         Ok(())
                     }
@@ -555,12 +555,12 @@ pub fn start_unzip(archive: PathBuf, dest: PathBuf, overwrite: bool, waker: Wake
         }
         rep.done = rep.total;
         rep.tick(true);
-        let mut s = trf!("Распаковано из «{}»: {}", "Extracted from “{}”: {}", name_of(&archive), quokka_domain::format::items_text(files as u64));
+        let mut s = trf!("Распаковано из «{}»: {}", "Extracted from “{}”: {}", "Розпаковано з «{}»: {}", name_of(&archive), quokka_domain::format::items_text(files as u64));
         if rep.skipped > 0 {
-            s.push_str(&trf!(", пропущено существующих: {}", ", existing skipped: {}", rep.skipped));
+            s.push_str(&trf!(", пропущено существующих: {}", ", existing skipped: {}", ", пропущено наявних: {}", rep.skipped));
         }
         if unsafe_names > 0 {
-            s.push_str(&trf!(", пропущено небезопасных путей: {unsafe_names}", ", unsafe paths skipped: {unsafe_names}"));
+            s.push_str(&trf!(", пропущено небезопасных путей: {unsafe_names}", ", unsafe paths skipped: {unsafe_names}", ", пропущено небезпечних шляхів: {unsafe_names}"));
         }
         Ok(s)
     })
@@ -588,10 +588,10 @@ fn recycle_one(p: &Path) -> io::Result<()> {
     op.fFlags = (FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_NOERRORUI | FOF_SILENT) as _;
     let rc = unsafe { SHFileOperationW(&mut op) };
     if rc != 0 {
-        return Err(io::Error::new(io::ErrorKind::Other, trf!("не удалось переместить в корзину (код {rc:#x})", "failed to move to Recycle Bin (code {rc:#x})")));
+        return Err(io::Error::new(io::ErrorKind::Other, trf!("не удалось переместить в корзину (код {rc:#x})", "failed to move to Recycle Bin (code {rc:#x})", "не вдалося перемістити до кошика (код {rc:#x})")));
     }
     if op.fAnyOperationsAborted != 0 {
-        return Err(io::Error::new(io::ErrorKind::Interrupted, tr!("Отменено", "Cancelled")));
+        return Err(io::Error::new(io::ErrorKind::Interrupted, tr!("Отменено", "Cancelled", "Скасовано")));
     }
     Ok(())
 }
@@ -609,14 +609,14 @@ fn com_init() {
 
 #[cfg(not(windows))]
 fn recycle_one(_p: &Path) -> io::Result<()> {
-    Err(io::Error::new(io::ErrorKind::Unsupported, tr!("корзина доступна только в Windows", "Recycle Bin is only available on Windows")))
+    Err(io::Error::new(io::ErrorKind::Unsupported, tr!("корзина доступна только в Windows", "Recycle Bin is only available on Windows", "кошик доступний лише у Windows")))
 }
 
 /// Whether "delete" can go to the Recycle Bin on this platform.
 pub const HAS_RECYCLE_BIN: bool = cfg!(windows);
 
 pub fn start_recycle(sources: Vec<PathBuf>, waker: Waker) -> Job {
-    let title = trf!("Перемещение в корзину: {}", "Moving to Recycle Bin: {}", quokka_domain::format::items_text(sources.len() as u64));
+    let title = trf!("Перемещение в корзину: {}", "Moving to Recycle Bin: {}", "Переміщення до кошика: {}", quokka_domain::format::items_text(sources.len() as u64));
     Job::spawn(title, false, waker, move |rep| {
         rep.total = sources.len() as u64;
         rep.tick(true);
@@ -629,7 +629,7 @@ pub fn start_recycle(sources: Vec<PathBuf>, waker: Waker) -> Job {
         }
         rep.done = rep.total;
         rep.tick(true);
-        Ok(summary(tr!("Перемещено в корзину", "Moved to Recycle Bin"), sources.len(), 0))
+        Ok(summary(tr!("Перемещено в корзину", "Moved to Recycle Bin", "Переміщено до кошика"), sources.len(), 0))
     })
 }
 
@@ -667,14 +667,14 @@ fn unrecycle_one(original: &Path) -> io::Result<()> {
     let target = shell_path(original)?;
     let target_path = PathBuf::from(&target);
     if target_path.exists() {
-        return Err(io::Error::new(io::ErrorKind::AlreadyExists, tr!("на этом месте уже есть файл с таким именем", "a file with this name already exists at this location")));
+        return Err(io::Error::new(io::ErrorKind::AlreadyExists, tr!("на этом месте уже есть файл с таким именем", "a file with this name already exists at this location", "на цьому місці вже є файл із таким ім’ям")));
     }
     let root = target_path
         .ancestors()
         .last()
         .map(Path::to_path_buf)
         .filter(|r| !r.as_os_str().is_empty())
-        .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, tr!("не удалось определить диск", "failed to determine the drive")))?;
+        .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, tr!("не удалось определить диск", "failed to determine the drive", "не вдалося визначити диск")))?;
     let bin = root.join("$Recycle.Bin");
     let want = target.to_lowercase();
     // newest matching entry wins: the same path may have been deleted several times
@@ -693,7 +693,7 @@ fn unrecycle_one(original: &Path) -> io::Result<()> {
             }
         }
     }
-    let (_, index) = best.ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, tr!("не найдено в корзине", "not found in Recycle Bin")))?;
+    let (_, index) = best.ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, tr!("не найдено в корзине", "not found in Recycle Bin", "не знайдено в кошику")))?;
     let data_name = format!("$R{}", &index.file_name().unwrap().to_string_lossy()[2..]);
     let data = index.with_file_name(data_name);
     if let Some(parent) = target_path.parent() {
@@ -706,12 +706,12 @@ fn unrecycle_one(original: &Path) -> io::Result<()> {
 
 #[cfg(not(windows))]
 fn unrecycle_one(_p: &Path) -> io::Result<()> {
-    Err(io::Error::new(io::ErrorKind::Unsupported, tr!("корзина доступна только в Windows", "Recycle Bin is only available on Windows")))
+    Err(io::Error::new(io::ErrorKind::Unsupported, tr!("корзина доступна только в Windows", "Recycle Bin is only available on Windows", "кошик доступний лише у Windows")))
 }
 
 /// Restore items previously sent to the Recycle Bin by [`start_recycle`].
 pub fn start_unrecycle(originals: Vec<PathBuf>, waker: Waker) -> Job {
-    let title = trf!("Восстановление из корзины: {}", "Restoring from Recycle Bin: {}", quokka_domain::format::items_text(originals.len() as u64));
+    let title = trf!("Восстановление из корзины: {}", "Restoring from Recycle Bin: {}", "Відновлення з кошика: {}", quokka_domain::format::items_text(originals.len() as u64));
     Job::spawn(title, false, waker, move |rep| {
         rep.total = originals.len() as u64;
         rep.tick(true);
@@ -729,10 +729,10 @@ pub fn start_unrecycle(originals: Vec<PathBuf>, waker: Waker) -> Job {
         rep.tick(true);
         let restored = originals.len() - errors.len();
         match errors.first() {
-            None => Ok(summary(tr!("Восстановлено", "Restored"), restored, 0)),
-            Some(first) if errors.len() == 1 && restored == 0 => Err(trf!("Не удалось восстановить {first}", "Failed to restore {first}")),
+            None => Ok(summary(tr!("Восстановлено", "Restored", "Відновлено"), restored, 0)),
+            Some(first) if errors.len() == 1 && restored == 0 => Err(trf!("Не удалось восстановить {first}", "Failed to restore {first}", "Не вдалося відновити {first}")),
             Some(first) => Err(trf!(
-                "Восстановлено: {}, не удалось: {} ({first})", "Restored: {}, failed: {} ({first})",
+                "Восстановлено: {}, не удалось: {} ({first})", "Restored: {}, failed: {} ({first})", "Відновлено: {}, не вдалося: {} ({first})",
                 quokka_domain::format::items_text(restored as u64),
                 errors.len()
             )),
@@ -745,7 +745,7 @@ pub fn default_editor_hint() -> &'static str {
     if cfg!(windows) {
         "notepad.exe"
     } else {
-        tr!("$VISUAL / $EDITOR или системная программа", "$VISUAL / $EDITOR or the system program")
+        tr!("$VISUAL / $EDITOR или системная программа", "$VISUAL / $EDITOR or the system program", "$VISUAL / $EDITOR або системна програма")
     }
 }
 
@@ -801,7 +801,7 @@ pub fn open_in_editor(editor: &str, path: &Path) -> io::Result<()> {
     } else {
         let mut words = split_command(&cmd);
         if words.is_empty() {
-            return Err(io::Error::new(io::ErrorKind::InvalidInput, tr!("не задана программа", "no program specified")));
+            return Err(io::Error::new(io::ErrorKind::InvalidInput, tr!("не задана программа", "no program specified", "не задано програму")));
         }
         let program = words.remove(0);
         (program, words)
@@ -824,7 +824,7 @@ pub fn open_in_editor(editor: &str, path: &Path) -> io::Result<()> {
     }
     command.spawn().map(|_| ()).map_err(|e| {
         if e.kind() == io::ErrorKind::NotFound {
-            io::Error::new(e.kind(), trf!("программа «{program}» не найдена", "program “{program}” not found"))
+            io::Error::new(e.kind(), trf!("программа «{program}» не найдена", "program “{program}” not found", "програму «{program}» не знайдено"))
         } else {
             e
         }
@@ -911,7 +911,7 @@ fn start_remote(spec: &OpSpec, waker: Waker) -> Option<Job> {
                     }
                     crate::xfer::move_items(std::slice::from_ref(from), to, false, rep)?;
                 }
-                Ok(tr!("Перемещение отменено", "Move undone").into())
+                Ok(tr!("Перемещение отменено", "Move undone", "Переміщення скасовано").into())
             })
         }
         _ => return None,
@@ -1073,7 +1073,7 @@ mod tests {
 
 /// ZIP folders are read-only; only Copy may read virtual members.
 pub fn validate_operation(spec: &OpSpec) -> Result<(), String> {
-    let readonly = || Err(tr!("Архив открыт только для чтения. F5 — извлечь выбранное в обычную папку.", "Archive is read-only. F5 extracts selected items to a regular folder.").into());
+    let readonly = || Err(tr!("Архив открыт только для чтения. F5 — извлечь выбранное в обычную папку.", "Archive is read-only. F5 extracts selected items to a regular folder.", "Архів відкрито лише для читання. F5 — розпакувати вибране у звичайну папку.").into());
     let (sources, dest, allow_members): (&[PathBuf], Option<&Path>, bool) = match spec {
         OpSpec::Copy { sources, dest, .. } => (sources, Some(dest), true),
         OpSpec::Move { sources, dest, .. } | OpSpec::Zip { sources, dest } | OpSpec::ConvertImages { sources, dest: Some(dest), .. } => (sources, Some(dest), false),
@@ -1083,7 +1083,7 @@ pub fn validate_operation(spec: &OpSpec) -> Result<(), String> {
         _ => return Ok(()),
     };
     if matches!(spec, OpSpec::Zip { .. } | OpSpec::Unzip { .. }) && crate::xfer::involves_remote(sources, dest) {
-        return Err(tr!("Архивы на сервере не поддерживаются — сначала скопируйте файлы на диск.", "Archives on a server are not supported — copy the files to a local disk first.").into());
+        return Err(tr!("Архивы на сервере не поддерживаются — сначала скопируйте файлы на диск.", "Archives on a server are not supported — copy the files to a local disk first.", "Архіви на сервері не підтримуються — спершу скопіюйте файли на диск.").into());
     }
     if dest.is_some_and(|d| crate::archive::location(d).is_some()) { return readonly(); }
     if !allow_members && sources.iter().any(|s| crate::archive::is_member(s)) { return readonly(); }
@@ -1095,12 +1095,12 @@ pub fn validate_operation(spec: &OpSpec) -> Result<(), String> {
 pub fn open_terminal(path: &Path) -> io::Result<()> {
     let archive = crate::archive::location(path);
     let folder = archive.as_ref().and_then(|(a, _)| a.parent()).unwrap_or(path);
-    if !folder.is_dir() { return Err(io::Error::new(io::ErrorKind::NotADirectory, tr!("Сначала откройте папку", "Open a folder first"))); }
+    if !folder.is_dir() { return Err(io::Error::new(io::ErrorKind::NotADirectory, tr!("Сначала откройте папку", "Open a folder first", "Спершу відкрийте папку"))); }
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
         // CREATE_NEW_CONSOLE gives this explicitly requested interactive terminal
-        // its own visible window (Quokka is a GUI executable).
+        // its own visible window (Another Commander is a GUI executable).
         std::process::Command::new("powershell.exe").args(["-NoLogo", "-NoExit"])
             .current_dir(folder).creation_flags(0x00000010).spawn()?;
     }

@@ -123,12 +123,12 @@ pub(super) fn tab_strip(ui: &mut Ui, side: &mut Side, active: bool, idx: usize, 
         resp.context_menu(|ui| {
             menu_style(ui, 260.0);
             menu_title(ui, &side.tabs[i].title());
-            let other = if idx == 0 { tr!("Открыть в правой панели", "Open in right pane") } else { tr!("Открыть в левой панели", "Open in left pane") };
+            let other = if idx == 0 { tr!("Открыть в правой панели", "Open in right pane", "Відкрити в правій панелі") } else { tr!("Открыть в левой панели", "Open in left pane", "Відкрити в лівій панелі") };
             if menu_item_icon(ui, Some(Glyph::Columns), other, "", true, false).clicked() {
                 out.actions.push(Action::OpenInOtherPane(idx, path.clone()));
                 ui.close();
             }
-            if menu_item_icon(ui, Some(Glyph::Plus), tr!("Дублировать вкладку", "Duplicate tab"), "", true, false).clicked() {
+            if menu_item_icon(ui, Some(Glyph::Plus), tr!("Дублировать вкладку", "Duplicate tab", "Дублювати вкладку"), "", true, false).clicked() {
                 select = Some(i);
                 duplicate = Some(i);
                 ui.close();
@@ -136,9 +136,9 @@ pub(super) fn tab_strip(ui: &mut Ui, side: &mut Side, active: bool, idx: usize, 
             if let Some((site, _)) = quokka_domain::remote::split(&path) {
                 menu_sep(ui);
                 let text = if is_device(&path) {
-                    trf!("Отключить {}", "Disconnect {}", site.host)
+                    trf!("Отключить {}", "Disconnect {}", "Відключити {}", site.host)
                 } else {
-                    trf!("Отключиться от {}", "Disconnect from {}", site.host)
+                    trf!("Отключиться от {}", "Disconnect from {}", "Відключитися від {}", site.host)
                 };
                 if menu_item_icon(ui, Some(Glyph::Unpack), &text, "", true, true).clicked() {
                     out.actions.push(Action::DisconnectFrom(path.clone()));
@@ -146,7 +146,7 @@ pub(super) fn tab_strip(ui: &mut Ui, side: &mut Side, active: bool, idx: usize, 
                 }
             }
             menu_sep(ui);
-            if menu_item_icon(ui, Some(Glyph::Close), tr!("Закрыть вкладку", "Close tab"), "Ctrl+W", n > 1, false).clicked() {
+            if menu_item_icon(ui, Some(Glyph::Close), tr!("Закрыть вкладку", "Close tab", "Закрити вкладку"), "Ctrl+W", n > 1, false).clicked() {
                 close = Some(i);
                 ui.close();
             }
@@ -182,7 +182,7 @@ pub(super) fn tab_strip(ui: &mut Ui, side: &mut Side, active: bool, idx: usize, 
         p.rect_filled(pr, rad(6.0), HOVER());
     }
     icons::glyph(&p, pr.shrink(5.0), Glyph::Plus, TEXT_SOFT());
-    if presp.on_hover_text(tr!("Новая вкладка (Ctrl+T)", "New tab (Ctrl+T)")).clicked() {
+    if presp.on_hover_text(tr!("Новая вкладка (Ctrl+T)", "New tab (Ctrl+T)", "Нова вкладка (Ctrl+T)")).clicked() {
         out.actions.push(Action::NewTab);
     }
 
@@ -195,7 +195,7 @@ pub(super) fn tab_strip(ui: &mut Ui, side: &mut Side, active: bool, idx: usize, 
         }
         icons::glyph(&p, lr.shrink(6.0), Glyph::ChevronDown, TEXT_SOFT());
         let popup = Id::unique(("tab-list-popup", idx));
-        if lresp.clone().on_hover_text(trf!("Все вкладки ({n})", "All tabs ({n})")).clicked() {
+        if lresp.clone().on_hover_text(trf!("Все вкладки ({n})", "All tabs ({n})", "Усі вкладки ({n})")).clicked() {
             egui::Popup::toggle_id(ui.ctx(), popup);
         }
         egui::Popup::from_response(&lresp).id(popup).open_memory(None).close_behavior(egui::PopupCloseBehavior::CloseOnClick).show(|ui| {
@@ -258,7 +258,7 @@ pub(super) fn toolbar(ui: &mut Ui, panel: &mut Panel, idx: usize, rect: Rect, ou
     x += 12.0;
 
     let rr = Rect::from_min_size(pos2(rect.right() - 10.0 - b, cy - b / 2.0), vec2(b, b));
-    if tool_btn(ui, rr, Id::unique(("tool", idx, 9)), Glyph::Refresh, true).on_hover_text(tr!("Обновить (Ctrl+R)", "Refresh (Ctrl+R)")).clicked() {
+    if tool_btn(ui, rr, Id::unique(("tool", idx, 9)), Glyph::Refresh, true).on_hover_text(tr!("Обновить (Ctrl+R)", "Refresh (Ctrl+R)", "Оновити (Ctrl+R)")).clicked() {
         out.actions.push(Action::Refresh);
     }
 
@@ -296,7 +296,7 @@ pub(super) fn toolbar(ui: &mut Ui, panel: &mut Panel, idx: usize, rect: Rect, ou
     // segments
     let mut segs: Vec<(String, PathBuf)> = Vec::new();
     if cfg!(windows) {
-        segs.push((tr!("Этот компьютер", "This PC").into(), PathBuf::new()));
+        segs.push((tr!("Этот компьютер", "This PC", "Цей ПК").into(), PathBuf::new()));
     }
     if let Some(c) = remote::crumbs(&panel.path) {
         segs.extend(c);
@@ -350,7 +350,7 @@ pub(super) fn toolbar(ui: &mut Ui, panel: &mut Panel, idx: usize, rect: Rect, ou
         p.rect_filled(dr, rad(6.0), HOVER());
     }
     icons::glyph(&p, dr.shrink(4.0), Glyph::ChevronDown, TEXT_SOFT());
-    if dresp.on_hover_text(tr!("Ввести путь (Ctrl+L)", "Enter path (Ctrl+L)")).clicked() {
+    if dresp.on_hover_text(tr!("Ввести путь (Ctrl+L)", "Enter path (Ctrl+L)", "Ввести шлях (Ctrl+L)")).clicked() {
         out.actions.push(Action::EditPath);
     }
 }
@@ -368,7 +368,7 @@ pub(super) fn footer(ui: &mut Ui, panel: &Panel, rect: Rect) {
             .text(
                 pos2(x + 24.0, cy),
                 Align2::LEFT_CENTER,
-                trf!("Выбрано: {} ({})", "Selected: {} ({})", panel.marked.len(), format_size(panel.marked_size())),
+                trf!("Выбрано: {} ({})", "Selected: {} ({})", "Вибрано: {} ({})", panel.marked.len(), format_size(panel.marked_size())),
                 regular(14.0),
                 MARKED_FG(),
             )
@@ -376,19 +376,19 @@ pub(super) fn footer(ui: &mut Ui, panel: &Panel, rect: Rect) {
     }
     if panel.is_loading() {
         p.line_segment([pos2(x + 12.0, cy - 9.0), pos2(x + 12.0, cy + 9.0)], Stroke::new(1.0, BORDER()));
-        x = p.text(pos2(x + 24.0, cy), Align2::LEFT_CENTER, tr!("Загрузка…", "Loading…"), regular(14.0), MUTED()).right();
+        x = p.text(pos2(x + 24.0, cy), Align2::LEFT_CENTER, tr!("Загрузка…", "Loading…", "Завантаження…"), regular(14.0), MUTED()).right();
     }
     let _ = x;
     let mut rx = rect.right() - 16.0;
     if !panel.is_pc() {
-        let r = p.text(pos2(rx, cy), Align2::RIGHT_CENTER, trf!("Всего {}", "Total {}", format_size(panel.bytes)), regular(14.0), TEXT_SOFT());
+        let r = p.text(pos2(rx, cy), Align2::RIGHT_CENTER, trf!("Всего {}", "Total {}", "Усього {}", format_size(panel.bytes)), regular(14.0), TEXT_SOFT());
         rx = r.left() - 12.0;
         if let Some((total, free)) = panel.disk {
             p.line_segment([pos2(rx, cy - 9.0), pos2(rx, cy + 9.0)], Stroke::new(1.0, BORDER()));
             let used = 1.0 - free as f32 / total.max(1) as f32;
             let br = Rect::from_min_size(pos2(rx - 12.0 - 60.0, cy - 3.0), vec2(60.0, 6.0));
             icons::bar(&p, br, used, if used > 0.9 { RED } else { BLUE() });
-            p.text(pos2(br.left() - 8.0, cy), Align2::RIGHT_CENTER, trf!("Свободно {}", "{} free", format_size(free)), regular(14.0), TEXT_SOFT());
+            p.text(pos2(br.left() - 8.0, cy), Align2::RIGHT_CENTER, trf!("Свободно {}", "{} free", "Вільно {}", format_size(free)), regular(14.0), TEXT_SOFT());
         }
     }
 }

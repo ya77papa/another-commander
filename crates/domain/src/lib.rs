@@ -1,4 +1,4 @@
-//! Domain layer of Quokka: plain data and rules about files, independent of the
+//! Domain layer of Another Commander: plain data and rules about files, independent of the
 //! file system, the operating system and the UI. Every other crate depends on this
 //! one; it depends on nothing of ours.
 

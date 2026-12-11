@@ -7,13 +7,13 @@ chrono = { version = "0.4", default-features = false, features = ["clock"] }
 regex = "1"
 
 [package]
-name = "quokka-file-manager"
+name = "another-commander"
 version = "0.5.0"
 edition = "2024"
-description = "Quokka — a dual-pane file manager with F1–F12 hotkeys"
+description = "Another Commander — a dual-pane file manager with F1–F12 hotkeys"
 
 [[bin]]
-name = "quokka"
+name = "another-commander"
 path = "src/main.rs"
 
 [dependencies]
@@ -29,7 +29,6 @@ raw-window-handle = "0.6"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp", "gif", "webp", "ico"] }
 
 [build-dependencies]
-resvg = { version = "0.50", default-features = false }
 image = { version = "0.25", default-features = false, features = ["png", "ico"] }
 winresource = "0.1"
 

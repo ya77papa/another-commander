@@ -563,7 +563,7 @@ mod imp {
 pub(crate) fn not_connected(site: &Site) -> io::Error {
     io::Error::new(
         io::ErrorKind::NotConnected,
-        quokka_domain::trf!("Устройство «{}» не подключено", "Device “{}” is not connected", site.host),
+        quokka_domain::trf!("Устройство «{}» не подключено", "Device “{}” is not connected", "Пристрій «{}» не підключено", site.host),
     )
 }
 
@@ -734,7 +734,7 @@ impl Remote {
             None => return Err(io::ErrorKind::InvalidInput.into()),
         };
         if dir == "/" {
-            return Err(io::Error::new(io::ErrorKind::PermissionDenied, quokka_domain::tr!("Файлы нельзя класть в корень устройства — откройте его хранилище", "Files cannot be put in the device root — open one of its storages")));
+            return Err(io::Error::new(io::ErrorKind::PermissionDenied, quokka_domain::tr!("Файлы нельзя класть в корень устройства — откройте его хранилище", "Files cannot be put in the device root — open one of its storages", "Файли не можна класти в корінь пристрою — відкрийте його сховище")));
         }
         let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
         let tmpdir = std::env::temp_dir().join(format!("quokka-mtp-{}-{stamp}", std::process::id()));

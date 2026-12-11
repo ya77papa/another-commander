@@ -82,19 +82,19 @@ pub(super) fn dedupe_paste(
 
 pub(super) fn clipboard_operation(files: crate::clipboard::Files, dest: &std::path::Path) -> Result<OpSpec, String> {
     if dest.as_os_str().is_empty() || !dest.is_dir() {
-        return Err(tr!("Откройте папку для вставки файлов", "Open a folder to paste files").into());
+        return Err(tr!("Откройте папку для вставки файлов", "Open a folder to paste files", "Відкрийте папку для вставлення файлів").into());
     }
-    let dest = fs::canonicalize(dest).map_err(|e| trf!("Не удалось открыть папку: {e}", "Failed to open the folder: {e}"))?;
+    let dest = fs::canonicalize(dest).map_err(|e| trf!("Не удалось открыть папку: {e}", "Failed to open the folder: {e}", "Не вдалося відкрити папку: {e}"))?;
     let mut sources = Vec::new();
     for path in files.paths {
         let source = fs::canonicalize(&path).map_err(|e| format!("{}: {e}", path.display()))?;
         if source.is_dir() && dest.starts_with(&source) {
-            return Err(tr!("Нельзя вставить папку в саму себя или в её подпапку", "Cannot paste a folder into itself or its subfolder").into());
+            return Err(tr!("Нельзя вставить папку в саму себя или в её подпапку", "Cannot paste a folder into itself or its subfolder", "Не можна вставити папку саму в себе або в її підпапку").into());
         }
         if files.cut && source.parent() == Some(dest.as_path()) { continue; }
         if !sources.contains(&source) { sources.push(source); }
     }
-    if sources.is_empty() { return Err(tr!("Нет файлов для вставки в эту папку", "No files to paste into this folder").into()); }
+    if sources.is_empty() { return Err(tr!("Нет файлов для вставки в эту папку", "No files to paste into this folder", "Немає файлів для вставлення в цю папку").into()); }
     Ok(if files.cut {
         OpSpec::Move { sources, dest, overwrite: false }
     } else {

@@ -168,7 +168,7 @@ impl Panel {
             return self.results_label.clone();
         }
         if self.is_pc() {
-            return tr!("Этот компьютер", "This PC").into();
+            return tr!("Этот компьютер", "This PC", "Цей ПК").into();
         }
         match self.path.file_name() {
             Some(n) => n.to_string_lossy().into_owned(),

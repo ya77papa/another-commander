@@ -67,16 +67,16 @@ impl ImageFormat {
     /// One-line description for the format picker.
     pub fn hint(self) -> &'static str {
         match self {
-            ImageFormat::Jpeg => tr!("Фото, с потерями, без прозрачности", "Photos, lossy, no transparency"),
-            ImageFormat::Png => tr!("Без потерь, прозрачность", "Lossless, transparency"),
-            ImageFormat::Webp => tr!("С потерями или без, прозрачность", "Lossy or lossless, transparency"),
-            ImageFormat::Avif => tr!("Самый компактный, медленное сжатие", "Smallest files, slow to encode"),
-            ImageFormat::Bmp => tr!("Без сжатия", "Uncompressed"),
-            ImageFormat::Tiff => tr!("Без потерь, для печати", "Lossless, for print"),
-            ImageFormat::Gif => tr!("256 цветов", "256 colors"),
-            ImageFormat::Ico => tr!("Значок, до 256×256", "Icon, up to 256×256"),
-            ImageFormat::Tga => tr!("Без сжатия, прозрачность", "Uncompressed, transparency"),
-            ImageFormat::Qoi => tr!("Без потерь, очень быстрый", "Lossless, very fast"),
+            ImageFormat::Jpeg => tr!("Фото, с потерями, без прозрачности", "Photos, lossy, no transparency", "Фото, із втратами, без прозорості"),
+            ImageFormat::Png => tr!("Без потерь, прозрачность", "Lossless, transparency", "Без втрат, прозорість"),
+            ImageFormat::Webp => tr!("С потерями или без, прозрачность", "Lossy or lossless, transparency", "Із втратами чи без, прозорість"),
+            ImageFormat::Avif => tr!("Самый компактный, медленное сжатие", "Smallest files, slow to encode", "Найкомпактніший, повільне стиснення"),
+            ImageFormat::Bmp => tr!("Без сжатия", "Uncompressed", "Без стиснення"),
+            ImageFormat::Tiff => tr!("Без потерь, для печати", "Lossless, for print", "Без втрат, для друку"),
+            ImageFormat::Gif => tr!("256 цветов", "256 colors", "256 кольорів"),
+            ImageFormat::Ico => tr!("Значок, до 256×256", "Icon, up to 256×256", "Піктограма, до 256×256"),
+            ImageFormat::Tga => tr!("Без сжатия, прозрачность", "Uncompressed, transparency", "Без стиснення, прозорість"),
+            ImageFormat::Qoi => tr!("Без потерь, очень быстрый", "Lossless, very fast", "Без втрат, дуже швидкий"),
         }
     }
 
@@ -114,9 +114,9 @@ impl PngLevel {
 
     pub fn label(self) -> &'static str {
         match self {
-            PngLevel::Fast => tr!("Быстро", "Fast"),
-            PngLevel::Default => tr!("Обычно", "Default"),
-            PngLevel::Best => tr!("Сильное сжатие", "Best compression"),
+            PngLevel::Fast => tr!("Быстро", "Fast", "Швидко"),
+            PngLevel::Default => tr!("Обычно", "Default", "Звичайно"),
+            PngLevel::Best => tr!("Сильное сжатие", "Best compression", "Сильне стиснення"),
         }
     }
 }
@@ -165,7 +165,7 @@ impl ConvertOptions {
     pub fn describe(&self) -> String {
         let f = self.format;
         if f == ImageFormat::Webp && self.lossless {
-            format!("{} {}", f.label(), tr!("без потерь", "lossless"))
+            format!("{} {}", f.label(), tr!("без потерь", "lossless", "без втрат"))
         } else if f.has_quality() {
             format!("{} {}%", f.label(), self.quality())
         } else {

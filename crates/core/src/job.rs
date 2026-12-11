@@ -47,7 +47,7 @@ impl Job {
                 Err(TryRecvError::Empty) => break,
                 Err(TryRecvError::Disconnected) => {
                     if self.finished.is_none() {
-                        self.finished = Some(Err(tr!("Операция прервана", "Operation aborted").into()));
+                        self.finished = Some(Err(tr!("Операция прервана", "Operation aborted", "Операцію перервано").into()));
                     }
                     break;
                 }
@@ -86,14 +86,14 @@ impl Job {
         // hooks) can need far more stack than Rust's 2 MB default for spawned threads
         let spawned = thread::Builder::new().name("quokka-job".into()).stack_size(32 * 1024 * 1024).spawn(move || {
             let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(&mut rep)))
-                .unwrap_or_else(|e| Err(trf!("Внутренняя ошибка: {}", "Internal error: {}", panic_text(&e))));
+                .unwrap_or_else(|e| Err(trf!("Внутренняя ошибка: {}", "Internal error: {}", "Внутрішня помилка: {}", panic_text(&e))));
             let moved = std::mem::take(&mut rep.moved);
             let _ = rep.tx.send(Msg::Done(r, moved));
             rep.waker.wake();
         });
         if let Err(e) = spawned {
             let (tx2, rx2) = mpsc::channel();
-            let _ = tx2.send(Msg::Done(Err(trf!("Не удалось запустить операцию: {e}", "Failed to start the operation: {e}")), Vec::new()));
+            let _ = tx2.send(Msg::Done(Err(trf!("Не удалось запустить операцию: {e}", "Failed to start the operation: {e}", "Не вдалося запустити операцію: {e}")), Vec::new()));
             return Job { title, bytes, rx: rx2, cancel, done: 0, total: 0, current: String::new(), finished: None, moved: Vec::new() };
         }
         Job { title, bytes, rx, cancel, done: 0, total: 0, current: String::new(), finished: None, moved: Vec::new() }
@@ -129,7 +129,7 @@ impl Reporter {
     /// `Err(Interrupted)` once the user cancelled the job.
     pub fn check(&self) -> io::Result<()> {
         if self.cancel.load(Ordering::Relaxed) {
-            Err(io::Error::new(io::ErrorKind::Interrupted, tr!("Отменено", "Cancelled")))
+            Err(io::Error::new(io::ErrorKind::Interrupted, tr!("Отменено", "Cancelled", "Скасовано")))
         } else {
             Ok(())
         }
@@ -140,7 +140,7 @@ pub fn panic_text(e: &Box<dyn std::any::Any + Send>) -> String {
     e.downcast_ref::<&str>()
         .map(|s| s.to_string())
         .or_else(|| e.downcast_ref::<String>().cloned())
-        .unwrap_or_else(|| tr!("неизвестная ошибка", "unknown error").into())
+        .unwrap_or_else(|| tr!("неизвестная ошибка", "unknown error", "невідома помилка").into())
 }
 
 #[cfg(test)]

@@ -2,9 +2,9 @@
 //! package for this install (MSI or portable ZIP), check it against the published
 //! SHA-256, then hand over to the new version.
 //!
-//! * MSI install — a hidden PowerShell waits for Quokka to exit, runs
-//!   `msiexec /i … /passive` into the same folder and starts the upgraded Quokka.
-//! * Portable copy — the running executable is renamed to `quokka.exe.old` (Windows
+//! * MSI install — a hidden PowerShell waits for Another Commander to exit, runs
+//!   `msiexec /i … /passive` into the same folder and starts the upgraded Another Commander.
+//! * Portable copy — the running executable is renamed to `another-commander.exe.old` (Windows
 //!   allows renaming a running image), the new one takes its place and is started with
 //!   `--updated-from <pid>` so it waits for this process to exit before showing a
 //!   window; the next start removes the `.old` file.
@@ -17,10 +17,10 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 /// `owner/name` of the repository whose releases are installed.
-pub const REPO: &str = "Natterum/quokka-file-manager";
+pub const REPO: &str = "ya77papa/another-commander";
 
-/// File the MSI package installs next to `quokka.exe`; a portable copy has none.
-pub const MSI_MARKER: &str = "quokka-msi.txt";
+/// File the MSI package installs next to `another-commander.exe`; a portable copy has none.
+pub const MSI_MARKER: &str = "another-commander-msi.txt";
 
 /// Upper bound for a downloaded package, as a guard against a runaway response.
 const MAX_DOWNLOAD: u64 = 512 * 1024 * 1024;
@@ -87,7 +87,7 @@ fn agent() -> Result<ureq::Agent, String> {
         .tls_config(tls)
         .timeout_connect(Some(Duration::from_secs(10)))
         .timeout_per_read(Some(Duration::from_secs(30)))
-        .user_agent(concat!("quokka-file-manager/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("another-commander/", env!("CARGO_PKG_VERSION")))
         .build();
     Ok(config.into())
 }
@@ -95,11 +95,11 @@ fn agent() -> Result<ureq::Agent, String> {
 fn http_error(e: ureq::Error) -> String {
     match e {
         ureq::Error::StatusCode(403 | 429) => {
-            tr!("GitHub временно ограничил запросы, попробуйте позже", "GitHub is rate-limiting requests, try again later").into()
+            tr!("GitHub временно ограничил запросы, попробуйте позже", "GitHub is rate-limiting requests, try again later", "GitHub тимчасово обмежив запити, спробуйте пізніше").into()
         }
-        ureq::Error::StatusCode(404) => tr!("Выпуски не найдены", "No releases found").into(),
-        ureq::Error::StatusCode(code) => trf!("Ошибка сервера: HTTP {code}", "Server error: HTTP {code}"),
-        t => trf!("Нет связи с GitHub: {t}", "Cannot reach GitHub: {t}"),
+        ureq::Error::StatusCode(404) => tr!("Выпуски не найдены", "No releases found", "Випусків не знайдено").into(),
+        ureq::Error::StatusCode(code) => trf!("Ошибка сервера: HTTP {code}", "Server error: HTTP {code}", "Помилка сервера: HTTP {code}"),
+        t => trf!("Нет связи с GitHub: {t}", "Cannot reach GitHub: {t}", "Немає зв’язку з GitHub: {t}"),
     }
 }
 
@@ -163,10 +163,10 @@ fn sha256_hex(path: &Path) -> std::io::Result<String> {
 
 /// Compare a downloaded file with the hash from its `.sha256` file.
 pub fn verify(path: &Path, checksum_text: &str) -> Result<(), String> {
-    let want = update::parse_checksum(checksum_text).ok_or_else(|| tr!("Неверный файл контрольной суммы", "Invalid checksum file").to_string())?;
+    let want = update::parse_checksum(checksum_text).ok_or_else(|| tr!("Неверный файл контрольной суммы", "Invalid checksum file", "Неправильний файл контрольної суми").to_string())?;
     let got = sha256_hex(path).map_err(|e| e.to_string())?;
     if got != want {
-        return Err(tr!("Контрольная сумма не совпадает — файл повреждён", "Checksum mismatch — the download is corrupt").into());
+        return Err(tr!("Контрольная сумма не совпадает — файл повреждён", "Checksum mismatch — the download is corrupt", "Контрольна сума не збігається — файл пошкоджено").into());
     }
     Ok(())
 }
@@ -181,7 +181,7 @@ fn fetch_to(agent: &ureq::Agent, asset: &Asset, dest: &Path, cancel: &AtomicBool
     let mut done = 0u64;
     let result = loop {
         if cancel.load(Ordering::Relaxed) {
-            break Err(tr!("Отменено", "Cancelled").to_string());
+            break Err(tr!("Отменено", "Cancelled", "Скасовано").to_string());
         }
         match reader.read(&mut buf) {
             Ok(0) => break out.flush().map_err(|e| e.to_string()),
@@ -212,10 +212,10 @@ fn download_dir() -> PathBuf {
 /// `progress(done, total)` is called from this thread as bytes arrive.
 pub fn download(release: &Release, kind: InstallKind, cancel: &AtomicBool, progress: &dyn Fn(u64, u64)) -> Result<PathBuf, String> {
     let name = update::asset_for(kind, &release.version, arch());
-    let asset = release.asset(&name).ok_or_else(|| trf!("В выпуске нет файла {name}", "The release has no {name}"))?;
+    let asset = release.asset(&name).ok_or_else(|| trf!("В выпуске нет файла {name}", "The release has no {name}", "У випуску немає файлу {name}"))?;
     let sum = release
         .asset(&update::checksum_asset(&name))
-        .ok_or_else(|| trf!("В выпуске нет контрольной суммы для {name}", "The release has no checksum for {name}"))?;
+        .ok_or_else(|| trf!("В выпуске нет контрольной суммы для {name}", "The release has no checksum for {name}", "У випуску немає контрольної суми для {name}"))?;
     let agent = agent()?;
     let checksum = agent.get(&sum.url).call().map_err(http_error)?.into_body().read_to_string().map_err(|e| e.to_string())?;
     let dir = download_dir();
@@ -235,14 +235,14 @@ fn old_path(exe: &Path) -> PathBuf {
     exe.with_file_name(name)
 }
 
-/// Replace `exe` with the `quokka.exe` from the portable `zip`, keeping the running
+/// Replace `exe` with the `another-commander.exe` from the portable `zip`, keeping the running
 /// image as `<exe>.old`. On failure everything is put back.
 pub fn swap_portable(zip: &Path, exe: &Path) -> Result<(), String> {
     let cancel = AtomicBool::new(false);
-    let (data, _) = crate::archive::read(&zip.join("quokka.exe"), MAX_DOWNLOAD as usize, false, &cancel)
-        .map_err(|e| trf!("Не удалось распаковать обновление: {e}", "Could not unpack the update: {e}"))?;
+    let (data, _) = crate::archive::read(&zip.join("another-commander.exe"), MAX_DOWNLOAD as usize, false, &cancel)
+        .map_err(|e| trf!("Не удалось распаковать обновление: {e}", "Could not unpack the update: {e}", "Не вдалося розпакувати оновлення: {e}"))?;
     if data.len() < 2 || &data[..2] != b"MZ" {
-        return Err(tr!("В архиве обновления нет программы", "The update archive has no program").into());
+        return Err(tr!("В архиве обновления нет программы", "The update archive has no program", "В архіві оновлення немає програми").into());
     }
     let new = exe.with_extension("exe.new");
     let old = old_path(exe);
@@ -250,7 +250,7 @@ pub fn swap_portable(zip: &Path, exe: &Path) -> Result<(), String> {
         if e.kind() == std::io::ErrorKind::PermissionDenied {
             trf!(
                 "Нет прав на запись в {} — скачайте новую версию вручную",
-                "No permission to write to {} — download the new version manually",
+                "No permission to write to {} — download the new version manually", "Немає прав на запис у {} — завантажте нову версію вручну",
                 exe.parent().unwrap_or(exe).display()
             )
         } else {
@@ -354,13 +354,13 @@ mod tests {
 
     const SAMPLE: &str = r#"{
         "tag_name": "v0.2.0",
-        "html_url": "https://github.com/Natterum/quokka-file-manager/releases/tag/v0.2.0",
+        "html_url": "https://github.com/ya77papa/another-commander/releases/tag/v0.2.0",
         "body": "Line 1\r\nLine 2",
         "prerelease": false,
         "assets": [
-            {"name": "quokka-v0.2.0-windows-x64.zip", "size": 10, "browser_download_url": "https://example.invalid/x64.zip"},
-            {"name": "quokka-v0.2.0-windows-x64.zip.sha256", "size": 1, "browser_download_url": "https://example.invalid/x64.zip.sha256"},
-            {"name": "quokka-v0.2.0-windows-x86.msi", "size": 20, "browser_download_url": "https://example.invalid/x86.msi"}
+            {"name": "another-commander-v0.2.0-windows-x64.zip", "size": 10, "browser_download_url": "https://example.invalid/x64.zip"},
+            {"name": "another-commander-v0.2.0-windows-x64.zip.sha256", "size": 1, "browser_download_url": "https://example.invalid/x64.zip.sha256"},
+            {"name": "another-commander-v0.2.0-windows-x86.msi", "size": 20, "browser_download_url": "https://example.invalid/x86.msi"}
         ]
     }"#;
 
@@ -370,7 +370,7 @@ mod tests {
         assert_eq!(r.version.to_string(), "0.2.0");
         assert_eq!(r.notes, "Line 1\nLine 2");
         assert_eq!(r.assets.len(), 3);
-        assert_eq!(r.asset("QUOKKA-v0.2.0-windows-x86.msi").unwrap().size, 20);
+        assert_eq!(r.asset("ANOTHER-COMMANDER-v0.2.0-windows-x86.msi").unwrap().size, 20);
         assert!(parse_release(r#"{"tag_name": "nightly"}"#).is_err());
         assert!(parse_release("not json").is_err());
     }
@@ -405,12 +405,12 @@ mod tests {
     #[test]
     fn swaps_the_portable_executable() {
         let dir = temp("swap");
-        let exe = dir.join("quokka.exe");
+        let exe = dir.join("another-commander.exe");
         std::fs::write(&exe, b"MZ old").unwrap();
         let zip = dir.join("pkg.zip");
         {
             let mut z = crate::zip::ZipWriter::create(&zip).unwrap();
-            z.add_file("quokka.exe", &mut &b"MZ new"[..], None, |_| Ok(())).unwrap();
+            z.add_file("another-commander.exe", &mut &b"MZ new"[..], None, |_| Ok(())).unwrap();
             z.add_file("README.md", &mut &b"readme"[..], None, |_| Ok(())).unwrap();
             z.finish().unwrap();
         }
@@ -433,10 +433,10 @@ mod tests {
 
     #[test]
     fn msi_script_quotes_paths() {
-        let s = msi_script(42, Path::new(r"C:\Temp\it's.msi"), Path::new(r"C:\Program Files\Quokka"), Path::new(r"C:\Program Files\Quokka\quokka.exe"));
+        let s = msi_script(42, Path::new(r"C:\Temp\it's.msi"), Path::new(r"C:\Program Files\Another Commander"), Path::new(r"C:\Program Files\Another Commander\another-commander.exe"));
         assert!(s.starts_with("Wait-Process -Id 42 "));
-        assert!(s.contains(r#"'/i "C:\Temp\it''s.msi" /passive /norestart INSTALLFOLDER="C:\Program Files\Quokka"'"#), "{s}");
-        assert!(s.contains(r"-FilePath 'C:\Program Files\Quokka\quokka.exe' -ArgumentList '--updated'"));
+        assert!(s.contains(r#"'/i "C:\Temp\it''s.msi" /passive /norestart INSTALLFOLDER="C:\Program Files\Another Commander"'"#), "{s}");
+        assert!(s.contains(r"-FilePath 'C:\Program Files\Another Commander\another-commander.exe' -ArgumentList '--updated'"));
     }
 
     /// Talks to GitHub; run by hand.

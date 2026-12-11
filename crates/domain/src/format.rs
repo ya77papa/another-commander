@@ -2,7 +2,7 @@
 
 use std::time::SystemTime;
 
-/// Russian plural form: 1 файл, 2 файла, 5 файлов.
+/// Russian and Ukrainian plural form: 1 файл, 2 файла, 5 файлов.
 pub fn plural<'a>(n: u64, one: &'a str, few: &'a str, many: &'a str) -> &'a str {
     let (m10, m100) = (n % 10, n % 100);
     if m10 == 1 && m100 != 11 {
@@ -14,18 +14,18 @@ pub fn plural<'a>(n: u64, one: &'a str, few: &'a str, many: &'a str) -> &'a str 
     }
 }
 
-/// "5 элементов" / "5 items"
+/// "5 элементов" / "5 items" / "5 елементів"
 pub fn items_text(n: u64) -> String {
-    if crate::lang::is_en() {
-        format!("{n} {}", if n == 1 { "item" } else { "items" })
-    } else {
-        format!("{n} {}", plural(n, "элемент", "элемента", "элементов"))
+    match crate::lang::get() {
+        crate::lang::Lang::En => format!("{n} {}", if n == 1 { "item" } else { "items" }),
+        crate::lang::Lang::Uk => format!("{n} {}", plural(n, "елемент", "елементи", "елементів")),
+        crate::lang::Lang::Ru => format!("{n} {}", plural(n, "элемент", "элемента", "элементов")),
     }
 }
 
 pub fn format_size(b: u64) -> String {
     let units: [&str; 5] =
-        if crate::lang::is_en() { ["KB", "MB", "GB", "TB", "PB"] } else { ["КБ", "МБ", "ГБ", "ТБ", "ПБ"] };
+        if crate::lang::is_en() { ["KB", "MB", "GB", "TB", "PB"] } else { ["КБ", "МБ", "ГБ", "ТБ", "ПБ"] }; // same in Ukrainian
     if b < 1024 {
         return if crate::lang::is_en() { format!("{b} B") } else { format!("{b} Б") };
     }

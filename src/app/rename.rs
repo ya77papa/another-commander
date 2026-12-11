@@ -13,15 +13,15 @@ const NAME_ID: &str = "mr-name";
 /// Elements offered as chips above the preview: (inserted text, label, tooltip).
 fn tokens() -> [(&'static str, &'static str, &'static str); 9] {
     [
-    ("[N]", tr!("Имя", "Name"), tr!("Имя без расширения", "Name without extension")),
-    ("[N1-3]", tr!("Часть имени", "Part of name"), tr!("Символы со 2-го по 5-й: [N2-5]; 3 символа со 2-го: [N2,3]; с 3-го до конца: [N3-]; последние 4: [N-4-]", "Characters 2 to 5: [N2-5]; 3 characters from the 2nd: [N2,3]; from the 3rd to the end: [N3-]; last 4: [N-4-]")),
-    ("[E]", tr!("Расширение", "Extension"), tr!("Расширение без точки; диапазоны — как у имени", "Extension without the dot; ranges — same as for the name")),
-    ("[C]", tr!("Счётчик", "Counter"), tr!("Начало, шаг и число цифр — в полях ниже, или прямо в маске: [C10+5:3]", "Start, step and number of digits — in the fields below, or right in the mask: [C10+5:3]")),
-    ("[P]", tr!("Папка", "Folder"), tr!("Имя папки, где лежит файл; [G] — папка уровнем выше", "Name of the folder containing the file; [G] — one level higher")),
-    ("[Y-M-D]", tr!("Дата", "Date"), tr!("Дата изменения: Y — год, M — месяц, D — день, в любом порядке и с любыми разделителями", "Date modified: Y — year, M — month, D — day, in any order and with any separators")),
-    ("[h-m-s]", tr!("Время", "Time"), tr!("Время изменения: h — часы, m — минуты, s — секунды", "Time modified: h — hours, m — minutes, s — seconds")),
-    ("[U]", tr!("ПРОПИСНЫЕ →", "UPPERCASE →"), tr!("Дальше — прописными; [L] — строчными, [F] — Каждое Слово, [n] — без изменений", "Then — uppercase; [L] — lowercase, [F] — Every Word, [n] — no change")),
-    ("[S]", tr!("Размер", "Size"), tr!("Размер файла в байтах", "File size in bytes")),
+    ("[N]", tr!("Имя", "Name", "Ім’я"), tr!("Имя без расширения", "Name without extension", "Ім’я без розширення")),
+    ("[N1-3]", tr!("Часть имени", "Part of name", "Частина імені"), tr!("Символы со 2-го по 5-й: [N2-5]; 3 символа со 2-го: [N2,3]; с 3-го до конца: [N3-]; последние 4: [N-4-]", "Characters 2 to 5: [N2-5]; 3 characters from the 2nd: [N2,3]; from the 3rd to the end: [N3-]; last 4: [N-4-]", "Символи з 2-го по 5-й: [N2-5]; 3 символи з 2-го: [N2,3]; з 3-го до кінця: [N3-]; останні 4: [N-4-]")),
+    ("[E]", tr!("Расширение", "Extension", "Розширення"), tr!("Расширение без точки; диапазоны — как у имени", "Extension without the dot; ranges — same as for the name", "Розширення без крапки; діапазони — як в імені")),
+    ("[C]", tr!("Счётчик", "Counter", "Лічильник"), tr!("Начало, шаг и число цифр — в полях ниже, или прямо в маске: [C10+5:3]", "Start, step and number of digits — in the fields below, or right in the mask: [C10+5:3]", "Початок, крок і кількість цифр — у полях нижче або прямо в масці: [C10+5:3]")),
+    ("[P]", tr!("Папка", "Folder", "Папка"), tr!("Имя папки, где лежит файл; [G] — папка уровнем выше", "Name of the folder containing the file; [G] — one level higher", "Ім’я папки, де лежить файл; [G] — папка на рівень вище")),
+    ("[Y-M-D]", tr!("Дата", "Date", "Дата"), tr!("Дата изменения: Y — год, M — месяц, D — день, в любом порядке и с любыми разделителями", "Date modified: Y — year, M — month, D — day, in any order and with any separators", "Дата змінення: Y — рік, M — місяць, D — день, у будь-якому порядку й з будь-якими роздільниками")),
+    ("[h-m-s]", tr!("Время", "Time", "Час"), tr!("Время изменения: h — часы, m — минуты, s — секунды", "Time modified: h — hours, m — minutes, s — seconds", "Час змінення: h — години, m — хвилини, s — секунди")),
+    ("[U]", tr!("ПРОПИСНЫЕ →", "UPPERCASE →", "ВЕЛИКІ →"), tr!("Дальше — прописными; [L] — строчными, [F] — Каждое Слово, [n] — без изменений", "Then — uppercase; [L] — lowercase, [F] — Every Word, [n] — no change", "Далі — великими; [L] — малими, [F] — Кожне Слово, [n] — без змін")),
+    ("[S]", tr!("Размер", "Size", "Розмір"), tr!("Размер файла в байтах", "File size in bytes", "Розмір файлу в байтах")),
 ]
 }
 
@@ -42,7 +42,7 @@ fn mask_help() -> &'static str {
 [Y] [M] [D] [h] [m] [s] date and time modified, e.g. [Y-M-D]\n\
 [S] size in bytes\n\
 [U] UPPERCASE · [L] lowercase · [F] Every Word · [n] as is\n\
-[[] and []] — the brackets themselves"
+[[] and []] — the brackets themselves", "Елементи маски:\n[N] ім’я · [E] розширення · [P] папка · [G] папка вище\n[N2-5] символи 2…5 · [N2,3] 3 символи з 2-го · [N3-] з 3-го до кінця · [N-4-] останні 4\n[C] лічильник · [C10+5:3] почати з 10, крок 5, 3 цифри\n[Y] [M] [D] [h] [m] [s] дата й час змінення, напр. [Y-M-D]\n[S] розмір у байтах\n[U] ВЕЛИКІ · [L] малі · [F] Кожне Слово · [n] як є\n[[] і []] — самі дужки"
     )
 }
 
@@ -81,11 +81,11 @@ impl RenameDialog {
 
     /// Read the counter fields into the rules.
     fn counter(&mut self) -> Result<(), String> {
-        self.rules.start = self.start.trim().parse().map_err(|_| tr!("Счётчик: начало — целое число", "Counter: start must be an integer").to_string())?;
-        self.rules.step = self.step.trim().parse().map_err(|_| tr!("Счётчик: шаг — целое число", "Counter: step must be an integer").to_string())?;
+        self.rules.start = self.start.trim().parse().map_err(|_| tr!("Счётчик: начало — целое число", "Counter: start must be an integer", "Лічильник: початок — ціле число").to_string())?;
+        self.rules.step = self.step.trim().parse().map_err(|_| tr!("Счётчик: шаг — целое число", "Counter: step must be an integer", "Лічильник: крок — ціле число").to_string())?;
         self.rules.digits = match self.digits.trim().parse::<usize>() {
             Ok(d @ 1..=12) => d,
-            _ => return Err(tr!("Счётчик: цифр — от 1 до 12", "Counter: digits — from 1 to 12").into()),
+            _ => return Err(tr!("Счётчик: цифр — от 1 до 12", "Counter: digits — from 1 to 12", "Лічильник: цифр — від 1 до 12").into()),
         };
         Ok(())
     }
@@ -166,7 +166,7 @@ impl QuokkaApp {
             p.all.iter().filter(|e| p.marked.contains(&e.path)).filter(pick).collect()
         };
         if entries.is_empty() {
-            self.toast(tr!("Отметьте файлы и папки для переименования", "Mark files and folders to rename"), false);
+            self.toast(tr!("Отметьте файлы и папки для переименования", "Mark files and folders to rename", "Позначте файли й папки для перейменування"), false);
             return;
         }
         let items = entries
@@ -196,7 +196,7 @@ impl QuokkaApp {
 
         dialog(ctx, "multi-rename", width, |ui| {
             let sub = format!("{} · {}", items_text(d.items.len() as u64), d.folder);
-            dialog_header(ui, Glyph::Pencil, BLUE(), tr!("Групповое переименование", "Multi-rename"), Some(&sub));
+            dialog_header(ui, Glyph::Pencil, BLUE(), tr!("Групповое переименование", "Multi-rename", "Групове перейменування"), Some(&sub));
             ui.spacing_mut().item_spacing = vec2(8.0, 8.0);
             let w = ui.available_width();
 
@@ -206,7 +206,7 @@ impl QuokkaApp {
                 ui.vertical(|ui| {
                     ui.set_width(w - ext_w - 12.0);
                     ui.spacing_mut().item_spacing.y = 4.0;
-                    label(ui, tr!("Маска имени", "Name mask"));
+                    label(ui, tr!("Маска имени", "Name mask", "Маска імені"));
                     let (out, _) = jb_field(ui, name_id, &mut d.rules.name_mask, "[N]", Glyph::Pencil, mono(14.0), &history, |ui| {
                         jb_tool(ui, Glyph::Question, true, mask_help());
                     });
@@ -222,8 +222,8 @@ impl QuokkaApp {
                 ui.vertical(|ui| {
                     ui.set_width(ext_w);
                     ui.spacing_mut().item_spacing.y = 4.0;
-                    label(ui, tr!("Расширение", "Extension"));
-                    jb_field(ui, Id::unique("mr-ext"), &mut d.rules.ext_mask, tr!("без расширения", "no extension"), Glyph::Document, mono(14.0), &[], |_| {});
+                    label(ui, tr!("Расширение", "Extension", "Розширення"));
+                    jb_field(ui, Id::unique("mr-ext"), &mut d.rules.ext_mask, tr!("без расширения", "no extension", "без розширення"), Glyph::Document, mono(14.0), &[], |_| {});
                 });
             });
 
@@ -244,13 +244,13 @@ impl QuokkaApp {
                 ui.vertical(|ui| {
                     ui.set_width(half);
                     ui.spacing_mut().item_spacing.y = 4.0;
-                    label(ui, tr!("Найти", "Find"));
+                    label(ui, tr!("Найти", "Find", "Знайти"));
                     let (regex, case) = (d.rules.regex, d.rules.match_case);
                     let mut toggle = (false, false);
-                    let hint = if regex { tr!("регулярное выражение", "regular expression") } else { tr!("текст; несколько — через |", "text; several — separated by |") };
+                    let hint = if regex { tr!("регулярное выражение", "regular expression", "регулярний вираз") } else { tr!("текст; несколько — через |", "text; several — separated by |", "текст; кілька — через |") };
                     jb_field(ui, Id::unique("mr-find"), &mut d.rules.find, hint, Glyph::Search, mono(13.5), &[], |ui| {
-                        toggle.0 = field_toggle(ui, ".*", regex, tr!("Регулярное выражение; в замене $1, $2 — найденные группы", "Regular expression; in the replacement $1, $2 — captured groups")).clicked();
-                        toggle.1 = field_toggle(ui, "Aa", case, tr!("Учитывать регистр букв", "Match letter case")).clicked();
+                        toggle.0 = field_toggle(ui, ".*", regex, tr!("Регулярное выражение; в замене $1, $2 — найденные группы", "Regular expression; in the replacement $1, $2 — captured groups", "Регулярний вираз; у заміні $1, $2 — знайдені групи")).clicked();
+                        toggle.1 = field_toggle(ui, "Aa", case, tr!("Учитывать регистр букв", "Match letter case", "Враховувати регістр літер")).clicked();
                     });
                     if toggle.0 {
                         d.rules.regex = !regex;
@@ -262,8 +262,8 @@ impl QuokkaApp {
                 ui.vertical(|ui| {
                     ui.set_width(half);
                     ui.spacing_mut().item_spacing.y = 4.0;
-                    label(ui, tr!("Заменить на", "Replace with"));
-                    let hint = if d.rules.regex { tr!("$1 — первая группа", "$1 — first group") } else { tr!("замены через | в том же порядке", "replacements separated by | in the same order") };
+                    label(ui, tr!("Заменить на", "Replace with", "Замінити на"));
+                    let hint = if d.rules.regex { tr!("$1 — первая группа", "$1 — first group", "$1 — перша група") } else { tr!("замены через | в том же порядке", "replacements separated by | in the same order", "заміни через | у тому самому порядку") };
                     jb_field(ui, Id::unique("mr-replace"), &mut d.rules.replace, hint, Glyph::ArrowRight, mono(13.5), &[], |_| {});
                 });
             });
@@ -271,7 +271,7 @@ impl QuokkaApp {
             // ── case and counter
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 8.0;
-                label(ui, tr!("Регистр", "Case"));
+                label(ui, tr!("Регистр", "Case", "Регістр"));
                 let cur = CaseMode::all().iter().find(|c| c.0 == d.rules.case).map_or("", |c| c.1);
                 egui::ComboBox::from_id_salt("mr-case").selected_text(cur).width(210.0).show_ui(ui, |ui| {
                     for (m, name) in CaseMode::all() {
@@ -279,12 +279,12 @@ impl QuokkaApp {
                     }
                 });
                 ui.add_space(18.0);
-                label(ui, tr!("Счётчик [C]: начать с", "Counter [C]: start at"));
+                label(ui, tr!("Счётчик [C]: начать с", "Counter [C]: start at", "Лічильник [C]: почати з"));
                 small_field(ui, &mut d.start, 54.0);
-                label(ui, tr!("шаг", "step"));
+                label(ui, tr!("шаг", "step", "крок"));
                 small_field(ui, &mut d.step, 40.0);
-                label(ui, tr!("цифр", "digits"));
-                small_field(ui, &mut d.digits, 32.0).on_hover_text(tr!("Ведущие нули: 3 → 001, 002…", "Leading zeros: 3 → 001, 002…"));
+                label(ui, tr!("цифр", "digits", "цифр"));
+                small_field(ui, &mut d.digits, 32.0).on_hover_text(tr!("Ведущие нули: 3 → 001, 002…", "Leading zeros: 3 → 001, 002…", "Початкові нулі: 3 → 001, 002…"));
             });
 
             // ── preview
@@ -297,12 +297,12 @@ impl QuokkaApp {
             let all_on = d.include.iter().all(|&v| v);
             let toggle_all = ui.interact(Rect::from_center_size(pos2(head.left() + 16.0, head.center().y), vec2(20.0, 20.0)), Id::unique("mr-all"), Sense::click());
             draw_check(ui.painter(), toggle_all.rect, all_on, d.include.iter().any(|&v| v));
-            if toggle_all.on_hover_text(tr!("Отметить все / снять", "Mark all / unmark")).clicked() {
+            if toggle_all.on_hover_text(tr!("Отметить все / снять", "Mark all / unmark", "Позначити все / зняти")).clicked() {
                 d.include.iter_mut().for_each(|v| *v = !all_on);
             }
             let p = ui.painter();
-            p.text(pos2(col_old, head.center().y), Align2::LEFT_CENTER, tr!("Было", "Before"), semibold(12.5), TEXT_SOFT());
-            p.text(pos2(col_new, head.center().y), Align2::LEFT_CENTER, tr!("Станет", "After"), semibold(12.5), TEXT_SOFT());
+            p.text(pos2(col_old, head.center().y), Align2::LEFT_CENTER, tr!("Было", "Before", "Було"), semibold(12.5), TEXT_SOFT());
+            p.text(pos2(col_new, head.center().y), Align2::LEFT_CENTER, tr!("Станет", "After", "Стане"), semibold(12.5), TEXT_SOFT());
 
             egui::Frame::NONE.stroke(Stroke::new(1.0, BORDER())).show(ui, |ui| {
                 ui.set_width(w - 2.0);
@@ -344,7 +344,7 @@ impl QuokkaApp {
                                     if pl.changed {
                                         icons::glyph(p, Rect::from_center_size(pos2(col_new - 15.0, r.center().y), vec2(12.0, 12.0)), Glyph::ArrowRight, fg);
                                     }
-                                    let new_text = if on { pl.new_name.as_str() } else { tr!("не переименовывается", "not renamed") };
+                                    let new_text = if on { pl.new_name.as_str() } else { tr!("не переименовывается", "not renamed", "не перейменовується") };
                                     let new_clip = p.with_clip_rect(Rect::from_min_max(pos2(col_new, r.top()), pos2(r.right() - 8.0, r.bottom())));
                                     let end = new_clip.text(pos2(col_new, r.center().y), Align2::LEFT_CENTER, new_text, font, fg).right();
                                     let mut resp = resp;
@@ -374,22 +374,22 @@ impl QuokkaApp {
             ui.horizontal(|ui| {
                 let total = d.include.iter().filter(|&&v| v).count();
                 let (text, col) = match (&d.plan, changed, bad) {
-                    (Err(_), _, _) => (tr!("Исправьте маску", "Fix the mask").to_string(), RED),
-                    (_, _, b) if b > 0 => (trf!("Конфликтов: {b} — исправьте маску или снимите галочки", "Conflicts: {b} — fix the mask or uncheck items"), RED),
-                    (_, 0, _) => (tr!("Имена не меняются", "Names do not change").to_string(), MUTED()),
-                    (_, c, _) => (trf!("Будет переименовано: {c} из {total}", "Will be renamed: {c} of {total}"), TEXT_SOFT()),
+                    (Err(_), _, _) => (tr!("Исправьте маску", "Fix the mask", "Виправте маску").to_string(), RED),
+                    (_, _, b) if b > 0 => (trf!("Конфликтов: {b} — исправьте маску или снимите галочки", "Conflicts: {b} — fix the mask or uncheck items", "Конфліктів: {b} — виправте маску або зніміть позначки"), RED),
+                    (_, 0, _) => (tr!("Имена не меняются", "Names do not change", "Імена не змінюються").to_string(), MUTED()),
+                    (_, c, _) => (trf!("Будет переименовано: {c} из {total}", "Will be renamed: {c} of {total}", "Буде перейменовано: {c} з {total}"), TEXT_SOFT()),
                 };
                 ui.label(RichText::new(text).size(13.0).color(col));
-                if ui.link(RichText::new(tr!("Сбросить", "Reset")).size(13.0).color(BLUE())).clicked() {
+                if ui.link(RichText::new(tr!("Сбросить", "Reset", "Скинути")).size(13.0).color(BLUE())).clicked() {
                     reset = true;
                 }
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     ui.add_enabled_ui(can_apply, |ui| {
-                        if btn(ui, tr!("Переименовать", "Rename"), BLUE(), Color32::WHITE).on_hover_text(tr!("Enter; отменить потом — Ctrl+Z", "Enter; undo later — Ctrl+Z")).clicked() {
+                        if btn(ui, tr!("Переименовать", "Rename", "Перейменувати"), BLUE(), Color32::WHITE).on_hover_text(tr!("Enter; отменить потом — Ctrl+Z", "Enter; undo later — Ctrl+Z", "Enter; скасувати потім — Ctrl+Z")).clicked() {
                             apply = true;
                         }
                     });
-                    if btn(ui, tr!("Отмена", "Cancel"), INPUT_BG(), TEXT()).clicked() {
+                    if btn(ui, tr!("Отмена", "Cancel", "Скасувати"), INPUT_BG(), TEXT()).clicked() {
                         cancel = true;
                     }
                 });
@@ -424,7 +424,7 @@ impl QuokkaApp {
                         p.select_name(&n.to_string_lossy());
                     }
                 }
-                let text = trf!("Переименовано: {}", "Renamed: {}", items_text(done.len() as u64));
+                let text = trf!("Переименовано: {}", "Renamed: {}", "Перейменовано: {}", items_text(done.len() as u64));
                 self.undo = Some(Undo::Rename(done));
                 self.toast = Some(Toast::undo(text));
                 false

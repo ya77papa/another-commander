@@ -65,11 +65,11 @@ pub enum CaseMode {
 impl CaseMode {
     pub fn all() -> [(CaseMode, &'static str); 5] {
         [
-        (CaseMode::Keep, tr!("Без изменений", "No change")),
-        (CaseMode::Lower, tr!("все строчные", "all lowercase")),
-        (CaseMode::Upper, tr!("ВСЕ ПРОПИСНЫЕ", "ALL UPPERCASE")),
-        (CaseMode::First, tr!("Первая прописная", "First letter uppercase")),
-        (CaseMode::Words, tr!("Каждое Слово С Прописной", "Every Word Capitalized")),
+        (CaseMode::Keep, tr!("Без изменений", "No change", "Без змін")),
+        (CaseMode::Lower, tr!("все строчные", "all lowercase", "усі малі")),
+        (CaseMode::Upper, tr!("ВСЕ ПРОПИСНЫЕ", "ALL UPPERCASE", "УСІ ВЕЛИКІ")),
+        (CaseMode::First, tr!("Первая прописная", "First letter uppercase", "Перша велика")),
+        (CaseMode::Words, tr!("Каждое Слово С Прописной", "Every Word Capitalized", "Кожне Слово З Великої")),
         ]
     }
 
@@ -145,13 +145,13 @@ pub enum Problem {
 impl fmt::Display for Problem {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(match self {
-            Problem::Empty => tr!("пустое имя", "empty name"),
-            Problem::BadChars => tr!("недопустимые символы \\ / : * ? \" < > |", "invalid characters \\ / : * ? \" < > |"),
-            Problem::Reserved => tr!("зарезервированное имя Windows", "reserved Windows name"),
-            Problem::TrailingDotOrSpace => tr!("имя не может кончаться точкой или пробелом", "name cannot end with a dot or a space"),
-            Problem::TooLong => tr!("слишком длинное имя", "name is too long"),
-            Problem::Duplicate => tr!("такое имя получат несколько объектов", "several items would get this name"),
-            Problem::Exists => tr!("такое имя уже занято", "this name is already taken"),
+            Problem::Empty => tr!("пустое имя", "empty name", "порожнє ім’я"),
+            Problem::BadChars => tr!("недопустимые символы \\ / : * ? \" < > |", "invalid characters \\ / : * ? \" < > |", "неприпустимі символи \\ / : * ? \" < > |"),
+            Problem::Reserved => tr!("зарезервированное имя Windows", "reserved Windows name", "ім’я зарезервоване Windows"),
+            Problem::TrailingDotOrSpace => tr!("имя не может кончаться точкой или пробелом", "name cannot end with a dot or a space", "ім’я не може закінчуватися крапкою або пробілом"),
+            Problem::TooLong => tr!("слишком длинное имя", "name is too long", "задовге ім’я"),
+            Problem::Duplicate => tr!("такое имя получат несколько объектов", "several items would get this name", "таке ім’я отримають кілька об’єктів"),
+            Problem::Exists => tr!("такое имя уже занято", "this name is already taken", "таке ім’я вже зайняте"),
         })
     }
 }
@@ -244,13 +244,13 @@ fn take_int(s: &str) -> Option<(i64, &str)> {
 }
 
 fn parse_range(spec: &str, whole: &str) -> Result<Range, String> {
-    let bad = || trf!("Непонятный диапазон «[{whole}]»", "Unclear range “[{whole}]”");
+    let bad = || trf!("Непонятный диапазон «[{whole}]»", "Unclear range “[{whole}]”", "Незрозумілий діапазон «[{whole}]»");
     if spec.is_empty() {
         return Ok(Range::WHOLE);
     }
     let (start, rest) = take_int(spec).ok_or_else(bad)?;
     if start == 0 {
-        return Err(trf!("«[{whole}]»: символы нумеруются с 1", "“[{whole}]”: characters are numbered from 1"));
+        return Err(trf!("«[{whole}]»: символы нумеруются с 1", "“[{whole}]”: characters are numbered from 1", "«[{whole}]»: символи нумеруються з 1"));
     }
     let end = if rest.is_empty() {
         End::One
@@ -261,7 +261,7 @@ fn parse_range(spec: &str, whole: &str) -> Result<Range, String> {
             End::ToEnd
         } else {
             match take_int(e) {
-                Some((0, _)) => return Err(trf!("«[{whole}]»: символы нумеруются с 1", "“[{whole}]”: characters are numbered from 1")),
+                Some((0, _)) => return Err(trf!("«[{whole}]»: символы нумеруются с 1", "“[{whole}]”: characters are numbered from 1", "«[{whole}]»: символи нумеруються з 1")),
                 Some((v, "")) => End::To(v),
                 _ => return Err(bad()),
             }
@@ -273,7 +273,7 @@ fn parse_range(spec: &str, whole: &str) -> Result<Range, String> {
 }
 
 fn parse_counter(spec: &str, whole: &str) -> Result<Tok, String> {
-    let bad = || trf!("Непонятный счётчик «[{whole}]» — пример: [C10+5:3]", "Unclear counter “[{whole}]” — example: [C10+5:3]");
+    let bad = || trf!("Непонятный счётчик «[{whole}]» — пример: [C10+5:3]", "Unclear counter “[{whole}]” — example: [C10+5:3]", "Незрозумілий лічильник «[{whole}]» — приклад: [C10+5:3]");
     let mut rest = spec;
     let mut start = None;
     let mut step = None;
@@ -309,7 +309,7 @@ fn parse_mask(mask: &str) -> Result<Vec<Tok>, String> {
     while let Some(i) = rest.find(['[', ']']) {
         lit.push_str(&rest[..i]);
         if rest[i..].starts_with(']') {
-            return Err(tr!("Лишняя «]» — для самой скобки используйте [[] и []]", "Extra “]” — for the bracket itself use [[] and []]").into());
+            return Err(tr!("Лишняя «]» — для самой скобки используйте [[] и []]", "Extra “]” — for the bracket itself use [[] and []]", "Зайва «]» — для самої дужки використовуйте [[] і []]").into());
         }
         let after = &rest[i + 1..];
         // literal brackets: «[[]» and «[]]»
@@ -323,10 +323,10 @@ fn parse_mask(mask: &str) -> Result<Vec<Tok>, String> {
             rest = r;
             continue;
         }
-        let close = after.find(']').ok_or(tr!("Не закрыта скобка «[»", "Unclosed bracket “[”"))?;
+        let close = after.find(']').ok_or(tr!("Не закрыта скобка «[»", "Unclosed bracket “[”", "Не закрито дужку «[»"))?;
         let inner = &after[..close];
         if inner.contains('[') {
-            return Err(tr!("Не закрыта скобка «[»", "Unclosed bracket “[”").into());
+            return Err(tr!("Не закрыта скобка «[»", "Unclosed bracket “[”", "Не закрито дужку «[»").into());
         }
         rest = &after[close + 1..];
         if !lit.is_empty() {
@@ -345,7 +345,7 @@ fn parse_mask(mask: &str) -> Result<Vec<Tok>, String> {
             _ if inner == "F" => Tok::Case(CaseMode::Words),
             _ if inner == "n" => Tok::Case(CaseMode::Keep),
             _ if is_date(inner) => Tok::Date(inner.to_string()),
-            _ => return Err(trf!("Неизвестный элемент маски «[{inner}]»", "Unknown mask element “[{inner}]”")),
+            _ => return Err(trf!("Неизвестный элемент маски «[{inner}]»", "Unknown mask element “[{inner}]”", "Невідомий елемент маски «[{inner}]»")),
         };
         toks.push(tok);
     }
@@ -421,15 +421,15 @@ enum Replacer {
 }
 
 fn compile(rules: &Rules) -> Result<Compiled, String> {
-    let name = parse_mask(&rules.name_mask).map_err(|e| trf!("Маска имени: {e}", "Name mask: {e}"))?;
-    let ext = parse_mask(&rules.ext_mask).map_err(|e| trf!("Маска расширения: {e}", "Extension mask: {e}"))?;
+    let name = parse_mask(&rules.name_mask).map_err(|e| trf!("Маска имени: {e}", "Name mask: {e}", "Маска імені: {e}"))?;
+    let ext = parse_mask(&rules.ext_mask).map_err(|e| trf!("Маска расширения: {e}", "Extension mask: {e}", "Маска розширення: {e}"))?;
     let replace = if rules.find.is_empty() {
         Replacer::None
     } else if rules.regex {
         let re = RegexBuilder::new(&rules.find)
             .case_insensitive(!rules.match_case)
             .build()
-            .map_err(|e| trf!("Регулярное выражение: {}", "Regular expression: {}", e.to_string().lines().last().unwrap_or_default().trim()))?;
+            .map_err(|e| trf!("Регулярное выражение: {}", "Regular expression: {}", "Регулярний вираз: {}", e.to_string().lines().last().unwrap_or_default().trim()))?;
         Replacer::Regex(re, rules.replace.clone())
     } else {
         let finds: Vec<&str> = rules.find.split('|').collect();

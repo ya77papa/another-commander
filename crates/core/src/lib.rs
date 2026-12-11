@@ -1,4 +1,4 @@
-//! Application layer of Quokka. Holds the use cases — a file-list tab, the queue of
+//! Application layer of Another Commander. Holds the use cases — a file-list tab, the queue of
 //! background operations, folder size scans — and the ports (traits) through which
 //! they reach the outside world: the file system, file operations, change
 //! notifications and the UI's "repaint please" signal.

@@ -16,7 +16,7 @@ try {
     $metadataJson = cargo metadata --locked --no-deps --format-version 1
     if ($LASTEXITCODE -ne 0) { throw 'Failed to read Cargo metadata.' }
     $metadata = $metadataJson | ConvertFrom-Json
-    $package = $metadata.packages | Where-Object name -eq 'quokka-file-manager'
+    $package = $metadata.packages | Where-Object name -eq 'another-commander'
     $version = $package.version
     if ($ReleaseTag -and $ReleaseTag -cne "v$version") {
         throw "Release tag '$ReleaseTag' must match Cargo.toml version 'v$version'."
@@ -26,13 +26,13 @@ try {
     cargo test --workspace --locked --target $Target -- --test-threads=1
     if ($LASTEXITCODE -ne 0) { throw 'Tests failed; release build cancelled.' }
 
-    cargo build --release --locked --target $Target --bin quokka
+    cargo build --release --locked --target $Target --bin another-commander
     if ($LASTEXITCODE -ne 0) { throw 'Release build failed.' }
 
     $arch = if ($Target -eq 'i686-pc-windows-msvc') { 'x86' } else { 'x64' }
     $packageDir = "release/windows-$arch"
     New-Item -ItemType Directory -Path $packageDir -Force | Out-Null
-    $exe = Join-Path $metadata.target_directory "$Target/release/quokka.exe"
+    $exe = Join-Path $metadata.target_directory "$Target/release/another-commander.exe"
 
     # Check the PE machine field so an incorrectly targeted binary cannot ship.
     $stream = [IO.File]::OpenRead($exe)
@@ -49,9 +49,9 @@ try {
         $reader.Dispose()
     }
 
-    Copy-Item -LiteralPath $exe -Destination "$packageDir/quokka.exe" -Force
+    Copy-Item -LiteralPath $exe -Destination "$packageDir/another-commander.exe" -Force
     Copy-Item -LiteralPath README.md, CHANGELOG.md -Destination $packageDir -Force
-    $archive = "release/quokka-v$version-windows-$arch.zip"
+    $archive = "release/another-commander-v$version-windows-$arch.zip"
     Compress-Archive -Path "$packageDir/*" -DestinationPath $archive -Force
     $hash = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
     "$hash  $([IO.Path]::GetFileName($archive))" |
@@ -77,9 +77,9 @@ try {
         $licenseRtf = Join-Path $wixDir 'License.rtf'
         Set-Content -LiteralPath $licenseRtf -Value $rtf -Encoding ascii
 
-        $msi = "release/quokka-v$version-windows-$arch.msi"
-        wix build installer/quokka.wxs -arch $arch -ext WixToolset.UI.wixext `
-            -d "Version=$msiVersion" -d "ExePath=$packageDir/quokka.exe" `
+        $msi = "release/another-commander-v$version-windows-$arch.msi"
+        wix build installer/another-commander.wxs -arch $arch -ext WixToolset.UI.wixext `
+            -d "Version=$msiVersion" -d "ExePath=$packageDir/another-commander.exe" `
             -d "ReadmePath=README.md" -d "ChangelogPath=CHANGELOG.md" -d "LicensePath=LICENSE" `
             -d "LicenseRtf=$licenseRtf" -intermediatefolder $wixDir -o $msi
         if ($LASTEXITCODE -ne 0) { throw 'MSI build failed.' }

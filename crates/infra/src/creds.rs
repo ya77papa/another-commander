@@ -1,6 +1,6 @@
 //! Saved passwords in the Windows Credential Manager («Диспетчер учётных данных»,
-//! generic credentials named `Quokka:<url>`), encrypted by Windows for the current
-//! user. Quokka's own settings file never holds a password.
+//! generic credentials named `AnotherCommander:<url>`), encrypted by Windows for the current
+//! user. Another Commander's own settings file never holds a password.
 
 #[cfg(windows)]
 mod imp {
@@ -76,9 +76,9 @@ mod imp {
     }
 }
 
-/// Credential name of a server login, e.g. `Quokka:sftp://bob@example.com`.
+/// Credential name of a server login, e.g. `AnotherCommander:sftp://bob@example.com`.
 pub fn target(url: &str) -> String {
-    format!("Quokka:{url}")
+    format!("AnotherCommander:{url}")
 }
 
 /// Remember the password (or key passphrase) for `url`.

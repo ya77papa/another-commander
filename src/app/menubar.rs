@@ -103,81 +103,81 @@ impl QuokkaApp {
                     // egui switches between open menus on hover only inside a MenuBar;
                     // the empty style modifier keeps the bar look set up above.
                     egui::MenuBar::new().style(egui::style::StyleModifier::default()).ui(ui, |ui| {
-                    top_menu(ui, tr!("Файл", "File"), 300.0, |ui| {
-                        out.item(ui, Some(Glyph::Folder), tr!("Открыть", "Open"), "Enter", has_cur, Action::Open);
-                        out.item(ui, Some(Glyph::Eye), tr!("Просмотр", "View"), "F3", has_cur, Action::View);
-                        out.item(ui, Some(Glyph::Pencil), tr!("Правка во внешнем редакторе", "Edit in external editor"), "F4", has_cur, Action::Edit);
-                        out.item(ui, None, tr!("Правка во встроенном редакторе", "Edit in built-in editor"), "Shift+F4", has_cur, Action::EditBuiltin);
+                    top_menu(ui, tr!("Файл", "File", "Файл"), 300.0, |ui| {
+                        out.item(ui, Some(Glyph::Folder), tr!("Открыть", "Open", "Відкрити"), "Enter", has_cur, Action::Open);
+                        out.item(ui, Some(Glyph::Eye), tr!("Просмотр", "View", "Перегляд"), "F3", has_cur, Action::View);
+                        out.item(ui, Some(Glyph::Pencil), tr!("Правка во внешнем редакторе", "Edit in external editor", "Редагування у зовнішньому редакторі"), "F4", has_cur, Action::Edit);
+                        out.item(ui, None, tr!("Правка во встроенном редакторе", "Edit in built-in editor", "Редагування у вбудованому редакторі"), "Shift+F4", has_cur, Action::EditBuiltin);
                         menu_sep(ui);
-                        out.item(ui, Some(Glyph::FolderPlus), tr!("Новая папка", "New folder"), "F7", !is_pc, Action::MkDir);
-                        out.item(ui, Some(Glyph::Document), tr!("Новый файл", "New file"), "F9", !is_pc, Action::NewFile);
+                        out.item(ui, Some(Glyph::FolderPlus), tr!("Новая папка", "New folder", "Нова папка"), "F7", !is_pc, Action::MkDir);
+                        out.item(ui, Some(Glyph::Document), tr!("Новый файл", "New file", "Новий файл"), "F9", !is_pc, Action::NewFile);
                         menu_sep(ui);
-                        out.item(ui, None, tr!("Переименовать", "Rename"), "F2", has_cur, Action::Rename);
-                        out.item(ui, None, tr!("Групповое переименование…", "Multi-rename…"), "Ctrl+M", has_targets, Action::MultiRename);
+                        out.item(ui, None, tr!("Переименовать", "Rename", "Перейменувати"), "F2", has_cur, Action::Rename);
+                        out.item(ui, None, tr!("Групповое переименование…", "Multi-rename…", "Групове перейменування…"), "Ctrl+M", has_targets, Action::MultiRename);
                         menu_sep(ui);
-                        out.item(ui, Some(Glyph::Copy), tr!("Копировать в другую панель…", "Copy to other pane…"), "F5", has_targets, Action::Copy);
-                        out.item(ui, Some(Glyph::ArrowRight), tr!("Переместить в другую панель…", "Move to other pane…"), "F6", has_targets, Action::Move);
+                        out.item(ui, Some(Glyph::Copy), tr!("Копировать в другую панель…", "Copy to other pane…", "Копіювати в іншу панель…"), "F5", has_targets, Action::Copy);
+                        out.item(ui, Some(Glyph::ArrowRight), tr!("Переместить в другую панель…", "Move to other pane…", "Перемістити в іншу панель…"), "F6", has_targets, Action::Move);
                         menu_sep(ui);
-                        out.item(ui, Some(Glyph::Archive), tr!("Создать ZIP-архив…", "Create ZIP archive…"), "Alt+F5", has_targets, Action::Zip);
-                        out.item(ui, Some(Glyph::Image), tr!("Конвертировать изображения…", "Convert images…"), "Ctrl+Shift+E", has_targets, Action::ConvertImages);
-                        out.item(ui, Some(Glyph::Unpack), tr!("Распаковать ZIP…", "Extract ZIP…"), "Alt+F6", has_targets, Action::Unzip);
+                        out.item(ui, Some(Glyph::Archive), tr!("Создать ZIP-архив…", "Create ZIP archive…", "Створити ZIP-архів…"), "Alt+F5", has_targets, Action::Zip);
+                        out.item(ui, Some(Glyph::Image), tr!("Конвертировать изображения…", "Convert images…", "Конвертувати зображення…"), "Ctrl+Shift+E", has_targets, Action::ConvertImages);
+                        out.item(ui, Some(Glyph::Unpack), tr!("Распаковать ZIP…", "Extract ZIP…", "Розпакувати ZIP…"), "Alt+F6", has_targets, Action::Unzip);
                         menu_sep(ui);
-                        out.item_ex(ui, Some(Glyph::Trash), tr!("Удалить в корзину", "Move to Recycle Bin"), "F8 / Del", has_targets, true, Action::Delete);
-                        out.item_ex(ui, None, tr!("Удалить навсегда", "Delete permanently"), "Shift+Del", has_targets, true, Action::DeletePermanent);
+                        out.item_ex(ui, Some(Glyph::Trash), tr!("Удалить в корзину", "Move to Recycle Bin", "Видалити до кошика"), "F8 / Del", has_targets, true, Action::Delete);
+                        out.item_ex(ui, None, tr!("Удалить навсегда", "Delete permanently", "Видалити назавжди"), "Shift+Del", has_targets, true, Action::DeletePermanent);
                         menu_sep(ui);
-                        out.item(ui, None, tr!("Открыть в Проводнике", "Open in Explorer"), "", !is_pc, Action::OpenInExplorer);
+                        out.item(ui, None, tr!("Открыть в Проводнике", "Open in Explorer", "Відкрити в Провіднику"), "", !is_pc, Action::OpenInExplorer);
                         if cfg!(windows) {
-                            out.item(ui, Some(Glyph::Info), tr!("Свойства", "Properties"), "Ctrl+Alt+Enter", has_cur || !is_pc, Action::Properties);
+                            out.item(ui, Some(Glyph::Info), tr!("Свойства", "Properties", "Властивості"), "Ctrl+Alt+Enter", has_cur || !is_pc, Action::Properties);
                         }
                         menu_sep(ui);
-                        out.item(ui, Some(Glyph::Close), tr!("Выход", "Exit"), "F10", true, Action::Quit);
+                        out.item(ui, Some(Glyph::Close), tr!("Выход", "Exit", "Вихід"), "F10", true, Action::Quit);
                     });
 
-                    top_menu(ui, tr!("Правка", "Edit"), 260.0, |ui| {
-                        out.item(ui, None, tr!("Отменить", "Undo"), "Ctrl+Z", has_undo, Action::UndoDelete);
+                    top_menu(ui, tr!("Правка", "Edit", "Редагування"), 260.0, |ui| {
+                        out.item(ui, None, tr!("Отменить", "Undo", "Скасувати"), "Ctrl+Z", has_undo, Action::UndoDelete);
                         menu_sep(ui);
-                        out.item(ui, Some(Glyph::Copy), tr!("Копировать", "Copy"), "Ctrl+C", has_targets, Action::ClipboardCopy);
-                        out.item(ui, Some(Glyph::Scissors), tr!("Вырезать", "Cut"), "Ctrl+X", has_targets, Action::ClipboardCut);
-                        out.item(ui, Some(Glyph::Clipboard), tr!("Вставить", "Paste"), "Ctrl+V", !is_pc, Action::ClipboardPaste);
+                        out.item(ui, Some(Glyph::Copy), tr!("Копировать", "Copy", "Копіювати"), "Ctrl+C", has_targets, Action::ClipboardCopy);
+                        out.item(ui, Some(Glyph::Scissors), tr!("Вырезать", "Cut", "Вирізати"), "Ctrl+X", has_targets, Action::ClipboardCut);
+                        out.item(ui, Some(Glyph::Clipboard), tr!("Вставить", "Paste", "Вставити"), "Ctrl+V", !is_pc, Action::ClipboardPaste);
                         menu_sep(ui);
-                        out.item(ui, None, tr!("Отметить", "Mark"), "Space", has_cur, Action::Mark);
-                        out.item(ui, None, tr!("Отметить и вниз", "Mark and move down"), "Insert", has_cur, Action::MarkMove);
-                        out.item(ui, Some(Glyph::Check), tr!("Выделить всё", "Select all"), "Ctrl+A", true, Action::MarkAll);
-                        out.item(ui, Some(Glyph::Minus), tr!("Снять выделение", "Clear selection"), "Esc", marked, Action::ClearMarks);
+                        out.item(ui, None, tr!("Отметить", "Mark", "Позначити"), "Space", has_cur, Action::Mark);
+                        out.item(ui, None, tr!("Отметить и вниз", "Mark and move down", "Позначити й униз"), "Insert", has_cur, Action::MarkMove);
+                        out.item(ui, Some(Glyph::Check), tr!("Выделить всё", "Select all", "Виділити все"), "Ctrl+A", true, Action::MarkAll);
+                        out.item(ui, Some(Glyph::Minus), tr!("Снять выделение", "Clear selection", "Зняти виділення"), "Esc", marked, Action::ClearMarks);
                         menu_sep(ui);
-                        out.item(ui, Some(Glyph::Check), tr!("Выделить по маске…", "Select by mask…"), "Ctrl+S", true, Action::SelectMask);
-                        out.item(ui, Some(Glyph::Minus), tr!("Снять выделение по маске…", "Deselect by mask…"), "Ctrl+Shift+S", true, Action::UnselectMask);
-                        out.item(ui, None, tr!("Инвертировать выделение", "Invert selection"), "Ctrl+Shift+I", true, Action::InvertSelection);
+                        out.item(ui, Some(Glyph::Check), tr!("Выделить по маске…", "Select by mask…", "Виділити за маскою…"), "Ctrl+S", true, Action::SelectMask);
+                        out.item(ui, Some(Glyph::Minus), tr!("Снять выделение по маске…", "Deselect by mask…", "Зняти виділення за маскою…"), "Ctrl+Shift+S", true, Action::UnselectMask);
+                        out.item(ui, None, tr!("Инвертировать выделение", "Invert selection", "Інвертувати виділення"), "Ctrl+Shift+I", true, Action::InvertSelection);
                         menu_sep(ui);
-                        out.item(ui, Some(Glyph::Search), tr!("Поиск по имени…", "Search by name…"), "Ctrl+F", true, Action::FocusSearch);
-                        if menu_item_icon(ui, case.then_some(Glyph::Check), tr!("Учитывать регистр", "Match case"), "", true, false).clicked() {
+                        out.item(ui, Some(Glyph::Search), tr!("Поиск по имени…", "Search by name…", "Пошук за ім’ям…"), "Ctrl+F", true, Action::FocusSearch);
+                        if menu_item_icon(ui, case.then_some(Glyph::Check), tr!("Учитывать регистр", "Match case", "Враховувати регістр"), "", true, false).clicked() {
                             out.toggle_case = true;
                             ui.close();
                         }
-                        if menu_item_icon(ui, regex.then_some(Glyph::Check), tr!("Регулярные выражения", "Regular expressions"), "Alt+R", true, false).clicked() {
+                        if menu_item_icon(ui, regex.then_some(Glyph::Check), tr!("Регулярные выражения", "Regular expressions", "Регулярні вирази"), "Alt+R", true, false).clicked() {
                             out.toggle_regex = true;
                             ui.close();
                         }
-                        out.item(ui, Some(Glyph::Search), tr!("Найти файлы…", "Find files…"), "Alt+F7", true, Action::FindFiles);
+                        out.item(ui, Some(Glyph::Search), tr!("Найти файлы…", "Find files…", "Знайти файли…"), "Alt+F7", true, Action::FindFiles);
                     });
 
-                    top_menu(ui, tr!("Вид", "View"), 270.0, |ui| {
-                        out.check(ui, tr!("Две панели", "Two panes"), "F12", dual, Action::ToggleDual);
-                        out.check(ui, tr!("Быстрый просмотр", "Quick view"), "Ctrl+Q", quick_view, Action::QuickView);
-                        out.check(ui, tr!("Скрытые файлы", "Hidden files"), "F11", hidden, Action::ToggleHidden);
-                        out.check(ui, tr!("Очередь операций", "Operation queue"), "Ctrl+J", queue_open, Action::ToggleQueue);
+                    top_menu(ui, tr!("Вид", "View", "Вигляд"), 270.0, |ui| {
+                        out.check(ui, tr!("Две панели", "Two panes", "Дві панелі"), "F12", dual, Action::ToggleDual);
+                        out.check(ui, tr!("Быстрый просмотр", "Quick view", "Швидкий перегляд"), "Ctrl+Q", quick_view, Action::QuickView);
+                        out.check(ui, tr!("Скрытые файлы", "Hidden files", "Приховані файли"), "F11", hidden, Action::ToggleHidden);
+                        out.check(ui, tr!("Очередь операций", "Operation queue", "Черга операцій"), "Ctrl+J", queue_open, Action::ToggleQueue);
                         menu_sep(ui);
-                        ui.menu_button(RichText::new(tr!("Сортировка", "Sort")).color(TEXT()), |ui| {
+                        ui.menu_button(RichText::new(tr!("Сортировка", "Sort", "Сортування")).color(TEXT()), |ui| {
                             menu_style(ui, 210.0);
                             for (label, key) in [
-                                (tr!("По имени", "By name"), SortKey::Name),
-                                (tr!("По дате изменения", "By date modified"), SortKey::Modified),
-                                (tr!("По размеру", "By size"), SortKey::Size),
-                                (tr!("По типу", "By type"), SortKey::Type),
-                                (tr!("По дате создания", "By date created"), SortKey::Created),
-                                (tr!("По дате доступа", "By date accessed"), SortKey::Accessed),
-                                (tr!("По расширению", "By extension"), SortKey::Extension),
-                                (tr!("По атрибутам", "By attributes"), SortKey::Attributes),
+                                (tr!("По имени", "By name", "За ім’ям"), SortKey::Name),
+                                (tr!("По дате изменения", "By date modified", "За датою змінення"), SortKey::Modified),
+                                (tr!("По размеру", "By size", "За розміром"), SortKey::Size),
+                                (tr!("По типу", "By type", "За типом"), SortKey::Type),
+                                (tr!("По дате создания", "By date created", "За датою створення"), SortKey::Created),
+                                (tr!("По дате доступа", "By date accessed", "За датою доступу"), SortKey::Accessed),
+                                (tr!("По расширению", "By extension", "За розширенням"), SortKey::Extension),
+                                (tr!("По атрибутам", "By attributes", "За атрибутами"), SortKey::Attributes),
                             ] {
                                 let on = sort == key;
                                 let arrow = if on { if asc { "  ↑" } else { "  ↓" } } else { "" };
@@ -188,47 +188,47 @@ impl QuokkaApp {
                             }
                         });
                         menu_sep(ui);
-                        out.item(ui, Some(Glyph::Drive), tr!("Размер выбранных папок", "Size of selected folders"), "Alt+Enter", !is_pc, Action::CalculateSizes);
-                        out.item(ui, None, tr!("Размеры всех папок", "Sizes of all folders"), "", !is_pc, Action::CalculateAllSizes);
-                        out.item(ui, None, tr!("Отменить расчёт размеров", "Cancel size calculation"), "", sizing, Action::CancelSizes);
+                        out.item(ui, Some(Glyph::Drive), tr!("Размер выбранных папок", "Size of selected folders", "Розмір вибраних папок"), "Alt+Enter", !is_pc, Action::CalculateSizes);
+                        out.item(ui, None, tr!("Размеры всех папок", "Sizes of all folders", "Розміри всіх папок"), "", !is_pc, Action::CalculateAllSizes);
+                        out.item(ui, None, tr!("Отменить расчёт размеров", "Cancel size calculation", "Скасувати обчислення розмірів"), "", sizing, Action::CancelSizes);
                         menu_sep(ui);
-                        out.item(ui, Some(Glyph::Refresh), tr!("Обновить", "Refresh"), "Ctrl+R", true, Action::Refresh);
+                        out.item(ui, Some(Glyph::Refresh), tr!("Обновить", "Refresh", "Оновити"), "Ctrl+R", true, Action::Refresh);
                     });
 
-                    top_menu(ui, tr!("Переход", "Go"), 250.0, |ui| {
-                        out.item(ui, Some(Glyph::ArrowLeft), tr!("Назад", "Back"), "Alt+←", can_back, Action::Back);
-                        out.item(ui, Some(Glyph::ArrowRight), tr!("Вперёд", "Forward"), "Alt+→", can_fwd, Action::Forward);
-                        out.item(ui, Some(Glyph::ArrowUp), tr!("Папка выше", "Parent folder"), "Backspace", can_up, Action::GoUp);
-                        out.item(ui, Some(Glyph::Pencil), tr!("Ввести путь", "Enter path"), "Ctrl+L", true, Action::EditPath);
+                    top_menu(ui, tr!("Переход", "Go", "Перехід"), 250.0, |ui| {
+                        out.item(ui, Some(Glyph::ArrowLeft), tr!("Назад", "Back", "Назад"), "Alt+←", can_back, Action::Back);
+                        out.item(ui, Some(Glyph::ArrowRight), tr!("Вперёд", "Forward", "Уперед"), "Alt+→", can_fwd, Action::Forward);
+                        out.item(ui, Some(Glyph::ArrowUp), tr!("Папка выше", "Parent folder", "Папка вище"), "Backspace", can_up, Action::GoUp);
+                        out.item(ui, Some(Glyph::Pencil), tr!("Ввести путь", "Enter path", "Ввести шлях"), "Ctrl+L", true, Action::EditPath);
                         menu_sep(ui);
-                        out.item(ui, Some(Glyph::Columns), tr!("Другая панель", "Other pane"), "Tab", dual, Action::SwitchPanel);
-                        out.item(ui, Some(Glyph::Plus), tr!("Новая вкладка", "New tab"), "Ctrl+T", true, Action::NewTab);
-                        out.item(ui, Some(Glyph::Close), tr!("Закрыть вкладку", "Close tab"), "Ctrl+W", tabs > 1, Action::CloseTab);
+                        out.item(ui, Some(Glyph::Columns), tr!("Другая панель", "Other pane", "Інша панель"), "Tab", dual, Action::SwitchPanel);
+                        out.item(ui, Some(Glyph::Plus), tr!("Новая вкладка", "New tab", "Нова вкладка"), "Ctrl+T", true, Action::NewTab);
+                        out.item(ui, Some(Glyph::Close), tr!("Закрыть вкладку", "Close tab", "Закрити вкладку"), "Ctrl+W", tabs > 1, Action::CloseTab);
                         menu_sep(ui);
-                        out.item(ui, Some(Glyph::Star), tr!("Добавить в избранное", "Add to favorites"), "Ctrl+D", true, Action::AddFavorite);
+                        out.item(ui, Some(Glyph::Star), tr!("Добавить в избранное", "Add to favorites", "Додати до вибраного"), "Ctrl+D", true, Action::AddFavorite);
                     });
 
-                    top_menu(ui, tr!("Сервис", "Tools"), 280.0, |ui| {
-                        out.item(ui, Some(Glyph::Cloud), tr!("Подключение к серверу (SFTP, FTP)…", "Connect to a server (SFTP, FTP)…"), "Ctrl+K", true, Action::Connect);
-                        out.item(ui, None, tr!("Отключиться от сервера", "Disconnect from server"), "", on_server, Action::Disconnect);
+                    top_menu(ui, tr!("Сервис", "Tools", "Сервіс"), 280.0, |ui| {
+                        out.item(ui, Some(Glyph::Cloud), tr!("Подключение к серверу (SFTP, FTP)…", "Connect to a server (SFTP, FTP)…", "Підключення до сервера (SFTP, FTP)…"), "Ctrl+K", true, Action::Connect);
+                        out.item(ui, None, tr!("Отключиться от сервера", "Disconnect from server", "Відключитися від сервера"), "", on_server, Action::Disconnect);
                         menu_sep(ui);
                         if on_sftp {
-                            out.item(ui, Some(Glyph::Terminal), tr!("SSH-терминал (PuTTY / ssh)", "SSH terminal (PuTTY / ssh)"), "Ctrl+Shift+P", true, Action::OpenTerminal);
+                            out.item(ui, Some(Glyph::Terminal), tr!("SSH-терминал (PuTTY / ssh)", "SSH terminal (PuTTY / ssh)", "SSH-термінал (PuTTY / ssh)"), "Ctrl+Shift+P", true, Action::OpenTerminal);
                         } else {
-                            out.item(ui, None, tr!("Открыть PowerShell / Terminal", "Open PowerShell / Terminal"), "Ctrl+Shift+P", !is_pc && !on_server, Action::OpenTerminal);
+                            out.item(ui, None, tr!("Открыть PowerShell / Terminal", "Open PowerShell / Terminal", "Відкрити PowerShell / Terminal"), "Ctrl+Shift+P", !is_pc && !on_server, Action::OpenTerminal);
                         }
                         menu_sep(ui);
-                        out.item(ui, Some(Glyph::Search), tr!("Найти файлы…", "Find files…"), "Alt+F7", true, Action::FindFiles);
-                        out.item(ui, Some(Glyph::Download), tr!("Очередь операций", "Operation queue"), "Ctrl+J", true, Action::ToggleQueue);
+                        out.item(ui, Some(Glyph::Search), tr!("Найти файлы…", "Find files…", "Знайти файли…"), "Alt+F7", true, Action::FindFiles);
+                        out.item(ui, Some(Glyph::Download), tr!("Очередь операций", "Operation queue", "Черга операцій"), "Ctrl+J", true, Action::ToggleQueue);
                         menu_sep(ui);
-                        out.item(ui, Some(Glyph::Gear), tr!("Настройки…", "Settings…"), "", true, Action::Settings);
+                        out.item(ui, Some(Glyph::Gear), tr!("Настройки…", "Settings…", "Налаштування…"), "", true, Action::Settings);
                     });
 
-                    top_menu(ui, tr!("Справка", "Help"), 230.0, |ui| {
-                        out.item(ui, Some(Glyph::Question), tr!("Горячие клавиши", "Keyboard shortcuts"), "F1", true, Action::Help);
+                    top_menu(ui, tr!("Справка", "Help", "Довідка"), 230.0, |ui| {
+                        out.item(ui, Some(Glyph::Question), tr!("Горячие клавиши", "Keyboard shortcuts", "Сполучення клавіш"), "F1", true, Action::Help);
                         menu_sep(ui);
-                        out.item(ui, Some(Glyph::Download), tr!("Проверить обновления…", "Check for updates…"), "", true, Action::CheckUpdates);
-                        out.item(ui, None, tr!("О программе Quokka", "About Quokka"), "", true, Action::About);
+                        out.item(ui, Some(Glyph::Download), tr!("Проверить обновления…", "Check for updates…", "Перевірити оновлення…"), "", true, Action::CheckUpdates);
+                        out.item(ui, None, tr!("О программе Another Commander", "About Another Commander", "Про програму Another Commander"), "", true, Action::About);
                     });
                     });
                 });
@@ -267,7 +267,7 @@ impl QuokkaApp {
                                 "Быстрый файловый менеджер с двумя панелями и вкладками. Работает с клавиатуры \
                                  и мышью, а долгие операции выполняет в фоне — окно не замирает.",
                                 "A fast file manager with two panes and tabs. Works with the keyboard \
-                                 and the mouse, and runs long operations in the background — the window never freezes."
+                                 and the mouse, and runs long operations in the background — the window never freezes.", "Швидкий файловий менеджер із двома панелями та вкладками. Працює з клавіатурою й мишею, а довгі операції виконує у фоні — вікно не завмирає."
                             ),
                         )
                         .size(14.0)
@@ -303,7 +303,7 @@ impl QuokkaApp {
                 ui.horizontal(|ui| {
                     ui.label(RichText::new("Rust · egui · Windows").size(12.5).color(MUTED()));
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        if btn(ui, tr!("Закрыть", "Close"), BLUE(), Color32::WHITE).clicked() {
+                        if btn(ui, tr!("Закрыть", "Close", "Закрити"), BLUE(), Color32::WHITE).clicked() {
                             close = true;
                         }
                     });
@@ -337,10 +337,10 @@ fn hero(ui: &mut Ui, logo: Option<egui::TextureId>) {
         let img = Rect::from_center_size(c, vec2(66.0, 66.0));
         p.image(id, img, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
     }
-    p.text(pos2(r.center().x, r.top() + 134.0), Align2::CENTER_CENTER, "Quokka", semibold(26.0), TEXT());
+    p.text(pos2(r.center().x, r.top() + 134.0), Align2::CENTER_CENTER, "Another Commander", semibold(26.0), TEXT());
 
-    let ver = trf!("Версия {}", "Version {}", env!("CARGO_PKG_VERSION"));
-    let tag = tr!("Двухпанельный файловый менеджер", "Dual-pane file manager");
+    let ver = trf!("Версия {}", "Version {}", "Версія {}", env!("CARGO_PKG_VERSION"));
+    let tag = tr!("Двухпанельный файловый менеджер", "Dual-pane file manager", "Двопанельний файловий менеджер");
     let vg = p.layout_no_wrap(ver, semibold(12.5), BLUE());
     let tg = p.layout_no_wrap(tag.into(), regular(13.0), TEXT_SOFT());
     let pill_w = vg.size().x + 20.0;

@@ -117,7 +117,7 @@ impl Entry {
             kind: FileKind::Folder,
             ext: String::new(),
             hidden: false,
-            type_name: intern(tr!("Локальный диск", "Local Disk")),
+            type_name: intern(tr!("Локальный диск", "Local Disk", "Локальний диск")),
         }
     }
 }
@@ -136,30 +136,30 @@ fn intern(s: &str) -> Arc<str> {
 /// Explorer-style type description ("Текстовый документ", "Изображение PNG").
 pub fn type_name(ext: &str, kind: FileKind, is_dir: bool) -> Arc<str> {
     if is_dir {
-        return intern(tr!("Папка с файлами", "File folder"));
+        return intern(tr!("Папка с файлами", "File folder", "Папка з файлами"));
     }
     let up = ext.to_uppercase();
     let s = match ext {
-        "" => tr!("Файл", "File").into(),
+        "" => tr!("Файл", "File", "Файл").into(),
         "md" => "Markdown".into(),
-        "pdf" => tr!("Документ PDF", "PDF Document").into(),
-        "txt" => tr!("Текстовый документ", "Text Document").into(),
-        "log" => tr!("Файл журнала", "Log File").into(),
-        "doc" | "docx" | "odt" | "rtf" => tr!("Документ Word", "Word Document").into(),
-        "xls" | "xlsx" | "ods" | "csv" => tr!("Электронная таблица", "Spreadsheet").into(),
-        "ppt" | "pptx" | "odp" => tr!("Презентация", "Presentation").into(),
-        "exe" | "app" | "com" => tr!("Приложение", "Application").into(),
-        "dll" | "sys" => tr!("Системный файл", "System File").into(),
-        "msi" => tr!("Установщик", "Installer").into(),
-        "rs" => tr!("Исходный код Rust", "Rust Source Code").into(),
-        "lnk" => tr!("Ярлык", "Shortcut").into(),
+        "pdf" => tr!("Документ PDF", "PDF Document", "Документ PDF").into(),
+        "txt" => tr!("Текстовый документ", "Text Document", "Текстовий документ").into(),
+        "log" => tr!("Файл журнала", "Log File", "Файл журналу").into(),
+        "doc" | "docx" | "odt" | "rtf" => tr!("Документ Word", "Word Document", "Документ Word").into(),
+        "xls" | "xlsx" | "ods" | "csv" => tr!("Электронная таблица", "Spreadsheet", "Електронна таблиця").into(),
+        "ppt" | "pptx" | "odp" => tr!("Презентация", "Presentation", "Презентація").into(),
+        "exe" | "app" | "com" => tr!("Приложение", "Application", "Програма").into(),
+        "dll" | "sys" => tr!("Системный файл", "System File", "Системний файл").into(),
+        "msi" => tr!("Установщик", "Installer", "Інсталятор").into(),
+        "rs" => tr!("Исходный код Rust", "Rust Source Code", "Вихідний код Rust").into(),
+        "lnk" => tr!("Ярлык", "Shortcut", "Ярлик").into(),
         _ => match kind {
-            FileKind::Image => trf!("Изображение {up}", "{up} Image"),
-            FileKind::Audio => trf!("Аудио {up}", "{up} Audio"),
-            FileKind::Video => trf!("Видео {up}", "{up} Video"),
-            FileKind::Archive => trf!("Архив {up}", "{up} Archive"),
-            FileKind::Code => trf!("Исходный код {up}", "{up} Source Code"),
-            _ => trf!("Файл {up}", "{up} File"),
+            FileKind::Image => trf!("Изображение {up}", "{up} Image", "Зображення {up}"),
+            FileKind::Audio => trf!("Аудио {up}", "{up} Audio", "Аудіо {up}"),
+            FileKind::Video => trf!("Видео {up}", "{up} Video", "Відео {up}"),
+            FileKind::Archive => trf!("Архив {up}", "{up} Archive", "Архів {up}"),
+            FileKind::Code => trf!("Исходный код {up}", "{up} Source Code", "Вихідний код {up}"),
+            _ => trf!("Файл {up}", "{up} File", "Файл {up}"),
         },
     };
     intern(&s)
@@ -231,16 +231,16 @@ impl Filter {
 
 pub fn regex_error_text(err: &regex::Error) -> String {
     match err {
-        regex::Error::CompiledTooBig(_) => tr!("Слишком сложное регулярное выражение", "Regular expression is too complex").into(),
+        regex::Error::CompiledTooBig(_) => tr!("Слишком сложное регулярное выражение", "Regular expression is too complex", "Надто складний регулярний вираз").into(),
         regex::Error::Syntax(msg) => {
             let last = msg.lines().rev().find(|l| l.starts_with("error:")).unwrap_or("").trim_start_matches("error:").trim();
             if last.is_empty() {
-                tr!("Ошибка в регулярном выражении", "Error in regular expression").into()
+                tr!("Ошибка в регулярном выражении", "Error in regular expression", "Помилка в регулярному виразі").into()
             } else {
-                trf!("Ошибка в регулярном выражении: {last}", "Error in regular expression: {last}")
+                trf!("Ошибка в регулярном выражении: {last}", "Error in regular expression: {last}", "Помилка в регулярному виразі: {last}")
             }
         }
-        _ => tr!("Ошибка в регулярном выражении", "Error in regular expression").into(),
+        _ => tr!("Ошибка в регулярном выражении", "Error in regular expression", "Помилка в регулярному виразі").into(),
     }
 }
 

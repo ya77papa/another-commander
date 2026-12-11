@@ -42,11 +42,11 @@ pub enum ConnectError {
 impl std::fmt::Display for ConnectError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            ConnectError::UnknownHost { fingerprint } => write!(f, "{}", trf!("Неизвестный ключ сервера {fingerprint}", "Unknown server key {fingerprint}")),
+            ConnectError::UnknownHost { fingerprint } => write!(f, "{}", trf!("Неизвестный ключ сервера {fingerprint}", "Unknown server key {fingerprint}", "Невідомий ключ сервера {fingerprint}")),
             ConnectError::HostKeyChanged { fingerprint, line } => write!(f, "{}", trf!(
                 "Ключ сервера изменился ({fingerprint}) и не совпадает с записью в known_hosts (строка {line}). Подключение отклонено.",
-                "The server key changed ({fingerprint}) and does not match known_hosts (line {line}). Connection refused.")),
-            ConnectError::AuthFailed => write!(f, "{}", tr!("Неверный логин, пароль или ключ", "Wrong user name, password or key")),
+                "The server key changed ({fingerprint}) and does not match known_hosts (line {line}). Connection refused.", "Ключ сервера змінився ({fingerprint}) і не збігається із записом у known_hosts (рядок {line}). Підключення відхилено.")),
+            ConnectError::AuthFailed => write!(f, "{}", tr!("Неверный логин, пароль или ключ", "Wrong user name, password or key", "Неправильний логін, пароль або ключ")),
             ConnectError::Failed(e) => write!(f, "{e}"),
         }
     }
@@ -83,7 +83,7 @@ pub fn is_connected(site: &Site) -> bool {
 }
 
 pub(crate) fn not_connected(site: &Site) -> io::Error {
-    io::Error::new(io::ErrorKind::NotConnected, trf!("Нет подключения к {}. Подключитесь заново (Ctrl+K).", "Not connected to {}. Connect again (Ctrl+K).", site.url()))
+    io::Error::new(io::ErrorKind::NotConnected, trf!("Нет подключения к {}. Подключитесь заново (Ctrl+K).", "Not connected to {}. Connect again (Ctrl+K).", "Немає підключення до {}. Підключіться знову (Ctrl+K).", site.url()))
 }
 
 pub(crate) fn child_path(dir: &str, name: &str) -> String {
@@ -223,7 +223,7 @@ impl Node {
             (Node::Sftp(a), Node::Sftp(b)) if a.site == b.site => a.rename(b),
             (Node::Ftp(a), Node::Ftp(b)) if a.site == b.site => a.rename(b),
             (Node::Mtp(a), Node::Mtp(b)) if a.site == b.site => a.rename(b),
-            _ => Err(io::Error::new(io::ErrorKind::Unsupported, tr!("Переименование между серверами невозможно", "Cannot rename across servers"))),
+            _ => Err(io::Error::new(io::ErrorKind::Unsupported, tr!("Переименование между серверами невозможно", "Cannot rename across servers", "Перейменування між серверами неможливе"))),
         }
     }
 
@@ -275,8 +275,8 @@ pub fn check_dir(dir: &Path) -> Result<(), String> {
     let node = resolve(dir).map_err(|e| e.to_string())?;
     match node.stat() {
         Ok(Some(s)) if s.is_dir => Ok(()),
-        Ok(Some(_)) => Err(trf!("{shown}: это не папка", "{shown}: not a folder")),
-        Ok(None) => Err(trf!("{shown}: папка не найдена", "{shown}: folder not found")),
+        Ok(Some(_)) => Err(trf!("{shown}: это не папка", "{shown}: not a folder", "{shown}: це не папка")),
+        Ok(None) => Err(trf!("{shown}: папка не найдена", "{shown}: folder not found", "{shown}: папку не знайдено")),
         Err(e) => Err(format!("{shown}: {e}")),
     }
 }
