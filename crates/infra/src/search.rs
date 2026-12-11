@@ -125,6 +125,8 @@ pub struct Search {
     pub errors: u64,
     pub running: bool,
     pub cancelled: bool,
+    /// Answered from the name index of the drives instead of walking the disk.
+    pub indexed: bool,
     started: Instant,
     pub elapsed: Duration,
 }
@@ -162,8 +164,25 @@ impl Search {
             errors: 0,
             current: String::new(),
         };
-        thread::spawn(move || w.run());
+        let indexed = crate::index::ready_for(&w.q);
+        thread::spawn(move || {
+            if indexed {
+                if let Some((hits, files, dirs)) = crate::index::search(&w.q, &w.names, &w.cancel) {
+                    w.files = files;
+                    w.dirs = dirs;
+                    for chunk in hits.chunks(2000) {
+                        let _ = w.tx.send(Msg::Found(chunk.to_vec()));
+                    }
+                    let _ = w.tx.send(Msg::Progress { current: String::new(), files, dirs });
+                    let _ = w.tx.send(Msg::Done { errors: 0 });
+                    w.waker.wake();
+                    return;
+                }
+            }
+            w.run()
+        });
         Ok(Search {
+            indexed,
             rx,
             cancel,
             hits: Vec::new(),
@@ -221,7 +240,7 @@ impl Drop for Search {
 
 // ───────────────────────────── name masks ─────────────────────────────
 
-struct NameMatcher {
+pub(crate) struct NameMatcher {
     include: Option<Regex>,
     exclude_files: Option<Regex>,
     exclude_dirs: Option<Regex>,
@@ -284,7 +303,7 @@ fn alternation(masks: &[String], case: bool) -> Result<Option<Regex>, String> {
 }
 
 impl NameMatcher {
-    fn new(mask: &str, regex: bool, case: bool) -> Result<NameMatcher, String> {
+    pub(crate) fn new(mask: &str, regex: bool, case: bool) -> Result<NameMatcher, String> {
         let mask = mask.trim();
         if regex {
             let include = if mask.is_empty() {
@@ -317,15 +336,15 @@ impl NameMatcher {
         })
     }
 
-    fn matches(&self, name: &str) -> bool {
+    pub(crate) fn matches(&self, name: &str) -> bool {
         self.include.as_ref().map_or(true, |r| r.is_match(name))
     }
 
-    fn file_excluded(&self, name: &str) -> bool {
+    pub(crate) fn file_excluded(&self, name: &str) -> bool {
         self.exclude_files.as_ref().is_some_and(|r| r.is_match(name))
     }
 
-    fn dir_excluded(&self, name: &str) -> bool {
+    pub(crate) fn dir_excluded(&self, name: &str) -> bool {
         self.exclude_dirs.as_ref().is_some_and(|r| r.is_match(name))
     }
 }
@@ -441,6 +460,35 @@ fn find_in_file(path: &Path, re: &BytesRegex, cancel: &AtomicBool) -> io::Result
     }
 }
 
+/// Size and date filters of the query.
+pub(crate) fn meta_ok(q: &Query, is_dir: bool, size: u64, modified: Option<SystemTime>) -> bool {
+    if let Some((cmp, v, unit)) = q.size {
+        if is_dir {
+            return false;
+        }
+        let ok = match cmp {
+            SizeCmp::Less => size < v.saturating_mul(unit),
+            SizeCmp::Greater => size > v.saturating_mul(unit),
+            // with KB / MB the size is compared after rounding to that unit
+            SizeCmp::Equal => (size + unit / 2) / unit.max(1) == v,
+        };
+        if !ok {
+            return false;
+        }
+    }
+    if let Some(t) = q.newer_than {
+        if !modified.is_some_and(|m| m >= t) {
+            return false;
+        }
+    }
+    if let Some(t) = q.older_than {
+        if !modified.is_some_and(|m| m <= t) {
+            return false;
+        }
+    }
+    true
+}
+
 // ───────────────────────────── worker ─────────────────────────────
 
 struct Worker {
@@ -486,31 +534,7 @@ impl Worker {
     }
 
     fn meta_ok(&self, is_dir: bool, size: u64, modified: Option<SystemTime>) -> bool {
-        if let Some((cmp, v, unit)) = self.q.size {
-            if is_dir {
-                return false;
-            }
-            let ok = match cmp {
-                SizeCmp::Less => size < v.saturating_mul(unit),
-                SizeCmp::Greater => size > v.saturating_mul(unit),
-                // with KB / MB the size is compared after rounding to that unit
-                SizeCmp::Equal => (size + unit / 2) / unit.max(1) == v,
-            };
-            if !ok {
-                return false;
-            }
-        }
-        if let Some(t) = self.q.newer_than {
-            if !modified.is_some_and(|m| m >= t) {
-                return false;
-            }
-        }
-        if let Some(t) = self.q.older_than {
-            if !modified.is_some_and(|m| m <= t) {
-                return false;
-            }
-        }
-        true
+        meta_ok(&self.q, is_dir, size, modified)
     }
 
     fn run(&mut self) {

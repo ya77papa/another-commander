@@ -8,7 +8,7 @@ use quokka_domain::OpSpec;
 use std::fs::{self, File};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::Ordering;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 fn name_of(p: &Path) -> String {
     p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| p.display().to_string())
@@ -181,18 +181,165 @@ fn summary(verb: &str, n: usize, skipped: usize) -> String {
     s
 }
 
+// ───────────────────────────── fast copy ─────────────────────────────
+
+static FAST_COPY: AtomicBool = AtomicBool::new(true);
+
+/// Copy several files at once between local SSDs (Settings › Files).
+pub fn set_fast_copy(on: bool) {
+    FAST_COPY.store(on, Ordering::Relaxed);
+}
+
+/// Files copied at the same time by the fast copy.
+const COPY_THREADS: usize = 4;
+
+/// Whether copying `pairs` may use several threads: the fast copy is on, nothing comes
+/// from an archive or a server, and both ends are on local SSDs.
+fn parallel_ok(pairs: &[(PathBuf, PathBuf)]) -> bool {
+    FAST_COPY.load(Ordering::Relaxed)
+        && pairs.iter().all(|(s, t)| {
+            !crate::archive::is_member(s)
+                && !quokka_domain::remote::is_remote(s)
+                && !quokka_domain::remote::is_remote(t)
+                && crate::drives::is_ssd(s)
+                && crate::drives::is_ssd(t)
+        })
+}
+
+/// What a copy has to do, worked out before any file is written.
+#[derive(Default)]
+struct CopyPlan {
+    files: Vec<(PathBuf, PathBuf, u64)>,
+}
+
+/// Walk `src` the way [`copy_rec`] does: create the target folders, skip files that
+/// exist when not overwriting, and list the files to copy.
+fn plan_rec(src: &Path, dst: &Path, overwrite: bool, rep: &mut Reporter, plan: &mut CopyPlan) -> io::Result<()> {
+    rep.check()?;
+    let m = fs::metadata(src)?;
+    if m.is_dir() {
+        fs::create_dir_all(dst)?;
+        for e in fs::read_dir(src)? {
+            let e = e?;
+            plan_rec(&e.path(), &dst.join(e.file_name()), overwrite, rep, plan)?;
+        }
+    } else if dst.exists() && !overwrite {
+        rep.skipped += 1;
+        rep.done += m.len();
+        rep.tick(false);
+    } else {
+        plan.files.push((src.to_path_buf(), dst.to_path_buf(), m.len()));
+    }
+    Ok(())
+}
+
+/// Copy one file for the fast copy; large files go in blocks so a cancel stops them.
+fn copy_one(src: &Path, dst: &Path, len: u64, done: &AtomicU64, cancel: &AtomicBool) -> io::Result<()> {
+    if len < 8 * 1024 * 1024 {
+        fs::copy(src, dst)?;
+        done.fetch_add(len, Ordering::Relaxed);
+        return Ok(());
+    }
+    let mut r = File::open(src)?;
+    let mut w = File::create(dst)?;
+    let mut buf = vec![0u8; 1 << 20];
+    loop {
+        if cancel.load(Ordering::Relaxed) {
+            drop(w);
+            let _ = fs::remove_file(dst);
+            return Err(io::Error::new(io::ErrorKind::Interrupted, tr!("Отменено", "Cancelled")));
+        }
+        let n = r.read(&mut buf)?;
+        if n == 0 {
+            break;
+        }
+        w.write_all(&buf[..n])?;
+        done.fetch_add(n as u64, Ordering::Relaxed);
+    }
+    w.flush()?;
+    if let Ok(m) = fs::metadata(src) {
+        let _ = fs::set_permissions(dst, m.permissions());
+    }
+    Ok(())
+}
+
+/// Copy the planned files with `threads` workers; the calling thread reports progress.
+/// Stops at the first error, as the one-by-one copy does.
+fn run_plan(plan: CopyPlan, threads: usize, rep: &mut Reporter) -> Result<(), (io::Error, PathBuf)> {
+    use std::sync::atomic::AtomicUsize;
+    use std::sync::Mutex;
+    let base = rep.done;
+    let done = AtomicU64::new(0);
+    let next = AtomicUsize::new(0);
+    let stop = AtomicBool::new(false);
+    let failed: Mutex<Option<(io::Error, PathBuf)>> = Mutex::new(None);
+    let current: Mutex<String> = Mutex::new(String::new());
+    let cancel = rep.cancel.clone();
+    let files = &plan.files;
+    std::thread::scope(|s| {
+        let workers: Vec<_> = (0..threads.clamp(1, files.len().max(1)))
+            .map(|_| {
+                s.spawn(|| loop {
+                    if stop.load(Ordering::Relaxed) || cancel.load(Ordering::Relaxed) {
+                        return;
+                    }
+                    let i = next.fetch_add(1, Ordering::Relaxed);
+                    let Some((src, dst, len)) = files.get(i) else { return };
+                    *current.lock().unwrap() = name_of(src);
+                    if let Err(e) = copy_one(src, dst, *len, &done, &cancel) {
+                        stop.store(true, Ordering::Relaxed);
+                        let mut f = failed.lock().unwrap();
+                        if f.is_none() {
+                            *f = Some((e, src.clone()));
+                        }
+                        return;
+                    }
+                })
+            })
+            .collect();
+        while workers.iter().any(|w| !w.is_finished()) {
+            std::thread::sleep(std::time::Duration::from_millis(30));
+            rep.done = base + done.load(Ordering::Relaxed);
+            rep.current = current.lock().unwrap().clone();
+            rep.tick(false);
+        }
+    });
+    rep.done = base + done.load(Ordering::Relaxed);
+    if let Some(f) = failed.into_inner().unwrap() {
+        return Err(f);
+    }
+    if cancel.load(Ordering::Relaxed) {
+        let first = files.first().map(|f| f.0.clone()).unwrap_or_default();
+        return Err((io::Error::new(io::ErrorKind::Interrupted, tr!("Отменено", "Cancelled")), first));
+    }
+    rep.tick(true);
+    Ok(())
+}
+
 pub fn start_copy(sources: Vec<PathBuf>, dest: PathBuf, overwrite: bool, waker: Waker) -> Job {
     let title = trf!("Копирование: {}", "Copying: {}", quokka_domain::format::items_text(sources.len() as u64));
     Job::spawn(title, true, waker, move |rep| {
         let pairs = resolve(&sources, &dest)?;
         rep.total = pairs.iter().map(|(s, _)| tree_size(s).0).sum();
         rep.tick(true);
+        let mut targets = Vec::with_capacity(pairs.len());
         for (s, t) in &pairs {
             let t = if t == s { unique_copy_name(t) } else { t.clone() };
             if s.is_dir() && t.starts_with(s) {
                 return Err(trf!("Нельзя скопировать «{}» в саму себя", "Cannot copy “{}” into itself", name_of(s)));
             }
-            copy_rec(s, &t, overwrite, rep).map_err(|e| err_msg(e, s))?;
+            targets.push((s.clone(), t));
+        }
+        if parallel_ok(&targets) {
+            let mut plan = CopyPlan::default();
+            for (s, t) in &targets {
+                plan_rec(s, t, overwrite, rep, &mut plan).map_err(|e| err_msg(e, s))?;
+            }
+            run_plan(plan, COPY_THREADS, rep).map_err(|(e, p)| err_msg(e, &p))?;
+        } else {
+            for (s, t) in &targets {
+                copy_rec(s, t, overwrite, rep).map_err(|e| err_msg(e, s))?;
+            }
         }
         Ok(summary(tr!("Скопировано", "Copied"), pairs.len(), rep.skipped))
     })
@@ -842,6 +989,72 @@ mod queue_tests {
 #[cfg(all(test, windows))]
 mod tests {
     use super::*;
+
+    fn finish(mut job: Job) -> Result<String, String> {
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
+        loop {
+            job.poll();
+            if let Some(r) = job.finished.take() {
+                return r;
+            }
+            assert!(std::time::Instant::now() < deadline, "job did not finish");
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+    }
+
+    #[test]
+    fn parallel_copy_matches_the_source() {
+        let dir = std::env::temp_dir().join(format!("quokka-fastcopy-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        let src = dir.join("src");
+        fs::create_dir_all(src.join("a/b")).unwrap();
+        fs::create_dir_all(src.join("empty")).unwrap();
+        for i in 0..200 {
+            fs::write(src.join(format!("a/f{i}.txt")), format!("file {i}").repeat(i)).unwrap();
+        }
+        fs::write(src.join("a/b/big.bin"), vec![7u8; 9 * 1024 * 1024]).unwrap();
+        fs::write(src.join("keep.txt"), "new").unwrap();
+        let dst = dir.join("dst");
+        fs::create_dir_all(&dst).unwrap();
+        fs::write(dst.join("keep.txt"), "old").unwrap();
+        let (s2, d2) = (src.clone(), dst.clone());
+        let job = Job::spawn("t".into(), true, Waker::noop(), move |rep| {
+            let pairs = vec![(s2.join("a"), d2.join("a")), (s2.join("empty"), d2.join("empty")), (s2.join("keep.txt"), d2.join("keep.txt"))];
+            rep.total = pairs.iter().map(|(s, _)| tree_size(s).0).sum();
+            let mut plan = CopyPlan::default();
+            for (s, t) in &pairs {
+                plan_rec(s, t, false, rep, &mut plan).map_err(|e| err_msg(e, s))?;
+            }
+            run_plan(plan, 4, rep).map_err(|(e, p)| err_msg(e, &p))?;
+            assert_eq!(rep.done, rep.total, "progress reaches the total");
+            Ok(format!("{}", rep.skipped))
+        });
+        assert_eq!(finish(job).unwrap(), "1", "the existing file is skipped");
+        for i in 0..200 {
+            assert_eq!(fs::read(dst.join(format!("a/f{i}.txt"))).unwrap(), fs::read(src.join(format!("a/f{i}.txt"))).unwrap());
+        }
+        assert_eq!(fs::read(dst.join("a/b/big.bin")).unwrap().len(), 9 * 1024 * 1024);
+        assert!(dst.join("empty").is_dir());
+        assert_eq!(fs::read_to_string(dst.join("keep.txt")).unwrap(), "old");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn parallel_copy_reports_the_first_error() {
+        let dir = std::env::temp_dir().join(format!("quokka-fastcopy-err-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("a.txt"), "a").unwrap();
+        let d = dir.clone();
+        let job = Job::spawn("t".into(), true, Waker::noop(), move |rep| {
+            let plan = CopyPlan { files: vec![(d.join("missing.txt"), d.join("out.txt"), 1), (d.join("a.txt"), d.join("b.txt"), 1)] };
+            run_plan(plan, 2, rep).map_err(|(e, p)| err_msg(e, &p))?;
+            Ok(String::new())
+        });
+        let err = finish(job).unwrap_err();
+        assert!(err.starts_with("missing.txt"), "{err}");
+        let _ = fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn recycle_from_worker_thread() {

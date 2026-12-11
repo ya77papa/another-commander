@@ -30,9 +30,9 @@ impl SettingsGroup {
         }
         let words = match self {
             SettingsGroup::Keys => return hotkeys::matches(q),
-            SettingsGroup::View => tr!("колонки столбцы состав порядок расположение язык интерфейса english русский вид и файлы скрытые файлы иконки значки связанных приложений окно две панели внешний редактор команда f4 f11 f12 трей область уведомлений значок закрытии скрывать сворачивать несколько окон экземпляров запуск сеанс сессия вкладки восстанавливать", "columns visibility order arrangement interface language english russian view and files hidden files icons associated applications window two panes dual external editor command f4 f11 f12 tray notification area icon close hide minimize multiple windows instances startup session tabs restore"),
+            SettingsGroup::View => tr!("колонки столбцы состав порядок расположение язык интерфейса english русский вид и файлы скрытые файлы иконки значки связанных приложений окно две панели внешний редактор команда f4 f11 f12 трей область уведомлений значок закрытии скрывать сворачивать несколько окон экземпляров запуск сеанс сессия вкладки восстанавливать быстрое копирование ssd", "columns visibility order arrangement interface language english russian view and files hidden files icons associated applications window two panes dual external editor command f4 f11 f12 tray notification area icon close hide minimize multiple windows instances startup session tabs restore fast copy ssd"),
             SettingsGroup::Appearance => tr!("оформление внешний вид шрифт скругление углов радиус тема светлая тёмная темная цвета пресет акцент палитра", "appearance look font typeface rounding corners radius theme light dark colours colors preset accent palette"),
-            SettingsGroup::Search => tr!("поиск фильтр по имени регулярные выражения regex регистр букв ctrl+f alt+r", "search filter by name regular expressions regex case sensitive letters ctrl+f alt+r"),
+            SettingsGroup::Search => tr!("поиск фильтр по имени регулярные выражения regex регистр букв ctrl+f alt+r alt+f7 индекс диски", "search filter by name regular expressions regex case sensitive letters ctrl+f alt+r alt+f7 index drives"),
             SettingsGroup::Sidebar => tr!("избранное и меню боковое меню подписи диски закладки порядок восстановить", "favorites and menu sidebar labels drives bookmarks order restore"),
         };
         words.contains(q)
@@ -403,6 +403,8 @@ impl QuokkaApp {
 
     /// Push hidden-files and search options from the settings into every tab.
     pub(super) fn sync_settings(&mut self) {
+        quokka_infra::index::set_enabled(self.settings.search_index);
+        quokka_infra::fsops::set_fast_copy(self.settings.fast_copy);
         let (h, re, cs) = (self.settings.show_hidden, self.settings.regex, self.settings.case_sensitive);
         for p in self.sides.iter_mut().flat_map(|s| s.tabs.iter_mut()) {
             if p.show_hidden != h {
@@ -567,6 +569,16 @@ impl QuokkaApp {
                                 jb_group(ui, tr!("Файлы", "Files"));
                                 jb_option(ui, &mut st.show_hidden, tr!("Показывать скрытые файлы", "Show hidden files"), tr!("Файлы и папки с атрибутом «скрытый» или начинающиеся с точки. Клавиша F11.", "Files and folders with the “hidden” attribute or starting with a dot. Key F11."), &q);
                                 if cfg!(windows) {
+                                    jb_option(
+                                        ui,
+                                        &mut st.fast_copy,
+                                        tr!("Быстрое копирование", "Fast copy"),
+                                        tr!(
+                                            "Между локальными SSD копируются сразу несколько файлов. Особенно заметно на папках с множеством мелких файлов. На обычных жёстких дисках, флешках и в сети файлы копируются по одному.",
+                                            "Between local SSDs several files are copied at once. Most noticeable on folders with many small files. On hard disks, USB sticks and network locations files are copied one by one."
+                                        ),
+                                        &q,
+                                    );
                                     jb_option(ui, &mut st.associated_icons, tr!("Иконки связанных приложений", "Associated application icons"), tr!("Значки Windows для файлов в панелях и результатах поиска. Если значок недоступен, используется встроенный.", "Windows icons for files in panes and search results. If an icon is unavailable, the built-in one is used."), &q);
                                 }
                                 jb_group(ui, tr!("Колонки файловых панелей", "File pane columns"));
@@ -612,6 +624,33 @@ impl QuokkaApp {
                                     &q,
                                 );
                                 jb_option(ui, &mut st.case_sensitive, tr!("Учитывать регистр букв", "Match letter case"), tr!("«Отчёт» и «отчёт» будут считаться разными. Кнопка «Aa» в окне поиска.", "“Report” and “report” will be treated as different. The “Aa” button in the search dialog."), &q);
+                                if cfg!(windows) {
+                                    jb_group(ui, tr!("Поиск файлов (Alt+F7)", "Find files (Alt+F7)"));
+                                    jb_option(
+                                        ui,
+                                        &mut st.search_index,
+                                        tr!("Индекс имён на локальных дисках", "Name index of local drives"),
+                                        tr!(
+                                            "Поиск по имени, размеру и дате по всему диску отвечает сразу, без обхода папок. Индекс строится в фоне и обновляется при изменениях на диске. Поиск текста внутри файлов и в архивах по-прежнему читает диск.",
+                                            "Searching a whole drive by name, size and date answers at once, without walking the folders. The index is built in the background and follows changes on the disk. Searching text inside files and in archives still reads the disk."
+                                        ),
+                                        &q,
+                                    );
+                                    let ix = quokka_infra::index::status();
+                                    if ix.enabled {
+                                        let text = if ix.drives == 0 {
+                                            tr!("Индекс: подготовка…", "Index: starting…").to_string()
+                                        } else if ix.scanning > 0 && ix.items == 0 {
+                                            trf!("Индекс: строится, дисков: {}", "Index: building, drives: {}", ix.drives)
+                                        } else if ix.scanning > 0 {
+                                            trf!("Индекс: {} элементов · обновляется", "Index: {} items · updating", ix.items)
+                                        } else {
+                                            trf!("Индекс: {} элементов, дисков: {}", "Index: {} items, drives: {}", ix.items, ix.drives)
+                                        };
+                                        jb_comment(ui, 0.0, &text);
+                                        ui.ctx().request_repaint_after(std::time::Duration::from_millis(500));
+                                    }
+                                }
                             }
                             SettingsGroup::Keys => {
                                 hotkeys::page(ui, &mut st.hotkeys, &mut hk, &q);

@@ -76,6 +76,81 @@ pub fn kind(root: &Path) -> DriveKind {
     }
 }
 
+/// Whether the drive at `root` ("C:\\") is a local SSD: fixed, and its device reports
+/// no seek penalty. Several files copied at once help there and hurt on a spinning
+/// disk. `false` when it can't be told. Remembered per drive letter.
+pub fn is_ssd(root: &Path) -> bool {
+    use std::collections::HashMap;
+    use std::sync::{LazyLock, Mutex};
+    static SEEN: LazyLock<Mutex<HashMap<String, bool>>> = LazyLock::new(|| Mutex::new(HashMap::new()));
+    let Some(letter) = drive_letter(root) else { return false };
+    if let Some(&v) = SEEN.lock().unwrap().get(&letter) {
+        return v;
+    }
+    let v = kind(Path::new(&format!("{letter}:\\"))) == DriveKind::Fixed && no_seek_penalty(&letter).unwrap_or(false);
+    SEEN.lock().unwrap().insert(letter, v);
+    v
+}
+
+/// Upper-case drive letter of an `X:\…` path.
+fn drive_letter(p: &Path) -> Option<String> {
+    let s = p.to_str()?;
+    let mut c = s.chars();
+    let l = c.next()?;
+    (l.is_ascii_alphabetic() && c.next() == Some(':')).then(|| l.to_ascii_uppercase().to_string())
+}
+
+#[cfg(windows)]
+fn no_seek_penalty(letter: &str) -> Option<bool> {
+    use windows_sys::Win32::Foundation::{CloseHandle, INVALID_HANDLE_VALUE};
+    use windows_sys::Win32::Storage::FileSystem::{CreateFileW, FILE_SHARE_READ, FILE_SHARE_WRITE, OPEN_EXISTING};
+    use windows_sys::Win32::System::IO::DeviceIoControl;
+    const IOCTL_STORAGE_QUERY_PROPERTY: u32 = 0x002D_1400;
+    // STORAGE_PROPERTY_QUERY { PropertyId = StorageDeviceSeekPenaltyProperty, QueryType = PropertyStandardQuery }
+    #[repr(C)]
+    struct Query {
+        property_id: u32,
+        query_type: u32,
+        extra: [u8; 4],
+    }
+    // DEVICE_SEEK_PENALTY_DESCRIPTOR
+    #[repr(C)]
+    #[derive(Default)]
+    struct Penalty {
+        version: u32,
+        size: u32,
+        incurs_seek_penalty: u8,
+    }
+    let name: Vec<u16> = format!("\\\\.\\{letter}:").encode_utf16().chain(Some(0)).collect();
+    // no access rights needed for this query, so it works without elevation
+    let h = unsafe { CreateFileW(name.as_ptr(), 0, FILE_SHARE_READ | FILE_SHARE_WRITE, std::ptr::null(), OPEN_EXISTING, 0, std::ptr::null_mut()) };
+    if h == INVALID_HANDLE_VALUE {
+        return None;
+    }
+    let q = Query { property_id: 7, query_type: 0, extra: [0; 4] };
+    let mut out = Penalty::default();
+    let mut got = 0u32;
+    let ok = unsafe {
+        DeviceIoControl(
+            h,
+            IOCTL_STORAGE_QUERY_PROPERTY,
+            &q as *const Query as *const _,
+            std::mem::size_of::<Query>() as u32,
+            &mut out as *mut Penalty as *mut _,
+            std::mem::size_of::<Penalty>() as u32,
+            &mut got,
+            std::ptr::null_mut(),
+        )
+    };
+    unsafe { CloseHandle(h) };
+    (ok != 0 && got as usize >= 9).then_some(out.incurs_seek_penalty == 0)
+}
+
+#[cfg(not(windows))]
+fn no_seek_penalty(_letter: &str) -> Option<bool> {
+    None
+}
+
 /// Volume label of the drive at `root`. Can block on a dead network drive:
 /// call it from a background thread.
 pub fn label(root: &Path) -> String {

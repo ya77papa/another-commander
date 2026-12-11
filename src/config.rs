@@ -112,6 +112,10 @@ pub struct Settings {
     pub hotkeys: std::collections::BTreeMap<String, String>,
     /// Font, corner rounding and colour theme.
     pub appearance: Appearance,
+    /// Keep a name index of the local drives so Alt+F7 over a whole drive is instant.
+    pub search_index: bool,
+    /// Copy several files at once between local SSDs.
+    pub fast_copy: bool,
 }
 
 /// A saved server connection.
@@ -248,6 +252,8 @@ impl Default for Settings {
             update_skip: String::new(),
             hotkeys: Default::default(),
             appearance: Appearance::default(),
+            search_index: true,
+            fast_copy: true,
         }
     }
 }
@@ -464,6 +470,8 @@ impl Settings {
                 ["close_to_tray", v] => s.close_to_tray = flag(v),
                 ["multi_instance", v] => s.multi_instance = flag(v),
                 ["check_updates", v] => s.check_updates = flag(v),
+                ["search_index", v] => s.search_index = flag(v),
+                ["fast_copy", v] => s.fast_copy = flag(v),
                 ["update_checked_at", v] => s.update_checked_at = v.parse().unwrap_or(0),
                 ["update_skip", v] => s.update_skip = unesc(v),
                 ["hotkey", id, keys] => {
@@ -575,6 +583,8 @@ language	{}
 check_updates	{}
 update_checked_at	{}
 update_skip	{}
+search_index	{}
+fast_copy	{}
 ",
             b(self.restore_session),
             b(self.tray_icon),
@@ -583,7 +593,9 @@ update_skip	{}
             self.language.key(),
             b(self.check_updates),
             self.update_checked_at,
-            esc(&self.update_skip)
+            esc(&self.update_skip),
+            b(self.search_index),
+            b(self.fast_copy)
         ));
         out.push_str(&format!(
             "font\t{}\nrounding\t{}\ntheme\t{}\npreset_light\t{}\npreset_dark\t{}\n",

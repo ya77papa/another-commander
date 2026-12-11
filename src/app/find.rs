@@ -513,6 +513,9 @@ impl QuokkaApp {
                             if s.errors > 0 {
                                 status.push_str(&trf!(" · недоступно: {}", " · inaccessible: {}", s.errors));
                             }
+                            if s.indexed {
+                                status.push_str(tr!(" · по индексу", " · from the index"));
+                            }
                             ui.label(RichText::new(status).size(12.5).color(MUTED()));
                         }
                         None => {

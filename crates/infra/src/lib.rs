@@ -12,6 +12,7 @@ pub mod iconsrc;
 pub mod net;
 pub mod pick;
 pub mod imgconv;
+pub mod index;
 pub mod mtp;
 pub mod rename;
 pub mod search;

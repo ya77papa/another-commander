@@ -337,6 +337,8 @@ impl QuokkaApp {
         theme::apply(&cc.egui_ctx, &settings.appearance);
         hotkeys::install(hotkeys::Keymap::with_overrides(&settings.hotkeys));
         let services = quokka_infra::services(waker(&cc.egui_ctx));
+        quokka_infra::index::set_enabled(settings.search_index);
+        quokka_infra::fsops::set_fast_copy(settings.fast_copy);
         let drives = services.fs.drives();
         let right_start = drives.first().cloned().unwrap_or_else(|| home.clone());
         let mk = |path: PathBuf| {
